@@ -1,6 +1,10 @@
 # Le-Guily
 
-Robot auto-équilibré à deux roues.
+Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI A4 - SPI**.
+
+L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
+
+---
 
 ## Git workflow
 
@@ -12,11 +16,17 @@ La branche `main` représente la version stable du projet.
 - Toute Pull Request doit être relue et approuvée par le responsable du repository avant fusion.
 - Les force-push sur `main` sont interdits.
 
+---
+
 ## Projet
 
-CESI A4 - SPI
+**CESI A4 - SPI**
 
-## Proposition d'architecture
+Objectif : conception et réalisation d'un robot auto-équilibré à deux roues disposant d'une architecture modulaire permettant l'ajout futur de nouvelles fonctionnalités.
+
+---
+
+# Proposition d'architecture
 
 ```text
                          LE-GUILY
@@ -44,10 +54,21 @@ CESI A4 - SPI
         CAPTEURS        ACTIONNEURS     COMMUNICATION
            │                │                │
        LiDAR / ToF      Bras / Servo      Wi-Fi / LoRa
-       GPS / etc.       Tourelle / etc.    etc.
+       GPS / etc.       Tourelle / etc.   etc.
 ```
 
-## Architecture HW
+Le système est séparé en deux parties :
+
+- **Fonctions essentielles** : équilibre, moteurs, IMU, encodeurs et sécurité.
+- **Fonctions optionnelles** : communication, capteurs supplémentaires, bras robotique, LiDAR, etc.
+
+Le fonctionnement du robot ne doit pas dépendre des modules optionnels.
+
+---
+
+# Architecture Hardware
+
+## Architecture principale
 
 ```text
                            BATTERIE
@@ -55,6 +76,7 @@ CESI A4 - SPI
                               │
                  ┌────────────┴────────────┐
                  │                         │
+                 ▼                         ▼
           PUISSANCE MOTEURS          POWER MANAGEMENT
                  │                         │
                  │                    5 V / 3.3 V
@@ -82,16 +104,37 @@ CESI A4 - SPI
         ROUE G       ROUE D
 ```
 
-Proposition choix moteur : 
+## Proposition de choix moteur
 
-|–– 2 × JGA25-370
-├── 12 V
-├── ~100-150 RPM
-├── réducteur métallique
-└── encodeur quadrature intégré
+```text
+2 × JGA25-370
+│
+├── Alimentation : 12 V
+├── Vitesse cible : ~100-150 RPM
+├── Réducteur métallique
+└── Encodeur quadrature intégré
+```
 
-# Architecture HW avec modularité comme demandé
+La référence et le rapport de réduction définitifs devront être validés en fonction :
 
+- de la masse finale du robot ;
+- du diamètre des roues ;
+- de la hauteur du centre de gravité ;
+- du couple nécessaire ;
+- du courant nominal ;
+- du courant de blocage du moteur.
+
+Le driver moteur sera dimensionné en fonction de ces caractéristiques.
+
+---
+
+## Architecture Hardware modulaire
+
+Le STM32WB55 constitue le contrôleur principal du robot.
+
+Plusieurs interfaces sont prévues afin de permettre l'ajout de nouveaux modules.
+
+```text
                            STM32WB55
                                │
        ┌──────────┬────────────┼────────────┬──────────┐
@@ -106,10 +149,11 @@ Proposition choix moteur :
       ToF       écran         GPS          Bras       Servo
       temp      etc.          Wi-Fi        Tourelle   LED
       magnéto                  LoRa         etc.       Buzzer
+```
 
+### Connectique envisagée
 
-Avec différents ports : 
-
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                     MAIN BOARD                          │
 │                                                        │
@@ -125,11 +169,19 @@ Avec différents ports :
 │  3V3      5V        VBAT       GND                      │
 │   ○        ○          ○         ○                       │
 └─────────────────────────────────────────────────────────┘
+```
 
+Cette connectique permettra de développer de nouveaux modules sans modifier l'architecture principale du robot.
 
-## Architecture SW
+---
 
+# Architecture Software
 
+Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55.
+
+L'architecture logicielle est divisée en plusieurs couches.
+
+```text
                     APPLICATION LE-GUILY
                            │
         ┌──────────────────┼──────────────────┐
@@ -137,8 +189,7 @@ Avec différents ports :
         ▼                  ▼                  ▼
      CONTROL            SAFETY          MODULE MANAGER
         │                  │                  │
-        │                  │                  │
-     PID/LQR          protections         extensions
+     PID / LQR         Protections         Extensions
         │                                     │
         └──────────────────┬──────────────────┘
                            │
@@ -147,6 +198,7 @@ Avec différents ports :
                            │
         ┌──────────────────┼──────────────────┐
         │                  │                  │
+        ▼                  ▼                  ▼
      MOTION            TELEMETRY          POWER
         │                  │                  │
         └──────────────────┼──────────────────┘
@@ -157,8 +209,7 @@ Avec différents ports :
      ┌─────────┬───────────┼───────────┬───────────┐
      ▼         ▼           ▼           ▼           ▼
     IMU      MOTORS     ENCODERS     BATTERY      BLE
-     │         │           │           │           │
-     └─────────┴───────────┼───────────┴───────────┘
+                           │
                            ▼
                      ZEPHYR RTOS
                            │
@@ -173,9 +224,15 @@ Avec différents ports :
                            │
                            ▼
                        STM32WB55
+```
 
-# Threads Zephyr 
+---
 
+## Threads Zephyr
+
+Le logiciel est organisé autour de plusieurs tâches ayant des niveaux de priorité différents.
+
+```text
 ZEPHYR
 │
 ├── CONTROL THREAD                     priorité TRÈS HAUTE
@@ -183,17 +240,17 @@ ZEPHYR
 │   ├── périodique ~200-500 Hz
 │   ├── lecture IMU
 │   ├── lecture encodeurs
-│   ├── estimation état
-│   ├── PID/LQR
+│   ├── estimation de l'état
+│   ├── PID / LQR
 │   └── commande moteurs
 │
 ├── SAFETY                              priorité HAUTE
 │   │
 │   ├── angle maximum
-│   ├── batterie
+│   ├── surveillance batterie
 │   ├── watchdog
 │   ├── erreurs capteurs
-│   └── emergency stop
+│   └── arrêt d'urgence
 │
 ├── MODULE MANAGER                      priorité MOYENNE
 │   │
@@ -210,13 +267,17 @@ ZEPHYR
 └── LOGGING                             priorité BASSE
     │
     └── debug / mesures
+```
 
+---
 
+## Principe de fonctionnement temps réel
 
-Règle : 
+La boucle de contrôle de l'équilibre constitue la fonction critique du système.
 
+```text
           CONTROL LOOP
-              500 Hz
+           200-500 Hz
                 │
                 ▼
         ÉQUILIBRE DU ROBOT
@@ -225,32 +286,42 @@ Règle :
        NE DÉPEND JAMAIS DE
                 │
     ┌───────────┼───────────┐
+    │           │           │
     ▼           ▼           ▼
    BLE         Wi-Fi       Bras
+```
 
+Une défaillance d'un module optionnel ne doit donc pas empêcher le système de contrôle de fonctionner ou de placer le robot dans un état sûr.
 
+---
 
-## Architecture des modules 
+# Architecture des modules
 
-                            LE-GUILY
+Le robot dispose d'un système d'extension permettant d'ajouter de nouvelles fonctionnalités.
+
+```text
+                         LE-GUILY
                             │
                      EXTENSION BUS
                             │
         ┌───────────────────┼───────────────────┐
         │                   │                   │
         ▼                   ▼                   ▼
-    MOBILITÉ            CAPTEURS          COMMUNICATION
+    ACTIONNEURS         CAPTEURS          COMMUNICATION
         │                   │                   │
-        ├─ Bras              ├─ LiDAR            ├─ Wi-Fi
-        ├─ Pince             ├─ ToF              ├─ LoRa
-        ├─ Tourelle          ├─ Ultrasons        ├─ GNSS
-        └─ Servo             ├─ Température      └─ autre radio
+        ├─ Bras             ├─ LiDAR            ├─ Wi-Fi
+        ├─ Pince            ├─ ToF              ├─ LoRa
+        ├─ Tourelle         ├─ Ultrasons        ├─ GNSS
+        └─ Servo            ├─ Température      └─ autre radio
                             ├─ Humidité
                             └─ Gaz
+```
 
+---
 
-Proposition de modules : 
+## Proposition de modules
 
+```text
 OPTIONS
 │
 ├── ACTIONNEURS
@@ -258,59 +329,196 @@ OPTIONS
 │   ├── Pince
 │   ├── Tourelle
 │   ├── Servo
-│   └── mécanisme de transport
+│   └── Mécanisme de transport
 │
 ├── PERCEPTION
 │   ├── LiDAR
-│   ├── capteurs ToF
-│   ├── ultrasons
-│   ├── caméra
-│   └── microphone
+│   ├── Capteurs ToF
+│   ├── Ultrasons
+│   ├── Caméra
+│   └── Microphone
 │
 ├── NAVIGATION
 │   ├── GNSS
-│   ├── magnétomètre
-│   ├── odométrie
-│   └── balises
+│   ├── Magnétomètre
+│   ├── Odométrie
+│   └── Balises
 │
 ├── COMMUNICATION
 │   ├── BLE                  ← intégré
 │   ├── Wi-Fi                ← module
 │   ├── LoRa                 ← module
-│   └── autre radio
+│   └── Autre radio
 │
 ├── INTERFACE
-│   ├── écran OLED
+│   ├── Écran OLED
 │   ├── LEDs RGB
-│   ├── buzzer
-│   └── boutons
+│   ├── Buzzer
+│   └── Boutons
 │
 ├── ENVIRONNEMENT
-│   ├── température
-│   ├── humidité
-│   ├── pression
+│   ├── Température
+│   ├── Humidité
+│   ├── Pression
 │   ├── CO₂
-│   └── qualité air
+│   └── Qualité de l'air
 │
 ├── ÉNERGIE
-│   ├── batterie secondaire
-│   ├── monitoring énergétique
-│   └── station de recharge
+│   ├── Batterie secondaire
+│   ├── Monitoring énergétique
+│   └── Station de recharge
 │
 └── COMPUTE
     └── Raspberry Pi
         ├── Linux
         ├── ROS 2
-        ├── caméra
-        ├── vision
+        ├── Caméra
+        ├── Vision
         └── IA
+```
 
+---
 
+# Types de modules
 
+Afin de conserver une architecture modulaire, les extensions peuvent être séparées en trois catégories.
 
+## Type A — Module simple
 
+Capteur ou périphérique directement contrôlé par le STM32.
 
+```text
+STM32WB55
+    │
+    ├── I²C
+    ├── SPI
+    └── GPIO
+         │
+         ▼
+      MODULE
+```
 
+Exemples :
 
-        
+- capteur ToF ;
+- capteur de température ;
+- magnétomètre ;
+- écran OLED ;
+- LEDs.
 
+---
+
+## Type B — Module intelligent
+
+Module possédant son propre microcontrôleur.
+
+```text
+STM32WB55
+    │
+    │ CAN
+    ▼
+MCU SECONDAIRE
+    │
+    ├── Capteurs
+    └── Actionneurs
+```
+
+Exemples :
+
+- bras robotique ;
+- pince motorisée ;
+- tourelle ;
+- module comportant plusieurs moteurs.
+
+---
+
+## Type C — Module de communication ou de calcul
+
+```text
+STM32WB55
+    │
+    ├── UART
+    ├── SPI
+    └── CAN
+         │
+         ▼
+   MODULE EXTERNE
+         │
+    ┌────┴────┐
+    │         │
+   ESP32   Raspberry Pi
+    │         │
+  Wi-Fi    Linux / ROS 2
+             │
+         Vision / IA
+```
+
+---
+
+# Architecture générale retenue
+
+```text
+                              LE-GUILY
+                                 │
+                    ┌────────────┴────────────┐
+                    │                         │
+                    ▼                         ▼
+                 ÉNERGIE                 STM32WB55
+                    │                    ZEPHYR RTOS
+                    │                         │
+          ┌─────────┴─────────┐       ┌──────┴───────┐
+          │                   │       │              │
+          ▼                   ▼       ▼              ▼
+      ÉLECTRONIQUE        MOTEURS   CONTRÔLE    COMMUNICATION
+          │                   │       │              │
+          │              ┌────┴────┐  │             BLE
+          │              │         │  │              │
+         IMU          moteur G  moteur D             │
+          │              │         │                 │
+      encodeurs         roue      roue               │
+                                                    
+                                 │
+                    ───── EXTENSION BUS ─────
+                                 │
+              ┌──────────────────┼──────────────────┐
+              │                  │                  │
+              ▼                  ▼                  ▼
+           CAPTEURS          ACTIONNEURS      COMMUNICATION
+              │                  │                  │
+          LiDAR / ToF          Bras              Wi-Fi
+          Caméra               Pince              LoRa
+          GNSS                 Servo              etc.
+              │                  │                  │
+              └──────────────────┼──────────────────┘
+                                 │
+                                 ▼
+                           FUTURS MODULES
+```
+
+---
+
+# Principe général
+
+Le **STM32WB55 associé à Zephyr RTOS** constitue le noyau temps réel du robot.
+
+Les fonctions nécessaires au fonctionnement du robot restent directement gérées par ce noyau :
+
+- acquisition de l'IMU ;
+- acquisition des encodeurs ;
+- estimation de l'état du robot ;
+- asservissement ;
+- commande des moteurs ;
+- surveillance de la batterie ;
+- gestion des sécurités.
+
+Les fonctionnalités supplémentaires sont considérées comme des **modules optionnels**.
+
+L'objectif est de pouvoir ajouter ou retirer un module sans modifier profondément le fonctionnement du robot de base.
+
+Cette architecture permet ainsi de conserver un robot :
+
+- modulaire ;
+- évolutif ;
+- maintenable ;
+- testable ;
+- indépendant des modules optionnels.
