@@ -16,9 +16,9 @@ La branche `main` représente la version stable du projet.
 
 CESI A4 - SPI
 
-
 ## Proposition d'architecture
 
+```text
                          LE-GUILY
                             │
         ┌───────────────────┼───────────────────┐
@@ -45,9 +45,11 @@ CESI A4 - SPI
            │                │                │
        LiDAR / ToF      Bras / Servo      Wi-Fi / LoRa
        GPS / etc.       Tourelle / etc.    etc.
+```
 
 ## Architecture HW
 
+```text
                            BATTERIE
                            Li-Ion/Po
                               │
@@ -78,6 +80,7 @@ CESI A4 - SPI
           │           │
           ▼           ▼
         ROUE G       ROUE D
+```
 
 Proposition choix moteur : 
 
