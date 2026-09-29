@@ -79,7 +79,6 @@ CESI A4 - SPI
           │           │
           ▼           ▼
         ROUE G       ROUE D
-```
 
 Proposition choix moteur : 
 
