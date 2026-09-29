@@ -45,7 +45,6 @@ CESI A4 - SPI
            │                │                │
        LiDAR / ToF      Bras / Servo      Wi-Fi / LoRa
        GPS / etc.       Tourelle / etc.    etc.
-```
 
 ## Architecture HW
 
