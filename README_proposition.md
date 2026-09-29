@@ -1,5 +1,6 @@
-##Proposition d'architecture 
+## Proposition d'architecture
 
+```text
                          LE-GUILY
                             │
         ┌───────────────────┼───────────────────┐
@@ -13,21 +14,20 @@
         │           ┌───────┼───────┐           │
         │           │       │       │           │
         │          IMU   Moteurs  Encodeurs     │
-        │                                          
-        │                   │                   │
+        │                                       │
         └───────────────────┼───────────────────┘
                             │
                             ▼
                     BUS D'EXTENSION
                             │
            ┌────────────────┼────────────────┐
+           │                │                │
            ▼                ▼                ▼
         CAPTEURS        ACTIONNEURS     COMMUNICATION
            │                │                │
        LiDAR / ToF      Bras / Servo      Wi-Fi / LoRa
-       GPS / etc.       Tourelle/etc.     etc.
-
-
+       GPS / etc.       Tourelle / etc.    etc.
+```
 
 ## Architecture HW
 
@@ -50,19 +50,18 @@
                  │      │                  │                 │
                  │      ▼                  ▼                 ▼
                  │     IMU             ENCODEURS         BATTERIE
-                 │   MPU6050          gauche/droit        monitoring
-                 │
+                 │   MPU6050          gauche/droit       monitoring
                  │
                  ▼
           DRIVER MOTEURS
-         double pont en H et PWM
+         double pont en H
           │           │
           ▼           ▼
       MOTEUR G     MOTEUR D
           │           │
           ▼           ▼
         ROUE G       ROUE D
-
+```
 
 Proposition choix moteur : 
 
