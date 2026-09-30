@@ -132,55 +132,8 @@ Elles sont utilisées pour les composants faisant partie intégrante du robot et
 ### Proposition de choix matériel
 
 ```text
-Moteurs :
-<img width="1335" height="681" alt="image" src="https://github.com/user-attachments/assets/81507e0a-366b-4036-9a5d-a83b7e20ba1c" />
 
-2 × JGA25-370
-│
-├── Alimentation : 12 V
-├── Vitesse cible : ~100-150 RPM
-├── Réducteur métallique
-└── Encodeur quadrature intégré
-
-
-IMU (gyroscope / accéléromètre) :
-
-À choisir.
-
-Le MPU6050 est une possibilité, mais une autre IMU
-pourra être étudiée, notamment une solution IMC.
-
-
-Driver moteur :
-
-Double pont en H acceptant le PWM.
-
-À choisir.
-
-
-Batterie :
-
-À choisir.
-
-
-Système d'alimentation :
-
-À choisir ou éventuellement prendre une batterie
-avec un système de gestion intégré.
-
-L'alimentation logique et l'alimentation de puissance
-ne seront probablement pas identiques.
-
-
-Connectique du système d'extension :
-
-À choisir.
-
-
-Roues :
-
-À définir.
-
+Pour les composant, moteur et roues voir proposition de bom
 
 Châssis / modèle 3D :
 
