@@ -532,6 +532,165 @@ STM32WB55
 
 ---
 
+
+# Interface des modules d'extension
+
+## Principe
+
+Le robot est séparé en deux mondes :
+
+- **La base** (STM32 + Zephyr RTOS, en C) : équilibre, moteurs, capteurs essentiels et sécurité. Ce code est maintenu par le responsable du repository et n'est pas modifié pour ajouter un module.
+- **Les modules** (Arduino) : capteurs, actionneurs ou unités de calcul supplémentaires, développés indépendamment grâce à la librairie **LeGuily-Module**.
+
+Les deux communiquent uniquement via un **protocole série documenté**.
+
+```text
+┌──────────────────────────────┐              ┌──────────────────────────┐
+│        BASE LE-GUILY         │              │     MODULE ARDUINO       │
+│     STM32 + ZEPHYR (C)       │              │  (Nano, ESP32, etc.)     │
+│                              │              │                          │
+│  CONTROL / SAFETY            │              │  Sketch étudiant         │
+│        ▲                     │              │        │                 │
+│        │ validation          │   UART /     │        ▼                 │
+│  MODULE MANAGER  ◄───────────┼── RS-485 ───►┼─ Librairie LeGuily-Module│
+│  (décodage des trames)       │              │  (encodage des trames)   │
+└──────────────────────────────┘              └──────────────────────────┘
+```
+
+**Règle fondamentale : le module demande, la base décide.**
+
+La base vérifie, borne ou refuse chaque commande reçue. Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettre l'équilibre du robot.
+
+---
+
+## Communication
+
+### Sens des échanges
+
+```text
+MODULE ──► BASE
+│
+├── données capteur (distance, température, etc.)
+├── commandes de mouvement (module "cerveau" : suivi de ligne, évitement…)
+└── heartbeat (le module signale qu'il est vivant)
+
+BASE ──► MODULE
+│
+├── commandes actionneur (ouvrir la pince, orienter la tourelle…)
+├── état du robot (angle, vitesse, batterie)
+└── heartbeat
+```
+
+### Évolution de la couche physique
+
+| Version | Liaison | Nombre de modules | Matériel supplémentaire |
+|---------|---------|-------------------|-------------------------|
+| v0.1    | UART    | 1                 | aucun                   |
+| v1      | RS-485  | plusieurs (bus)   | transceiver MAX485 ou équivalent par carte |
+| v2 (option) | CAN | plusieurs (bus)   | contrôleur MCP2515 + transceiver par carte |
+
+L'UART est une liaison point à point : il ne permet de connecter qu'un seul module par port. Le passage au RS-485 permet de connecter plusieurs modules sur un même bus sans modifier le protocole, chaque trame contenant l'identifiant du module.
+
+**L'API de la librairie reste identique quelle que soit la couche physique.**
+
+---
+
+## Format de trame (proposition)
+
+```text
+┌──────┬───────────┬──────┬────────┬─────────────┬──────┐
+│ SOF  │ ID MODULE │ TYPE │ LENGTH │   PAYLOAD   │ CRC8 │
+│ 0xAA │  1 octet  │ 1 o. │ 1 o.   │  0-32 o.    │ 1 o. │
+└──────┴───────────┴──────┴────────┴─────────────┴──────┘
+```
+
+| Champ     | Description |
+|-----------|-------------|
+| SOF       | Début de trame, toujours `0xAA` |
+| ID MODULE | Identifiant unique du module (`0x00` réservé à la base) |
+| TYPE      | Type de message (voir ci-dessous) |
+| LENGTH    | Nombre d'octets du payload |
+| PAYLOAD   | Données du message |
+| CRC8      | Contrôle d'intégrité ; toute trame invalide est ignorée |
+
+### Types de messages
+
+| Code | Nom           | Sens          | Description |
+|------|---------------|---------------|-------------|
+| 0x01 | HEARTBEAT     | ↔             | Signal de présence |
+| 0x02 | SENSOR_VALUE  | module → base | Valeur d'un capteur (canal + valeur) |
+| 0x03 | MOTION_CMD    | module → base | Consigne de mouvement (vitesse, rotation) |
+| 0x04 | ACTUATOR_CMD  | base → module | Commande d'un actionneur |
+| 0x05 | ROBOT_STATE   | base → module | État du robot (angle, vitesse, batterie) |
+| 0x06 | ERROR         | ↔             | Signalement d'erreur |
+
+---
+
+## Règles de sécurité côté base
+
+- Toute consigne de mouvement est **bornée** (vitesse et rotation maximales).
+- Un module qui n'envoie plus de heartbeat pendant un délai défini est considéré **déconnecté** : ses consignes sont annulées et le robot s'arrête proprement.
+- Les trames invalides (CRC faux, ID inconnu, longueur incohérente) sont **ignorées**.
+- Le traitement des modules s'exécute dans un thread de priorité inférieure à CONTROL et SAFETY.
+
+---
+
+## Librairie Arduino LeGuily-Module
+
+La librairie masque entièrement le protocole. L'étudiant manipule uniquement des fonctions simples.
+
+### Structure
+
+```text
+LeGuilyModule/
+├── library.properties
+├── src/
+│   ├── LeGuilyModule.h
+│   └── LeGuilyModule.cpp
+└── examples/
+    ├── BasicSensor/
+    └── BasicActuator/
+```
+
+### API
+
+```cpp
+void begin(uint8_t moduleId);                                  // initialisation
+void sendValue(uint8_t channel, float value);                  // envoi d'une donnée capteur
+void sendMotion(float speed, float rotation);                  // consigne de mouvement
+void onCommand(void (*callback)(uint8_t cmd, float value));    // réception d'une commande
+void update();                                                 // à appeler dans loop()
+```
+
+### Exemple
+
+```cpp
+#include <LeGuilyModule.h>
+
+LeGuilyModule robot;
+
+void setup() {
+  robot.begin(0x21);
+}
+
+void loop() {
+  robot.sendValue(0, analogRead(A0));
+  robot.update();
+}
+```
+
+### Installation
+
+Arduino IDE → **Croquis → Inclure une bibliothèque → Ajouter la bibliothèque .ZIP**, puis sélectionner l'archive de la librairie. Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyModule**.
+
+---
+
+## Feuille de route
+
+1. **v0.1** : protocole en UART, un module, librairie avec `begin()`, `sendValue()`, `onCommand()`, `update()`.
+2. **v1** : passage en RS-485, gestion multi-modules et heartbeat.
+3. **v2** (optionnel) : passage en CAN si les besoins le justifient.
+
 # Principe général
 
 Le **STM32WB55 associé à Zephyr RTOS** constitue le noyau temps réel du robot.
