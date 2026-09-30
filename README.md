@@ -4,7 +4,7 @@ Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI
 
 L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
 
-> Cette architecture est une proposition. Certains choix matériels et techniques restent à étudier et à valider.
+> Cette architecture est une proposition. Les choix matériels principaux sont détaillés et justifiés dans la [proposition de BOM](<HW/Proposition matériel HW/BOM_Le-Guily.xlsx>). Certains points restent à valider (voir la feuille de route).
 
 ---
 
@@ -20,6 +20,14 @@ Le système est séparé en deux parties :
 - **Fonctions optionnelles** : capteurs supplémentaires, actionneurs, moyens de communication supplémentaires, unités de calcul, LiDAR, bras robotique, etc.
 
 Le fonctionnement du robot ne doit pas dépendre des modules optionnels.
+
+### Contraintes du projet
+
+| Contrainte | Valeur |
+|------------|--------|
+| Masse maximale du robot | **2 kg**, options comprises : le robot doit rester stable dans sa configuration la plus lourde |
+| Budget total | **150 €** |
+| Fournisseurs | Mouser, RS Components, Amazon (vendeur français) ; AliExpress uniquement en cas fort, justifié dans la BOM |
 
 ---
 
@@ -38,9 +46,9 @@ Les fonctions nécessaires au fonctionnement du robot restent directement géré
 - gestion des sécurités ;
 - BLE et télémétrie.
 
-Les fonctionnalités supplémentaires sont considérées comme des **modules optionnels** et passent par le **système d'extension**.
+Les fonctionnalités supplémentaires sont considérées comme des **modules optionnels** et passent par le **système d'extension** : une carte passerelle ESP32 reliée à la base par une liaison série.
 
-L'objectif est de pouvoir ajouter ou retirer un module sans modifier profondément le fonctionnement du robot de base.
+L'objectif est de pouvoir ajouter ou retirer un module sans modifier le firmware de la base.
 
 Une défaillance du système d'extension ne doit pas arrêter le robot. La boucle d'équilibrage reste active tant que le robot est sous tension.
 
@@ -75,6 +83,7 @@ Cette architecture permet ainsi de conserver un robot :
                             │
                             ▼
                   SYSTÈME D'EXTENSION
+                   (passerelle ESP32)
                             │
            ┌────────────────┼────────────────┐
            │                │                │
@@ -92,65 +101,75 @@ Cette architecture permet ainsi de conserver un robot :
 ### Architecture principale
 
 ```text
-                           BATTERIE
-                           Li-Ion/Po
-                              │
-                 ┌────────────┴────────────┐
-                 │                         │
-                 ▼                         ▼
-          PUISSANCE MOTEURS          POWER MANAGEMENT
-                 │                         │
-                 │                    5 V / 3.3 V
-                 │                         │
-                 │                         ▼
-                 │                    STM32WB55
-                 │                         │
-                 │      ┌──────────────────┼─────────────────┐
-                 │      │                  │                 │
-                 │      ▼                  ▼                 ▼
-                 │     I²C              TIMERS             ADC
-                 │      │                  │                 │
-                 │      ▼                  ▼                 ▼
-                 │     IMU             ENCODEURS         BATTERIE
-                 │   à choisir         gauche/droit       monitoring
-                 │
-                 ▼
-          DRIVER MOTEURS
-         double pont en H
-          │           │
-          ▼           ▼
-      MOTEUR G     MOTEUR D
-          │           │
-          ▼           ▼
-        ROUE G       ROUE D
+                        BATTERIE 3S Li-Ion
+                      (10 V à 12,6 V, avec BMS)
+                                │
+                          FUSIBLE + INTERRUPTEUR
+                                │
+          ┌─────────────────────┼──────────────────────┐
+          │                     │                      │
+          ▼                     ▼                      ▼
+   DRIVERS MOTEURS        RÉGULATEUR 3,3 V      MOSFET DE COUPURE
+   2 × DRV8871            (+ pont diviseur      alimentation des
+   (1 par moteur)          vers ADC)            actionneurs (options)
+     │        │                 │                      ▲
+     ▼        ▼                 ▼                      │ GPIO (SAFETY)
+  MOTEUR G  MOTEUR D     STM32WB55 (WeAct)  ───────────┘
+  JGB37-520 JGB37-520           │
+     │        │                 │
+     ▼        ▼     ┌───────────┼───────────┬────────────┬──────────┐
+  ENCODEUR ENCODEUR │           │           │            │          │
+     │        │     ▼           ▼           ▼            ▼          ▼
+     └────────┴──► TIMERS      I²C         ADC        LPUART1      USB
+                  (TIM1/TIM2)   │        (batterie)      │       (console
+                                ▼                        ▼        de debug)
+                         IMU ICM-42688-P          PASSERELLE ESP32
+                                                  (système d'extension)
 ```
 
-Les interfaces I²C, SPI, timers, ADC, GPIO/PWM, etc. correspondent aux **interfaces internes de la carte principale**.
+Les interfaces I²C, timers, ADC, GPIO/PWM, etc. correspondent aux **interfaces internes de la carte principale**.
 
 Elles sont utilisées pour les composants faisant partie intégrante du robot et sont distinctes du système d'extension destiné aux modules.
 
-### Proposition de choix matériel
+### Choix matériel
+
+Le détail des besoins, des comparatifs et des justifications se trouve dans la [BOM](<HW/Proposition matériel HW/BOM_Le-Guily.xlsx>) (une feuille par composant).
+
+| Fonction | Composant retenu | Pourquoi |
+|----------|------------------|----------|
+| Moteurs | **JGB37-520, 12 V, 530 tr/min (réduction 1:19)**, encodeur Hall 11 impulsions/tour, kit roue 65 mm | Couple nominal 2,2 kg·cm pour un besoin de 1,05 kg·cm ; 407 tr/min en charge pour un besoin de 250 tr/min, même batterie basse |
+| Drivers moteurs | **DRV8871**, un module par moteur | 45 V max, 3,6 A en pointe, limitation de courant intégrée, logique 3,3 V, pilotage en anti-phase verrouillée |
+| Microcontrôleur | **STM32WB55CGU6** sur carte **WeAct STM32WB55 Core Board** | BLE intégré, supportée par Zephyr (`weact_stm32wb55_core`), 30 GPIO pour 23 utilisées, prix |
+| IMU | **ICM-42688-P** (module GY-601N1) | Faible bruit, pilote Zephyr, remplace le MPU6050 qui n'est plus recommandé |
+| Débogage | Sonde **ST-LINK** | Programmation de la pile BLE, débogage (la carte WeAct n'a pas de débogueur intégré) |
+| Batterie | **3S Li-Ion** avec carte de protection (BMS) | Tension adaptée aux moteurs 12 V — référence à choisir |
+| Châssis / modèle 3D | À étudier | Possibilité d'utiliser ou d'adapter un modèle existant |
+
+### Dimensionnement des moteurs
+
+Hypothèses : robot de **2 kg**, roues de **65 mm**, rattrapage continu jusqu'à **15°** d'inclinaison, **20 %** de marge.
 
 ```text
-
-Pour les composant, moteur et roues voir proposition de bom
-
-Châssis / modèle 3D :
-
-À étudier, notamment la possibilité d'utiliser
-ou d'adapter un modèle existant.
+Accélération nécessaire   a = g × tan(15°)            ≈ 2,6 m/s²
+Force totale au sol       F = m × a                   ≈ 5,3 N
+Couple par moteur         C = (F / 2) × rayon roue    ≈ 0,87 kg·cm
+Avec 20 % de marge                                    ≈ 1,05 kg·cm   ← besoin couple
+Vitesse pour 0,85 m/s     n = v × 60 / (π × D)        ≈ 250 tr/min   ← besoin vitesse
 ```
 
-La référence et le rapport de réduction définitifs devront être validés en fonction :
+Le calcul complet (modifiable) se trouve en annexe de la feuille **Moteurs** de la BOM.
 
-- de la masse finale du robot ;
-- du diamètre des roues ;
-- de la hauteur du centre de gravité ;
-- du couple nécessaire ;
-- du courant nominal ;
-- du courant de blocage du moteur.
+### Intégration : carte de base commune (proposition)
 
-Le driver moteur sera dimensionné en fonction de ces caractéristiques.
+Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **carte de base commune personnalisée**, qui apporterait :
+
+- un **plan de masse commun**, pour limiter le bruit électrique des moteurs ;
+- le **pont diviseur** de mesure de la batterie ;
+- le **fusible**, l'**interrupteur** et le **MOSFET** de coupure des actionneurs ;
+- les **condensateurs de réservoir** au plus près des drivers ;
+- les **connecteurs** pour la passerelle d'extension, le débogage (SWD) et les options.
+
+> À valider : coût de fabrication du circuit imprimé dans le budget, et fournisseur accepté pour la fabrication.
 
 ---
 
@@ -158,18 +177,39 @@ Le driver moteur sera dimensionné en fonction de ces caractéristiques.
 
 Le STM32WB55 constitue le contrôleur principal du robot.
 
-Plusieurs interfaces matérielles sont disponibles :
+> Le STM32WB55 **ne dispose pas de périphérique CAN**. Il possède **deux UART** (USART1 et LPUART1), dont une seule reste utilisable avec le brochage retenu.
 
 ```text
                            STM32WB55
                                │
-       ┌──────────┬────────────┼────────────┬──────────┐
-       │          │            │            │          │
-       ▼          ▼            ▼            ▼          ▼
-      I²C        SPI          UART         CAN      GPIO/PWM
+   ┌──────────┬──────────┬─────┴─────┬──────────┬──────────┬──────────┐
+   │          │          │           │          │          │          │
+   ▼          ▼          ▼           ▼          ▼          ▼          ▼
+  I²C       TIMERS      PWM         ADC       LPUART1     USB       GPIO
+  IMU     encodeurs   moteurs    batterie    passerelle  console   sécurité
 ```
 
-Ces interfaces sont utilisées pour les fonctions internes du robot.
+#### Attribution des périphériques et des broches
+
+| Fonction | Périphérique | Broches |
+|----------|--------------|---------|
+| Moteur gauche IN1 / IN2 | TIM16_CH1 / TIM16_CH1N | PA6 / PB6 |
+| Moteur droit IN1 / IN2 | TIM17_CH1 / TIM17_CH1N | PA7 / PB7 |
+| Encodeur gauche A / B | TIM1 (mode encodeur) | PA8 / PA9 |
+| Encodeur droit A / B | TIM2 (mode encodeur) | PA0 / PA1 |
+| IMU SCL / SDA | I2C1 | PB8 / PB9 |
+| Interruption IMU | GPIO | à définir |
+| Passerelle ESP32 TX / RX | LPUART1 | PA2 / PA3 |
+| Mesure de la batterie | ADC | PA4 |
+| Coupure des actionneurs (MOSFET) | GPIO | à définir |
+| LED d'état / bouton | GPIO (présents sur la carte) | PB2 / PE4 |
+| Console de débogage | USB | PA11 / PA12 |
+| Programmation / débogage | SWD | PA13 / PA14 |
+| Quartz 32,768 kHz | LSE (sur la carte) | PC14 / PC15 |
+
+**23 broches utilisées sur 30 disponibles.** Brochage à valider dans STM32CubeMX.
+
+Les moteurs sont pilotés en **anti-phase verrouillée** : IN1 reçoit la voie PWM du timer et IN2 sa sortie complémentaire. Un rapport cyclique de 50 % correspond à l'arrêt, 100 % à la pleine puissance en avant et 0 % à la pleine puissance en arrière. Cette commande est symétrique dans les deux sens et n'utilise qu'une voie de timer par moteur.
 
 Il faut distinguer :
 
@@ -178,13 +218,13 @@ Il faut distinguer :
 
 Les modules optionnels ne sont pas directement ajoutés au firmware principal via I²C, SPI ou GPIO.
 
-Toutes les extensions passent par la librairie **LeGuily-Module** et communiquent avec la base via un protocole documenté.
+Toutes les extensions passent par la passerelle ESP32 et la librairie **LeGuily-Module**, et communiquent avec la base via un protocole documenté.
 
 ---
 
 ## Architecture Software
 
-Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55.
+Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55 (carte Zephyr : `weact_stm32wb55_core`).
 
 L'architecture logicielle est divisée en plusieurs couches.
 
@@ -222,9 +262,8 @@ L'architecture logicielle est divisée en plusieurs couches.
      ▼         ▼           ▼           ▼           ▼
     I²C       PWM         TIMERS       ADC         BLE
      │
-     ├── SPI
-     ├── UART
-     ├── CAN
+     ├── UART (LPUART1)
+     ├── USB (console)
      └── GPIO
                            │
                            ▼
@@ -232,6 +271,8 @@ L'architecture logicielle est divisée en plusieurs couches.
 ```
 
 Le BLE fait partie intégrante du système de base. Il n'est donc pas considéré comme un module d'extension.
+
+La console de débogage passe par l'**USB** de la carte (USART1 n'est pas disponible avec le brochage retenu).
 
 ---
 
@@ -244,7 +285,7 @@ ZEPHYR
 │
 ├── CONTROL THREAD                     priorité TRÈS HAUTE
 │   │
-│   ├── périodique ~200-500 Hz
+│   ├── périodique ~200-500 Hz, cadencé par l'interruption de l'IMU
 │   ├── lecture IMU
 │   ├── lecture encodeurs
 │   ├── estimation de l'état
@@ -257,12 +298,15 @@ ZEPHYR
 │   ├── surveillance batterie
 │   ├── watchdog
 │   ├── erreurs capteurs
-│   └── gestion des sécurités
+│   ├── détection de moteur bloqué (commande forte, encodeur immobile)
+│   ├── coupure des moteurs (sorties PWM coupées → roue libre)
+│   └── coupure matérielle des actionneurs (MOSFET)
 │
 ├── MODULE MANAGER                      priorité MOYENNE
 │   │
 │   ├── système d'extension
 │   ├── décodage des trames
+│   ├── autorisation des actions selon la classe d'impact
 │   └── modules optionnels
 │
 └── TELEMETRY                           priorité BASSE
@@ -270,7 +314,7 @@ ZEPHYR
     ├── BLE
     ├── commandes smartphone
     ├── télémétrie
-    └── logging / debug / mesures
+    └── logging / debug / mesures (console USB)
 ```
 
 ---
@@ -310,23 +354,41 @@ La perte d'un module peut entraîner l'annulation des consignes provenant de ce 
 
 Le robot dispose d'un système d'extension permettant d'ajouter de nouvelles fonctionnalités sans modifier l'architecture principale du robot.
 
+Toutes les options sont gérées par une **carte passerelle ESP32**, reliée à la base par une seule liaison série (LPUART1).
+
 ```text
                          LE-GUILY
                             │
-                  SYSTÈME D'EXTENSION
+                     BASE STM32WB55
+                            │ LPUART1
+                            ▼
+                    PASSERELLE ESP32
+                   (librairie LeGuily-Module)
                             │
         ┌───────────────────┼───────────────────┐
         │                   │                   │
         ▼                   ▼                   ▼
     ACTIONNEURS         CAPTEURS          COMMUNICATION
         │                   │                   │
-        ├─ Bras             ├─ LiDAR            ├─ Wi-Fi
+        ├─ Bras             ├─ LiDAR            ├─ Wi-Fi (intégré à l'ESP32)
         ├─ Pince            ├─ ToF              ├─ LoRa
         ├─ Tourelle         ├─ Ultrasons        ├─ GNSS
         └─ Servo            ├─ Température      └─ autre radio
                             ├─ Humidité
                             └─ Gaz
 ```
+
+### Pourquoi une passerelle ESP32
+
+- **Une seule UART côté base** : le STM32WB55 n'en a qu'une de disponible.
+- **3 UART sur l'ESP32** : une vers la base, une pour le débogage USB, une de réserve (LiDAR, Raspberry Pi…).
+- **Beaucoup plus de mémoire et de puissance** qu'une Arduino Nano, qui est trop limitée pour gérer plusieurs options.
+- **Wi-Fi et Bluetooth intégrés.**
+- **Programmable avec l'IDE Arduino.**
+
+Une éventuelle Raspberry Pi dialogue avec l'ESP32, et non directement avec la base.
+
+Si une seule passerelle ne suffit plus, la liaison pourra évoluer vers un bus **RS-485**, sans modifier l'API de la librairie.
 
 ### Proposition de modules
 
@@ -355,7 +417,7 @@ OPTIONS
 │
 ├── COMMUNICATION
 │   ├── BLE                  ← intégré à la base
-│   ├── Wi-Fi                ← module
+│   ├── Wi-Fi                ← intégré à la passerelle ESP32
 │   ├── LoRa                 ← module
 │   └── Autre radio
 │
@@ -378,7 +440,7 @@ OPTIONS
 │   └── Station de recharge
 │
 └── COMPUTE
-    └── Raspberry Pi
+    └── Raspberry Pi (reliée à la passerelle ESP32)
         ├── Linux
         ├── ROS 2
         ├── Caméra
@@ -395,23 +457,23 @@ OPTIONS
 Le robot est séparé en deux parties :
 
 - **La base** : STM32WB55 + Zephyr RTOS, développée en C. Elle gère l'équilibre, les moteurs, les capteurs essentiels, la sécurité, le BLE et la télémétrie.
-- **Les modules** : capteurs, actionneurs, communications ou unités de calcul supplémentaires, développés indépendamment grâce à la librairie **LeGuily-Module**.
+- **Les modules** : capteurs, actionneurs, communications ou unités de calcul supplémentaires, gérés par la passerelle ESP32 et développés indépendamment grâce à la librairie **LeGuily-Module**.
 
-Toutes les extensions passent par la librairie Arduino **LeGuily-Module**.
+Toutes les extensions passent par la librairie Arduino **LeGuily-Module**, exécutée sur la passerelle ESP32.
 
-Les modules communiquent avec la base uniquement via un **protocole série documenté**.
+La passerelle communique avec la base uniquement via un **protocole série documenté**.
 
 ```text
-┌──────────────────────────────┐              ┌──────────────────────────┐
-│        BASE LE-GUILY         │              │     MODULE ARDUINO       │
-│     STM32 + ZEPHYR (C)       │              │  (Nano, ESP32, etc.)     │
-│                              │              │                          │
-│  CONTROL / SAFETY            │              │  Sketch étudiant         │
-│        ▲                     │              │        │                 │
-│        │ validation          │   liaison    │        ▼                 │
-│  MODULE MANAGER  ◄───────────┼─────────────►┼─ Librairie LeGuily-Module│
-│  (décodage des trames)       │   série      │  (encodage des trames)   │
-└──────────────────────────────┘              └──────────────────────────┘
+┌──────────────────────────────┐              ┌───────────────────────────┐
+│        BASE LE-GUILY         │              │     PASSERELLE ESP32      │
+│   STM32WB55 + ZEPHYR (C)     │              │      (IDE Arduino)        │
+│                              │              │                           │
+│  CONTROL / SAFETY            │              │  Sketchs des options      │
+│        ▲                     │              │        │                  │
+│        │ validation          │   LPUART1    │        ▼                  │
+│  MODULE MANAGER  ◄───────────┼─────────────►┼─ Librairie LeGuily-Module │
+│  (décodage des trames)       │              │  (encodage des trames)    │
+└──────────────────────────────┘              └───────────────────────────┘
 ```
 
 **Règle fondamentale : le module demande, la base décide.**
@@ -419,6 +481,40 @@ Les modules communiquent avec la base uniquement via un **protocole série docum
 La base vérifie, borne ou refuse chaque commande reçue.
 
 Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettre l'équilibre du robot.
+
+### Classes d'impact
+
+La base ne connaît pas les modules un par un : elle connaît des **classes d'impact**. À sa connexion, chaque module se présente avec sa classe, et la base applique la règle de cette classe. Ajouter un nouveau module ne demande donc **aucune modification du firmware de la base**.
+
+| Classe | Exemples | Règle appliquée par la base |
+|--------|----------|-----------------------------|
+| **0 — Capteur** | Distance, température, caméra | Toujours autorisé : envoi de mesures uniquement |
+| **1 — Actionneur léger** | LED, buzzer, petit servo de tourelle | Autorisé si le robot est stable |
+| **2 — Masse mobile** | Bras, pince chargée | Autorisé seulement si le robot est très stable et presque à l'arrêt, avec vitesse limitée |
+| **3 — Mouvement du robot** | Module « cerveau » : suivi de ligne, évitement | Consignes de vitesse toujours bornées par la base |
+
+Les seuils (inclinaison, vitesse) sont des **paramètres réglables**, sans modification du code.
+
+### Autorisation des actions
+
+Les modules des classes 1 et 2 demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
+
+```text
+ESP32 (bras)                               STM32 (base)
+     │                                          │
+     │── ACTION_REQUEST ───────────────────────►│  robot stable ? batterie OK ?
+     │◄── ACTION_GRANT (500 ms, vitesse max) ───│
+     │   (bouge le bras)                        │
+     │── ACTION_REQUEST (renouvellement) ──────►│
+     │◄── ACTION_GRANT (500 ms) ────────────────│
+     │                                          │  le robot penche trop !
+     │◄── ACTION_REVOKE ────────────────────────│
+     │   (arrête le bras)                       │
+```
+
+Si la liaison est coupée, l'autorisation expire et le module **doit s'arrêter de lui-même**.
+
+En dernier recours, le thread SAFETY peut **couper l'alimentation des actionneurs** grâce au MOSFET, quel que soit le comportement de la passerelle.
 
 ---
 
@@ -429,44 +525,33 @@ Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettr
 ```text
 MODULE ──► BASE
 │
+├── présentation (identifiant, nom, classe d'impact)
 ├── données capteur (distance, température, etc.)
 ├── commandes de mouvement
 │   (module "cerveau" : suivi de ligne, évitement…)
+├── demandes d'autorisation d'action
 └── heartbeat (le module signale qu'il est vivant)
 
 BASE ──► MODULE
 │
 ├── commandes actionneur
 │   (ouvrir la pince, orienter la tourelle…)
+├── autorisations, refus et révocations d'action
 ├── état du robot (angle, vitesse, batterie)
 └── heartbeat
 ```
 
 ---
 
-### Couche physique à étudier
+### Couche physique
 
-Plusieurs solutions sont envisagées pour assurer la communication entre la base et les modules.
+| Liaison | Statut | Justification |
+|---------|--------|---------------|
+| **UART** (LPUART1) | **Retenue** | Liaison point à point vers la passerelle ESP32, qui porte toutes les options |
+| RS-485 | Évolution possible | Si plusieurs passerelles deviennent nécessaires ; transceiver RS-485 par carte |
+| CAN | Écartée | Le STM32WB55 n'a pas de périphérique CAN ; il faudrait un contrôleur externe |
 
-| Liaison | Principe | Nombre de modules | Matériel supplémentaire |
-|---------|----------|-------------------|-------------------------|
-| UART | Liaison série point à point | généralement 1 par liaison | aucun ou faible |
-| RS-485 | Liaison série différentielle permettant un bus | plusieurs | transceiver RS-485 par carte |
-| CAN | Bus différentiel | plusieurs | contrôleur / transceiver selon le matériel |
-
-Les solutions **UART, RS-485 et CAN sont des possibilités à étudier**.
-
-Le choix devra notamment prendre en compte :
-
-- le nombre de modules souhaité ;
-- la simplicité d'utilisation ;
-- la robustesse de la communication ;
-- le coût ;
-- le matériel nécessaire ;
-- la complexité d'intégration ;
-- les besoins futurs du robot.
-
-L'objectif est que l'API de la librairie **LeGuily-Module** reste identique ou aussi indépendante que possible de la couche physique retenue.
+L'objectif est que l'API de la librairie **LeGuily-Module** reste identique quelle que soit la couche physique.
 
 ---
 
@@ -498,12 +583,19 @@ L'objectif est que l'API de la librairie **LeGuily-Module** reste identique ou a
 | `0x04` | ACTUATOR_CMD | base → module | Commande d'un actionneur |
 | `0x05` | ROBOT_STATE | base → module | État du robot (angle, vitesse, batterie) |
 | `0x06` | ERROR | ↔ | Signalement d'erreur |
+| `0x07` | ACTION_REQUEST | module → base | Demande de lancer une action |
+| `0x08` | ACTION_GRANT | base → module | Autorisation, avec sa durée et ses limites (vitesse max) |
+| `0x09` | ACTION_DENY | base → module | Refus, avec la raison (robot instable, batterie faible…) |
+| `0x0A` | ACTION_REVOKE | base → module | Arrêt immédiat de l'action en cours |
+| `0x0B` | MODULE_INFO | module → base | Présentation à la connexion : identifiant, nom, classe d'impact |
 
 ---
 
 ### Règles de sécurité côté base
 
 - Toute consigne de mouvement est **bornée** (vitesse et rotation maximales).
+- Chaque module est traité selon sa **classe d'impact**, jamais selon son identité.
+- Les autorisations d'action sont **limitées dans le temps** et peuvent être révoquées à tout moment.
 - Un module qui n'envoie plus de heartbeat pendant un délai défini est considéré comme **déconnecté**.
 - Les consignes provenant d'un module déconnecté sont annulées.
 - La déconnexion ou la défaillance d'un module **n'arrête pas la boucle d'équilibrage**.
@@ -511,12 +603,13 @@ L'objectif est que l'API de la librairie **LeGuily-Module** reste identique ou a
 - Les trames invalides (CRC faux, ID inconnu, longueur incohérente) sont **ignorées**.
 - Le traitement des modules s'exécute dans un thread de priorité inférieure à CONTROL et SAFETY.
 - Le système d'extension ne doit jamais pouvoir bloquer CONTROL ou SAFETY.
+- En dernier recours, SAFETY **coupe l'alimentation des actionneurs** (MOSFET).
 
 ---
 
 ## Librairie Arduino LeGuily-Module
 
-La librairie masque le protocole de communication.
+La librairie masque le protocole de communication. Elle s'exécute sur la passerelle ESP32.
 
 L'étudiant manipule uniquement des fonctions simples sans avoir à modifier le firmware principal du STM32.
 
@@ -530,20 +623,26 @@ LeGuilyModule/
 │   └── LeGuilyModule.cpp
 └── examples/
     ├── BasicSensor/
-    └── BasicActuator/
+    ├── BasicActuator/
+    └── MovingMass/
 ```
 
 ### API proposée
 
 ```cpp
-void begin(uint8_t moduleId);                                  // initialisation
+void begin(uint8_t moduleId, uint8_t impactClass);             // initialisation + présentation à la base
 void sendValue(uint8_t channel, float value);                  // envoi d'une donnée capteur
 void sendMotion(float speed, float rotation);                  // consigne de mouvement
+bool requestAction();                                          // demande (ou renouvelle) l'autorisation d'agir
 void onCommand(void (*callback)(uint8_t cmd, float value));    // réception d'une commande
 void update();                                                 // à appeler dans loop()
 ```
 
-### Exemple
+Classes d'impact : `CLASS_SENSOR`, `CLASS_LIGHT_ACTUATOR`, `CLASS_MOVING_MASS`, `CLASS_MOTION`.
+
+### Exemples
+
+Capteur :
 
 ```cpp
 #include <LeGuilyModule.h>
@@ -551,7 +650,7 @@ void update();                                                 // à appeler dan
 LeGuilyModule robot;
 
 void setup() {
-  robot.begin(0x21);
+  robot.begin(0x21, CLASS_SENSOR);
 }
 
 void loop() {
@@ -559,6 +658,31 @@ void loop() {
   robot.update();
 }
 ```
+
+Masse mobile (bras) :
+
+```cpp
+#include <LeGuilyModule.h>
+
+LeGuilyModule robot;
+
+void setup() {
+  robot.begin(0x30, CLASS_MOVING_MASS);
+}
+
+void loop() {
+  if (robot.requestAction()) {   // la base applique la règle de la classe 2
+    bougerLeBras();
+  } else {
+    arreterLeBras();
+  }
+  robot.update();
+}
+```
+
+### Règle importante : ne jamais bloquer
+
+La passerelle gère plusieurs options dans le même programme. **`delay()` est interdit** : il fige toute la passerelle, y compris le heartbeat, et la base considérerait la passerelle comme déconnectée. Les options doivent s'exécuter par petites étapes dans `loop()`, en mesurant le temps avec `millis()`.
 
 ### Installation
 
@@ -577,22 +701,24 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
                     │                         │
                     ▼                         ▼
                  ÉNERGIE                 STM32WB55
-                                         ZEPHYR RTOS
-                                              │
+           Batterie 3S + BMS            ZEPHYR RTOS
+           Fusible, interrupteur              │
                     ┌─────────────────────────┼─────────────────────┐
                     │                         │                     │
                     ▼                         ▼                     ▼
                ÉQUILIBRAGE                SAFETY              TELEMETRY
-                    │                                             │
-          ┌─────────┼─────────┐                                  BLE
+                    │                         │                     │
+          ┌─────────┼─────────┐        MOSFET actionneurs          BLE
           │         │         │
           ▼         ▼         ▼
-         IMU     MOTEURS   ENCODEURS
+     ICM-42688-P  MOTEURS   ENCODEURS
                     │
+               2 × DRV8871
                ┌────┴────┐
                │         │
                ▼         ▼
            MOTEUR G   MOTEUR D
+          JGB37-520  JGB37-520
                │         │
                ▼         ▼
              ROUE G    ROUE D
@@ -603,8 +729,10 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
                               │
                    protocole série documenté
                               │
-                 UART / RS-485 / CAN
-                       à étudier
+                     UART (LPUART1)
+                              │
+                              ▼
+                      PASSERELLE ESP32
                               │
               ┌───────────────┼───────────────┐
               │               │               │
@@ -625,18 +753,26 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
 
 ## Feuille de route
 
-1. Définir et tester le protocole de communication.
-2. Étudier et comparer **UART, RS-485 et CAN**.
-3. Choisir la couche physique adaptée au système d'extension.
-4. Développer une première version de la librairie **LeGuily-Module** avec :
+1. Compléter la BOM : batterie 3S et BMS, fusible, interrupteur, MOSFET, passerelle ESP32, connectique, châssis, budget total.
+2. Valider le brochage du STM32WB55 dans STM32CubeMX.
+3. Commander le matériel.
+4. Tester chaque composant séparément :
+   - moteur + driver sur banc (alimentation de laboratoire limitée en courant) ;
+   - sorties PWM complémentaires TIM16/TIM17 (anti-phase verrouillée) ;
+   - lecture des encodeurs (TIM1/TIM2) ;
+   - lecture de l'IMU (identifiant WHO_AM_I, puis mesures) ;
+   - mesure de la tension batterie.
+5. Mettre en place la boucle d'équilibrage (CONTROL) et les sécurités (SAFETY).
+6. Ajouter le BLE et la télémétrie.
+7. Définir et tester le protocole de communication avec la passerelle ESP32.
+8. Développer une première version de la librairie **LeGuily-Module** avec :
    - `begin()` ;
    - `sendValue()` ;
    - `onCommand()` ;
    - `update()`.
-5. Tester la communication avec un premier module.
-6. Ajouter la gestion du heartbeat et des erreurs.
-7. Tester plusieurs types de modules.
-8. Vérifier qu'une défaillance du système d'extension n'affecte jamais la boucle d'équilibrage.
+9. Ajouter la gestion du heartbeat, des erreurs, des classes d'impact et des autorisations d'action.
+10. Tester plusieurs types de modules.
+11. Vérifier qu'une défaillance du système d'extension n'affecte jamais la boucle d'équilibrage.
 
 ---
 
