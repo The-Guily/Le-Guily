@@ -122,11 +122,11 @@ https://www.amazon.fr/ARCELI-MPU6050-Accéléromètre-Gyroscope-Convertisseur/dp
 
 Driver moteur :
 
-Double pont en H qui accepte le PWM.
+Double pont en H qui accepte le PWM. DRV8871 de chez TI
 
 batterie :
 
-A choisir
+A choisi
 
 système d'alim :
 
