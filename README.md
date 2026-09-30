@@ -1,54 +1,62 @@
-Le-Guily
+# Le-Guily
 
-Robot auto-équilibré à deux roues, développé dans le cadre du projet CESI A4 - SPI.
+Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI A4 - SPI**.
 
-L’architecture du robot est pensée pour être modulaire et évolutive. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l’ajout ultérieur de capteurs, d’actionneurs ou de moyens de communication.
+L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
 
-Ce document présente une proposition d’architecture. Certains choix matériels et techniques restent à étudier et à valider.
+> Cette architecture est une proposition. Certains choix matériels et techniques restent à étudier et à valider.
 
-⸻
+---
 
-Projet
+## Projet
 
-CESI A4 - SPI
+**CESI A4 - SPI**
 
-Objectif : conception et réalisation d’un robot auto-équilibré à deux roues disposant d’une architecture modulaire permettant l’ajout futur de nouvelles fonctionnalités.
+Objectif : conception et réalisation d'un robot auto-équilibré à deux roues disposant d'une architecture modulaire permettant l'ajout futur de nouvelles fonctionnalités.
 
-⸻
+Le système est séparé en deux parties :
 
-Principe général
+- **Fonctions essentielles** : équilibre, moteurs, IMU, encodeurs, sécurité et BLE.
+- **Fonctions optionnelles** : capteurs supplémentaires, actionneurs, moyens de communication supplémentaires, unités de calcul, LiDAR, bras robotique, etc.
 
-Le STM32WB55 associé à Zephyr RTOS constitue le noyau temps réel du robot.
+Le fonctionnement du robot ne doit pas dépendre des modules optionnels.
+
+---
+
+## Principe général
+
+Le **STM32WB55 associé à Zephyr RTOS** constitue le noyau temps réel du robot.
 
 Les fonctions nécessaires au fonctionnement du robot restent directement gérées par ce noyau :
 
-* acquisition de l’IMU ;
-* acquisition des encodeurs ;
-* estimation de l’état du robot ;
-* asservissement ;
-* commande des moteurs ;
-* surveillance de la batterie ;
-* gestion des sécurités ;
-* communication BLE et télémétrie.
+- acquisition de l'IMU ;
+- acquisition des encodeurs ;
+- estimation de l'état du robot ;
+- asservissement ;
+- commande des moteurs ;
+- surveillance de la batterie ;
+- gestion des sécurités ;
+- BLE et télémétrie.
 
-Les fonctionnalités supplémentaires sont considérées comme des modules optionnels et passent par le système d’extension.
+Les fonctionnalités supplémentaires sont considérées comme des **modules optionnels** et passent par le **système d'extension**.
 
-L’objectif est de pouvoir ajouter ou retirer un module sans modifier profondément le fonctionnement du robot de base.
+L'objectif est de pouvoir ajouter ou retirer un module sans modifier profondément le fonctionnement du robot de base.
 
-Une défaillance du système d’extension ne doit pas arrêter le robot. La boucle d’équilibrage reste active tant que le robot est sous tension et ne dépend jamais du système d’extension.
+Une défaillance du système d'extension ne doit pas arrêter le robot. La boucle d'équilibrage reste active tant que le robot est sous tension.
 
 Cette architecture permet ainsi de conserver un robot :
 
-* modulaire ;
-* évolutif ;
-* maintenable ;
-* testable ;
-* indépendant des modules optionnels.
+- modulaire ;
+- évolutif ;
+- maintenable ;
+- testable ;
+- indépendant des modules optionnels.
 
-⸻
+---
 
-Proposition d’architecture générale
+## Proposition d'architecture
 
+```text
                          LE-GUILY
                             │
         ┌───────────────────┼───────────────────┐
@@ -75,20 +83,15 @@ Proposition d’architecture générale
            │                │                │
        LiDAR / ToF      Bras / Servo      Wi-Fi / LoRa
        GPS / etc.       Tourelle / etc.   etc.
+```
 
-Le système est séparé en deux parties :
+---
 
-* Fonctions essentielles : équilibre, moteurs, IMU, encodeurs, sécurité et fonctions intégrées à la base.
-* Fonctions optionnelles : capteurs supplémentaires, actionneurs, unités de calcul, moyens de communication supplémentaires, LiDAR, bras robotique, etc.
+## Architecture Hardware
 
-Le fonctionnement du robot ne doit pas dépendre des modules optionnels.
+### Architecture principale
 
-⸻
-
-Architecture Hardware
-
-Architecture principale
-
+```text
                            BATTERIE
                            Li-Ion/Po
                               │
@@ -120,111 +123,118 @@ Architecture principale
           │           │
           ▼           ▼
         ROUE G       ROUE D
+```
 
-Les interfaces représentées ici correspondent aux interfaces internes de la carte principale. Elles sont utilisées par les éléments faisant partie intégrante du robot et sont distinctes du système d’extension destiné aux modules.
+Les interfaces I²C, SPI, timers, ADC, GPIO/PWM, etc. correspondent aux **interfaces internes de la carte principale**.
 
-⸻
+Elles sont utilisées pour les composants faisant partie intégrante du robot et sont distinctes du système d'extension destiné aux modules.
 
-Proposition de choix matériel
+### Proposition de choix matériel
 
+```text
 Moteurs :
+
 2 × JGA25-370
 │
 ├── Alimentation : 12 V
 ├── Vitesse cible : ~100-150 RPM
 ├── Réducteur métallique
 └── Encodeur quadrature intégré
+
+
 IMU (gyroscope / accéléromètre) :
+
 À choisir.
-Le MPU6050 est une possibilité, mais d'autres IMU peuvent être
-étudiées, notamment une solution IMC.
+
+Le MPU6050 est une possibilité, mais une autre IMU
+pourra être étudiée, notamment une solution IMC.
+
+
 Driver moteur :
+
 Double pont en H acceptant le PWM.
-Référence à choisir.
+
+À choisir.
+
+
 Batterie :
+
 À choisir.
+
+
 Système d'alimentation :
-À choisir, ou éventuellement prendre une batterie avec
-un système de gestion intégré.
+
+À choisir ou éventuellement prendre une batterie
+avec un système de gestion intégré.
+
 L'alimentation logique et l'alimentation de puissance
-seront probablement différentes.
-Bornier / connectique d'extension :
+ne seront probablement pas identiques.
+
+
+Connectique du système d'extension :
+
 À choisir.
+
+
 Roues :
+
 À définir.
+
+
 Châssis / modèle 3D :
-À étudier, notamment la possibilité d'utiliser ou
-d'adapter un modèle existant.
+
+À étudier, notamment la possibilité d'utiliser
+ou d'adapter un modèle existant.
+```
 
 La référence et le rapport de réduction définitifs devront être validés en fonction :
 
-* de la masse finale du robot ;
-* du diamètre des roues ;
-* de la hauteur du centre de gravité ;
-* du couple nécessaire ;
-* du courant nominal ;
-* du courant de blocage du moteur.
+- de la masse finale du robot ;
+- du diamètre des roues ;
+- de la hauteur du centre de gravité ;
+- du couple nécessaire ;
+- du courant nominal ;
+- du courant de blocage du moteur.
 
 Le driver moteur sera dimensionné en fonction de ces caractéristiques.
 
-⸻
+---
 
-Architecture Hardware modulaire
+### Interfaces internes
 
 Le STM32WB55 constitue le contrôleur principal du robot.
 
-Il dispose de plusieurs interfaces matérielles pouvant être utilisées pour les fonctions internes du robot.
+Plusieurs interfaces matérielles sont disponibles :
 
+```text
                            STM32WB55
                                │
        ┌──────────┬────────────┼────────────┬──────────┐
        │          │            │            │          │
        ▼          ▼            ▼            ▼          ▼
       I²C        SPI          UART         CAN      GPIO/PWM
-       │          │            │            │          │
-       ▼          ▼            ▼            ▼          ▼
-                INTERFACES MATÉRIELLES DU STM32
-                               │
-                               ▼
-                  FONCTIONS INTERNES DU ROBOT
+```
 
-Les interfaces internes du STM32 ne doivent pas être confondues avec le système d’extension.
+Ces interfaces sont utilisées pour les fonctions internes du robot.
 
-Les modules optionnels ne sont pas directement intégrés au firmware principal via ces interfaces. Ils passent par une interface et un protocole définis pour le système d’extension.
+Il faut distinguer :
 
-⸻
+- les **interfaces internes**, utilisées pour les composants essentiels du robot ;
+- le **système d'extension**, utilisé pour connecter les modules optionnels.
 
-Connectique envisagée
+Les modules optionnels ne sont pas directement ajoutés au firmware principal via I²C, SPI ou GPIO.
 
-┌─────────────────────────────────────────────────────────┐
-│                     MAIN BOARD                          │
-│                                                        │
-│                     STM32WB55                           │
-│                                                        │
-│  MOTOR L   MOTOR R      IMU       ENCODERS             │
-│                                                        │
-│ ───────────── SYSTÈME D'EXTENSION ──────────────────   │
-│                                                        │
-│        Liaison physique à étudier                      │
-│                                                        │
-│           UART / RS-485 / CAN                          │
-│                                                        │
-│  3V3      5V        VBAT       GND                     │
-│   ○        ○          ○         ○                      │
-└─────────────────────────────────────────────────────────┘
+Toutes les extensions passent par la librairie **LeGuily-Module** et communiquent avec la base via un protocole documenté.
 
-Cette connectique doit permettre de développer de nouveaux modules sans modifier l’architecture principale du robot.
+---
 
-Le choix définitif de la liaison physique du système d’extension reste à étudier.
+## Architecture Software
 
-⸻
+Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55.
 
-Architecture Software
+L'architecture logicielle est divisée en plusieurs couches.
 
-Le firmware principal est développé avec Zephyr RTOS sur le STM32WB55.
-
-L’architecture logicielle est divisée en plusieurs couches.
-
+```text
                     APPLICATION LE-GUILY
                            │
         ┌──────────────────┼──────────────────┐
@@ -265,15 +275,17 @@ L’architecture logicielle est divisée en plusieurs couches.
                            │
                            ▼
                        STM32WB55
+```
 
-Le BLE fait partie intégrante du système de base et n’est donc pas considéré comme un module d’extension.
+Le BLE fait partie intégrante du système de base. Il n'est donc pas considéré comme un module d'extension.
 
-⸻
+---
 
-Threads Zephyr
+### Threads Zephyr
 
 Le logiciel est organisé autour de plusieurs tâches ayant des niveaux de priorité différents.
 
+```text
 ZEPHYR
 │
 ├── CONTROL THREAD                     priorité TRÈS HAUTE
@@ -305,13 +317,15 @@ ZEPHYR
     ├── commandes smartphone
     ├── télémétrie
     └── logging / debug / mesures
+```
 
-⸻
+---
 
-Principe de fonctionnement temps réel
+### Principe de fonctionnement temps réel
 
-La boucle de contrôle de l’équilibre constitue la fonction critique du système.
+La boucle de contrôle de l'équilibre constitue la fonction critique du système.
 
+```text
           CONTROL LOOP
            200-500 Hz
                 │
@@ -328,19 +342,21 @@ La boucle de contrôle de l’équilibre constitue la fonction critique du syst�
     │           │           │
     ▼           ▼           ▼
   Wi-Fi        Bras       LiDAR
+```
 
-Une défaillance d’un module ou du système d’extension ne doit pas empêcher la boucle de contrôle de fonctionner.
+Une défaillance d'un module ou du système d'extension ne doit pas empêcher la boucle de contrôle de fonctionner.
 
-La boucle d’équilibrage reste active tant que le robot est sous tension.
+La boucle d'équilibrage reste active tant que le robot est sous tension.
 
-La perte d’un module peut entraîner l’annulation des consignes provenant de ce module ou la désactivation de la fonctionnalité correspondante, mais elle ne doit pas provoquer l’arrêt de la boucle d’équilibrage.
+La perte d'un module peut entraîner l'annulation des consignes provenant de ce module ou la désactivation de la fonctionnalité correspondante, mais elle ne doit pas provoquer l'arrêt de la boucle d'équilibrage.
 
-⸻
+---
 
-Architecture du système d’extension
+## Système d'extension
 
-Le robot dispose d’un système d’extension permettant d’ajouter de nouvelles fonctionnalités sans modifier le fonctionnement de la base.
+Le robot dispose d'un système d'extension permettant d'ajouter de nouvelles fonctionnalités sans modifier l'architecture principale du robot.
 
+```text
                          LE-GUILY
                             │
                   SYSTÈME D'EXTENSION
@@ -356,11 +372,11 @@ Le robot dispose d’un système d’extension permettant d’ajouter de nouvell
         └─ Servo            ├─ Température      └─ autre radio
                             ├─ Humidité
                             └─ Gaz
+```
 
-⸻
+### Proposition de modules
 
-Proposition de modules
-
+```text
 OPTIONS
 │
 ├── ACTIONNEURS
@@ -385,8 +401,8 @@ OPTIONS
 │
 ├── COMMUNICATION
 │   ├── BLE                  ← intégré à la base
-│   ├── Wi-Fi                ← module possible
-│   ├── LoRa                 ← module possible
+│   ├── Wi-Fi                ← module
+│   ├── LoRa                 ← module
 │   └── Autre radio
 │
 ├── INTERFACE
@@ -414,20 +430,24 @@ OPTIONS
         ├── Caméra
         ├── Vision
         └── IA
+```
 
-⸻
+---
 
-Principe des modules d’extension
+## Interface des modules d'extension
 
-Toutes les extensions passent par la librairie Arduino LeGuily-Module.
+### Principe
 
 Le robot est séparé en deux parties :
 
-* La base : STM32WB55 + Zephyr RTOS, développée en C. Elle gère l’équilibre, les moteurs, les capteurs essentiels, le BLE, la télémétrie et la sécurité.
-* Les modules : cartes compatibles avec la librairie Arduino LeGuily-Module, utilisées pour ajouter des capteurs, des actionneurs, des communications ou des unités de calcul supplémentaires.
+- **La base** : STM32WB55 + Zephyr RTOS, développée en C. Elle gère l'équilibre, les moteurs, les capteurs essentiels, la sécurité, le BLE et la télémétrie.
+- **Les modules** : capteurs, actionneurs, communications ou unités de calcul supplémentaires, développés indépendamment grâce à la librairie **LeGuily-Module**.
 
-L’ajout d’un module ne doit pas nécessiter de modifier le fonctionnement du noyau temps réel.
+Toutes les extensions passent par la librairie Arduino **LeGuily-Module**.
 
+Les modules communiquent avec la base uniquement via un **protocole série documenté**.
+
+```text
 ┌──────────────────────────────┐              ┌──────────────────────────┐
 │        BASE LE-GUILY         │              │     MODULE ARDUINO       │
 │     STM32 + ZEPHYR (C)       │              │  (Nano, ESP32, etc.)     │
@@ -438,111 +458,117 @@ L’ajout d’un module ne doit pas nécessiter de modifier le fonctionnement du
 │  MODULE MANAGER  ◄───────────┼─────────────►┼─ Librairie LeGuily-Module│
 │  (décodage des trames)       │   série      │  (encodage des trames)   │
 └──────────────────────────────┘              └──────────────────────────┘
+```
 
-Les deux parties communiquent uniquement via un protocole série documenté.
+**Règle fondamentale : le module demande, la base décide.**
 
-La couche physique utilisée pour transporter ce protocole reste à étudier.
+La base vérifie, borne ou refuse chaque commande reçue.
 
-Règle fondamentale : le module demande, la base décide.
+Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettre l'équilibre du robot.
 
-La base vérifie, borne ou refuse chaque commande reçue. Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettre l’équilibre du robot.
+---
 
-⸻
+### Communication
 
-Communication avec les modules
+#### Sens des échanges
 
-Sens des échanges
-
+```text
 MODULE ──► BASE
 │
 ├── données capteur (distance, température, etc.)
 ├── commandes de mouvement
 │   (module "cerveau" : suivi de ligne, évitement…)
 └── heartbeat (le module signale qu'il est vivant)
+
 BASE ──► MODULE
 │
 ├── commandes actionneur
 │   (ouvrir la pince, orienter la tourelle…)
 ├── état du robot (angle, vitesse, batterie)
 └── heartbeat
+```
 
-⸻
+---
 
-Couche physique à étudier
+### Couche physique à étudier
 
 Plusieurs solutions sont envisagées pour assurer la communication entre la base et les modules.
 
-Liaison	Principe	Modules	Matériel supplémentaire
-UART	Liaison série point à point	généralement 1 par liaison	aucun ou faible
-RS-485	Liaison série différentielle permettant un bus	plusieurs	transceiver RS-485 par carte
-CAN	Bus différentiel avec gestion native des messages	plusieurs	contrôleur/transceiver selon le matériel
+| Liaison | Principe | Nombre de modules | Matériel supplémentaire |
+|---------|----------|-------------------|-------------------------|
+| UART | Liaison série point à point | généralement 1 par liaison | aucun ou faible |
+| RS-485 | Liaison série différentielle permettant un bus | plusieurs | transceiver RS-485 par carte |
+| CAN | Bus différentiel | plusieurs | contrôleur / transceiver selon le matériel |
 
-Les solutions UART, RS-485 et CAN sont des possibilités à étudier.
+Les solutions **UART, RS-485 et CAN sont des possibilités à étudier**.
 
 Le choix devra notamment prendre en compte :
 
-* le nombre de modules souhaité ;
-* la simplicité d’utilisation ;
-* la robustesse de la communication ;
-* le coût ;
-* le matériel nécessaire ;
-* la complexité d’intégration ;
-* les besoins futurs du robot.
+- le nombre de modules souhaité ;
+- la simplicité d'utilisation ;
+- la robustesse de la communication ;
+- le coût ;
+- le matériel nécessaire ;
+- la complexité d'intégration ;
+- les besoins futurs du robot.
 
-L’objectif est que l’API de la librairie LeGuily-Module reste aussi indépendante que possible de la couche physique retenue.
+L'objectif est que l'API de la librairie **LeGuily-Module** reste identique ou aussi indépendante que possible de la couche physique retenue.
 
-⸻
+---
 
-Format de trame proposé
+### Format de trame proposé
 
+```text
 ┌──────┬───────────┬──────┬────────┬─────────────┬──────┐
 │ SOF  │ ID MODULE │ TYPE │ LENGTH │   PAYLOAD   │ CRC8 │
 │ 0xAA │  1 octet  │ 1 o. │ 1 o.   │  0-32 o.    │ 1 o. │
 └──────┴───────────┴──────┴────────┴─────────────┴──────┘
+```
 
-Champ	Description
-SOF	Début de trame, toujours 0xAA
-ID MODULE	Identifiant unique du module (0x00 réservé à la base)
-TYPE	Type de message
-LENGTH	Nombre d’octets du payload
-PAYLOAD	Données du message
-CRC8	Contrôle d’intégrité ; toute trame invalide est ignorée
+| Champ | Description |
+|-------|-------------|
+| SOF | Début de trame, toujours `0xAA` |
+| ID MODULE | Identifiant unique du module (`0x00` réservé à la base) |
+| TYPE | Type de message |
+| LENGTH | Nombre d'octets du payload |
+| PAYLOAD | Données du message |
+| CRC8 | Contrôle d'intégrité ; toute trame invalide est ignorée |
 
-⸻
+#### Types de messages proposés
 
-Types de messages proposés
+| Code | Nom | Sens | Description |
+|------|-----|------|-------------|
+| `0x01` | HEARTBEAT | ↔ | Signal de présence |
+| `0x02` | SENSOR_VALUE | module → base | Valeur d'un capteur (canal + valeur) |
+| `0x03` | MOTION_CMD | module → base | Consigne de mouvement (vitesse, rotation) |
+| `0x04` | ACTUATOR_CMD | base → module | Commande d'un actionneur |
+| `0x05` | ROBOT_STATE | base → module | État du robot (angle, vitesse, batterie) |
+| `0x06` | ERROR | ↔ | Signalement d'erreur |
 
-Code	Nom	Sens	Description
-0x01	HEARTBEAT	↔	Signal de présence
-0x02	SENSOR_VALUE	module → base	Valeur d’un capteur (canal + valeur)
-0x03	MOTION_CMD	module → base	Consigne de mouvement (vitesse, rotation)
-0x04	ACTUATOR_CMD	base → module	Commande d’un actionneur
-0x05	ROBOT_STATE	base → module	État du robot (angle, vitesse, batterie)
-0x06	ERROR	↔	Signalement d’erreur
+---
 
-⸻
+### Règles de sécurité côté base
 
-Règles de sécurité côté base
+- Toute consigne de mouvement est **bornée** (vitesse et rotation maximales).
+- Un module qui n'envoie plus de heartbeat pendant un délai défini est considéré comme **déconnecté**.
+- Les consignes provenant d'un module déconnecté sont annulées.
+- La déconnexion ou la défaillance d'un module **n'arrête pas la boucle d'équilibrage**.
+- La boucle d'équilibrage reste active tant que le robot est sous tension.
+- Les trames invalides (CRC faux, ID inconnu, longueur incohérente) sont **ignorées**.
+- Le traitement des modules s'exécute dans un thread de priorité inférieure à CONTROL et SAFETY.
+- Le système d'extension ne doit jamais pouvoir bloquer CONTROL ou SAFETY.
 
-* Toute consigne de mouvement est bornée : vitesse et rotation maximales.
-* Un module qui n’envoie plus de heartbeat pendant un délai défini est considéré comme déconnecté.
-* Les consignes provenant d’un module déconnecté sont annulées.
-* La déconnexion ou la défaillance d’un module n’arrête pas la boucle d’équilibrage.
-* La boucle d’équilibrage continue à fonctionner tant que le robot est sous tension.
-* Les trames invalides (CRC faux, ID inconnu, longueur incohérente) sont ignorées.
-* Le traitement du système d’extension s’exécute dans un thread de priorité inférieure à CONTROL et SAFETY.
-* Le système d’extension ne doit jamais pouvoir bloquer CONTROL ou SAFETY.
+---
 
-⸻
-
-Librairie Arduino LeGuily-Module
+## Librairie Arduino LeGuily-Module
 
 La librairie masque le protocole de communication.
 
-L’étudiant manipule uniquement des fonctions simples sans avoir à intervenir sur le firmware principal du STM32.
+L'étudiant manipule uniquement des fonctions simples sans avoir à modifier le firmware principal du STM32.
 
-Structure
+### Structure
 
+```text
 LeGuilyModule/
 ├── library.properties
 ├── src/
@@ -551,37 +577,46 @@ LeGuilyModule/
 └── examples/
     ├── BasicSensor/
     └── BasicActuator/
+```
 
-API proposée
+### API proposée
 
+```cpp
 void begin(uint8_t moduleId);                                  // initialisation
 void sendValue(uint8_t channel, float value);                  // envoi d'une donnée capteur
 void sendMotion(float speed, float rotation);                  // consigne de mouvement
 void onCommand(void (*callback)(uint8_t cmd, float value));    // réception d'une commande
 void update();                                                 // à appeler dans loop()
+```
 
-Exemple
+### Exemple
 
+```cpp
 #include <LeGuilyModule.h>
+
 LeGuilyModule robot;
+
 void setup() {
   robot.begin(0x21);
 }
+
 void loop() {
   robot.sendValue(0, analogRead(A0));
   robot.update();
 }
+```
 
-Installation
+### Installation
 
-Arduino IDE → Croquis → Inclure une bibliothèque → Ajouter la bibliothèque .ZIP, puis sélectionner l’archive de la librairie.
+Arduino IDE → **Croquis → Inclure une bibliothèque → Ajouter la bibliothèque .ZIP**, puis sélectionner l'archive de la librairie.
 
-Les exemples sont ensuite disponibles dans Fichier → Exemples → LeGuilyModule.
+Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyModule**.
 
-⸻
+---
 
-Architecture générale proposée
+## Architecture générale proposée
 
+```text
                               LE-GUILY
                                  │
                     ┌────────────┴────────────┐
@@ -607,6 +642,7 @@ Architecture générale proposée
                │         │
                ▼         ▼
              ROUE G    ROUE D
+
                               │
                               ▼
                     SYSTÈME D'EXTENSION
@@ -629,33 +665,33 @@ Architecture générale proposée
                               │
                               ▼
                         FUTURS MODULES
+```
 
-⸻
+---
 
-Feuille de route proposée
-
-La feuille de route dépendra notamment du choix de la couche physique du système d’extension.
+## Feuille de route
 
 1. Définir et tester le protocole de communication.
-2. Étudier et comparer UART, RS-485 et CAN.
-3. Choisir la couche physique adaptée au système d’extension.
-4. Développer une première version de la librairie LeGuily-Module avec :
-    * begin() ;
-    * sendValue() ;
-    * onCommand() ;
-    * update().
+2. Étudier et comparer **UART, RS-485 et CAN**.
+3. Choisir la couche physique adaptée au système d'extension.
+4. Développer une première version de la librairie **LeGuily-Module** avec :
+   - `begin()` ;
+   - `sendValue()` ;
+   - `onCommand()` ;
+   - `update()`.
 5. Tester la communication avec un premier module.
 6. Ajouter la gestion du heartbeat et des erreurs.
-7. Tester plusieurs types de modules et valider que leur défaillance n’affecte pas la boucle d’équilibrage.
+7. Tester plusieurs types de modules.
+8. Vérifier qu'une défaillance du système d'extension n'affecte jamais la boucle d'équilibrage.
 
-⸻
+---
 
-Git workflow
+## Git workflow
 
-La branche main représente la version stable du projet.
+La branche `main` représente la version stable du projet.
 
-* Aucun développement directement sur main.
-* Chaque modification doit être réalisée sur une branche dédiée.
-* Toute intégration dans main doit passer par une Pull Request.
-* Toute Pull Request doit être relue et approuvée par le responsable du repository avant fusion.
-* Les force-push sur main sont interdits.
+- Aucun développement directement sur `main`.
+- Chaque modification doit être réalisée sur une branche dédiée.
+- Toute intégration dans `main` doit passer par une Pull Request.
+- Toute Pull Request doit être relue et approuvée par le responsable du repository avant fusion.
+- Les force-push sur `main` sont interdits.
