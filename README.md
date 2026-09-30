@@ -133,6 +133,7 @@ Elles sont utilisées pour les composants faisant partie intégrante du robot et
 
 ```text
 Moteurs :
+<img width="1335" height="681" alt="image" src="https://github.com/user-attachments/assets/81507e0a-366b-4036-9a5d-a83b7e20ba1c" />
 
 2 × JGA25-370
 │
