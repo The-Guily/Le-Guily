@@ -104,15 +104,43 @@ Le fonctionnement du robot ne doit pas dépendre des modules optionnels.
         ROUE G       ROUE D
 ```
 
-## Proposition de choix moteur
+## Proposition de choix matériel
 
 ```text
+Moteurs :
+
 2 × JGA25-370
 │
 ├── Alimentation : 12 V
 ├── Vitesse cible : ~100-150 RPM
 ├── Réducteur métallique
 └── Encodeur quadrature intégré
+
+gyroscope accéléromètre :
+
+https://www.amazon.fr/ARCELI-MPU6050-Accéléromètre-Gyroscope-Convertisseur/dp/B07BVXN2GP/ref=asc_df_B07BVXN2GP?mcid=8aa5024e9ff43f0197e61f8862b608f2&tag=googshopfr-21&linkCode=df0&hvadid=701440269274&hvpos=&hvnetw=g&hvrand=4771606008470141350&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=1005811&hvtargid=pla-928293154057&psc=1&hvocijid=4771606008470141350-B07BVXN2GP-&hvexpln=0
+
+
+batterie :
+
+A choisir
+
+système d'alim :
+
+A choisir ou peut etre prendre batterie avec système compris.
+
+Bornier d'option :
+
+A choisir
+
+roues :
+
+A définir
+
+chassi modèle 3D :
+
+A voir modèle existant
+
 ```
 
 La référence et le rapport de réduction définitifs devront être validés en fonction :
