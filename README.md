@@ -380,6 +380,7 @@ Toutes les options sont gérées par une **carte passerelle ESP32**, reliée à 
 
 ### Pourquoi une passerelle ESP32
 
+- proposition de passerelle : ESP32-DevKitC-32E environ 10€
 - **Une seule UART côté base** : le STM32WB55 n'en a qu'une de disponible.
 - **3 UART sur l'ESP32** : une vers la base, une pour le débogage USB, une de réserve (LiDAR, Raspberry Pi…).
 - **Beaucoup plus de mémoire et de puissance** qu'une Arduino Nano, qui est trop limitée pour gérer plusieurs options.
