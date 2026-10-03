@@ -534,7 +534,6 @@ MODULE ──► BASE
 BASE ──► MODULE
 │
 ├── commandes actionneur
-│   (ouvrir la pince, orienter la tourelle…)
 ├── autorisations, refus et révocations d'action
 ├── état du robot (angle, vitesse, batterie)
 └── heartbeat
