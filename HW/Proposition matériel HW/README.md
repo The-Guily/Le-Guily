@@ -43,7 +43,7 @@ Le détail des besoins, des comparatifs et des justifications se trouve dans la 
 | IMU (2 modules + port) | 14,68 € |
 | **Total partiel** | **≈ 92 €** |
 
-Reste à ajouter : batterie 3S et BMS, fusible, interrupteur, MOSFET de coupure des actionneurs, passerelle ESP32, connectique, châssis et éventuelle carte de base.
+Reste à ajouter : batterie 3S et BMS, interrupteur, MOSFET de coupure des actionneurs, passerelle ESP32, connectique, châssis et éventuelle carte de base.
 
 ---
 
@@ -53,7 +53,7 @@ Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **
 
 - un **plan de masse commun**, pour limiter le bruit électrique créé par les moteurs ;
 - le **pont diviseur** de mesure de la tension batterie (vers l'entrée ADC PA4) ;
-- le **fusible**, l'**interrupteur** et le **MOSFET** de coupure de l'alimentation des actionneurs ;
+- L'**interrupteur** et le **MOSFET** de coupure de l'alimentation des actionneurs ;
 - les **condensateurs de réservoir** au plus près des drivers ;
 - les **connecteurs** pour la passerelle d'extension (ESP32), le débogage (SWD) et les options.
 
