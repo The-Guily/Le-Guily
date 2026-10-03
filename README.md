@@ -163,10 +163,10 @@ Le calcul complet (modifiable) se trouve en annexe de la feuille **Moteurs** de 
 
 Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **carte de base commune personnalisée**, qui apporterait :
 
-- un **plan de masse commun**, pour limiter le bruit électrique des moteurs ;
+- un **plan de masse commun**, pour limiter le bruit électrique des moteurs (ou plaque fine de cuivre);
 - le **pont diviseur** de mesure de la batterie ;
-- le **fusible**, l'**interrupteur** et le **MOSFET** de coupure des actionneurs ;
-- les **condensateurs de réservoir** au plus près des drivers ;
+- L'**interrupteur** de coupure;
+- les ** potentiel condensateurs de réservoir** au plus près des drivers ;
 - les **connecteurs** pour la passerelle d'extension, le débogage (SWD) et les options.
 
 > À valider : coût de fabrication du circuit imprimé dans le budget, et fournisseur accepté pour la fabrication.
