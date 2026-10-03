@@ -1,0 +1,148 @@
+Configuration	Le_Guily_brochage
+STM32CubeMX 	6.18.1
+Date	10/03/2026
+MCU	STM32WB55CGUx
+
+
+
+PERIPHERALS	MODES	FUNCTIONS	PINS
+ADC1	IN9 Single-ended	ADC1_IN9	PA4
+I2C1	I2C	I2C1_SCL	PB8
+I2C1	I2C	I2C1_SDA	PB9
+LPUART1	Asynchronous	LPUART1_RX	PA3
+LPUART1	Asynchronous	LPUART1_TX	PA2
+RCC	Crystal/Ceramic Resonator	RCC_OSC_IN	OSC_IN
+RCC	Crystal/Ceramic Resonator	RCC_OSC_OUT	OSC_OUT
+RCC	Crystal/Ceramic Resonator	RCC_OSC32_IN	PC14-OSC32_IN
+RCC	Crystal/Ceramic Resonator	RCC_OSC32_OUT	PC15-OSC32_OUT
+SYS	Trace Asynchronous Sw	SYS_JTMS-SWDIO	PA13
+SYS	Trace Asynchronous Sw	SYS_JTCK-SWCLK	PA14
+SYS	Trace Asynchronous Sw	SYS_JTDO-SWO	PB3
+SYS	SysTick	SYS_VS_Systick	VP_SYS_VS_Systick
+TIM1	Encoder Mode	TIM1_CH1	PA8
+TIM1	Encoder Mode	TIM1_CH2	PA9
+TIM2	Encoder Mode	TIM2_CH1	PA0
+TIM2	Encoder Mode	TIM2_CH2	PA1
+TIM16	Enable_Timer	TIM16_VS_ClockSourceINT	VP_TIM16_VS_ClockSourceINT
+TIM16	PWM Generation CH1 CH1N	TIM16_CH1	PA6
+TIM16	PWM Generation CH1 CH1N	TIM16_CH1N	PB6
+TIM17	Enable_Timer	TIM17_VS_ClockSourceINT	VP_TIM17_VS_ClockSourceINT
+TIM17	PWM Generation CH1 CH1N	TIM17_CH1	PA7
+TIM17	PWM Generation CH1 CH1N	TIM17_CH1N	PB7
+USB	Device (FS)	USB_DM	PA11
+USB	Device (FS)	USB_DP	PA12
+
+
+
+Pin Nb	PINs	FUNCTIONs	LABELs
+2	PC14-OSC32_IN	RCC_OSC32_IN	
+3	PC15-OSC32_OUT	RCC_OSC32_OUT	
+4	PH3-BOOT0	GPIO_Input	Boot0
+5	PB8	I2C1_SCL	
+6	PB9	I2C1_SDA	
+9	PA0	TIM2_CH1	
+10	PA1	TIM2_CH2	
+11	PA2	LPUART1_TX	
+12	PA3	LPUART1_RX	
+13	PA4	ADC1_IN9	
+15	PA6	TIM16_CH1	
+16	PA7	TIM17_CH1	
+17	PA8	TIM1_CH1	
+18	PA9	TIM1_CH2	
+19	PB2	GPIO_Output	
+24	OSC_OUT	RCC_OSC_OUT	
+25	OSC_IN	RCC_OSC_IN	
+28	PB0	GPIO_Output	
+29	PB1	GPIO_EXTI1	
+30	PE4	GPIO_Input	
+37	PA11	USB_DM	
+38	PA12	USB_DP	
+39	PA13	SYS_JTMS-SWDIO	
+41	PA14	SYS_JTCK-SWCLK	
+43	PB3	SYS_JTDO-SWO	
+46	PB6	TIM16_CH1N	
+47	PB7	TIM17_CH1N	
+PERIPHERALS	MODES	FUNCTIONS	PINS
+ADC1	IN9 Single-ended	ADC1_IN9	PA4
+I2C1	I2C	I2C1_SCL	PB8
+I2C1	I2C	I2C1_SDA	PB9
+LPUART1	Asynchronous	LPUART1_RX	PA3
+LPUART1	Asynchronous	LPUART1_TX	PA2
+RCC	Crystal/Ceramic Resonator	RCC_OSC_IN	OSC_IN
+RCC	Crystal/Ceramic Resonator	RCC_OSC_OUT	OSC_OUT
+RCC	Crystal/Ceramic Resonator	RCC_OSC32_IN	PC14-OSC32_IN
+RCC	Crystal/Ceramic Resonator	RCC_OSC32_OUT	PC15-OSC32_OUT
+SYS	Trace Asynchronous Sw	SYS_JTMS-SWDIO	PA13
+SYS	Trace Asynchronous Sw	SYS_JTCK-SWCLK	PA14
+SYS	Trace Asynchronous Sw	SYS_JTDO-SWO	PB3
+SYS	SysTick	SYS_VS_Systick	VP_SYS_VS_Systick
+TIM1	Encoder Mode	TIM1_CH1	PA8
+TIM1	Encoder Mode	TIM1_CH2	PA9
+TIM2	Encoder Mode	TIM2_CH1	PA0
+TIM2	Encoder Mode	TIM2_CH2	PA1
+TIM16	Enable_Timer	TIM16_VS_ClockSourceINT	VP_TIM16_VS_ClockSourceINT
+TIM16	PWM Generation CH1 CH1N	TIM16_CH1	PA6
+TIM16	PWM Generation CH1 CH1N	TIM16_CH1N	PB6
+TIM17	Enable_Timer	TIM17_VS_ClockSourceINT	VP_TIM17_VS_ClockSourceINT
+TIM17	PWM Generation CH1 CH1N	TIM17_CH1	PA7
+TIM17	PWM Generation CH1 CH1N	TIM17_CH1N	PB7
+USB	Device (FS)	USB_DM	PA11
+USB	Device (FS)	USB_DP	PA12
+
+
+
+Pin Nb	PINs	FUNCTIONs	LABELs
+2	PC14-OSC32_IN	RCC_OSC32_IN	
+3	PC15-OSC32_OUT	RCC_OSC32_OUT	
+4	PH3-BOOT0	GPIO_Input	Boot0
+5	PB8	I2C1_SCL	
+6	PB9	I2C1_SDA	
+9	PA0	TIM2_CH1	
+10	PA1	TIM2_CH2	
+11	PA2	LPUART1_TX	
+12	PA3	LPUART1_RX	
+13	PA4	ADC1_IN9	
+15	PA6	TIM16_CH1	
+16	PA7	TIM17_CH1	
+17	PA8	TIM1_CH1	
+18	PA9	TIM1_CH2	
+19	PB2	GPIO_Output	
+24	OSC_OUT	RCC_OSC_OUT	
+25	OSC_IN	RCC_OSC_IN	
+28	PB0	GPIO_Output	
+29	PB1	GPIO_EXTI1	
+30	PE4	GPIO_Input	
+37	PA11	USB_DM	
+38	PA12	USB_DP	
+39	PA13	SYS_JTMS-SWDIO	
+41	PA14	SYS_JTCK-SWCLK	
+43	PB3	SYS_JTDO-SWO	
+46	PB6	TIM16_CH1N	
+47	PB7	TIM17_CH1N	
+
+
+
+SOFTWARE PROJECT
+
+Project Settings : 
+Project Name : Le_Guily_brochage
+Project Folder : /Users/lucasolivet/Documents/CESI/A4/SPI/Le_Guily_brochage
+Toolchain / IDE : EWARM V9.70
+Firmware Package Name and Version : STM32Cube FW_WB V1.24.0
+
+
+Code Generation Settings : 
+STM32Cube MCU packages and embedded software packs : Copy all used libraries into the project folder
+Generate peripheral initialization as a pair of '.c/.h' files per peripheral : No
+Backup previously generated files when re-generating : No
+Delete previously generated files when not re-generated : Yes
+Set all free pins as analog (to optimize the power consumption) : No
+
+
+Toolchains Settings : 
+Compiler Optimizations : 
+
+
+
+
+
