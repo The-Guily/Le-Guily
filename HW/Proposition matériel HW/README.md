@@ -22,7 +22,7 @@ Le détail des besoins, des comparatifs et des justifications se trouve dans la 
 
 - **Moteurs** : couple nominal de 2,2 kg·cm pour un besoin de 1,05 kg·cm, et 407 tr/min en charge pour un besoin de 250 tr/min, même batterie en fin de décharge.
 - **Drivers** : 45 V max, 1,5 A en continu, 3,6 A en pointe, limitation de courant intégrée, entrées compatibles 3,3 V. Pilotage en anti-phase verrouillée (une voie PWM + sa sortie complémentaire par moteur).
-- **Carte MCU** : même puce que la carte officielle ST (≈ 85 € TTC chez RS), BLE intégré, supportée par Zephyr (`weact_stm32wb55_core`), 30 GPIO pour 23 utilisées.
+- **Carte MCU** : même puce que la carte officielle ST (≈ 85 € TTC chez RS), BLE intégré, supportée par Zephyr (`weact_stm32wb55_core`), 30 GPIO pour 23 utilisées et deux réservé.
 - **IMU** : environ 5 fois moins de bruit que le MPU6050, pilote Zephyr disponible, fonctionne en I²C avec broches d'interruption.
 
 ### Justification des achats AliExpress (cas forts)
