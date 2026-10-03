@@ -198,20 +198,27 @@ Le STM32WB55 constitue le contrôleur principal du robot.
 | Encodeur gauche A / B | TIM1 (mode encodeur) | PA8 / PA9 |
 | Encodeur droit A / B | TIM2 (mode encodeur) | PA0 / PA1 |
 | IMU SCL / SDA | I2C1 | PB8 / PB9 |
-| Interruption IMU | GPIO | à définir |
+| Interruption IMU | GPIO (EXTI1) | PB1 |
 | Passerelle ESP32 TX / RX | LPUART1 | PA2 / PA3 |
-| Mesure de la batterie | ADC | PA4 |
-| Coupure des actionneurs (MOSFET) | GPIO | à définir |
+| Mesure de la batterie | ADC1 (canal IN9) | PA4 |
+| Coupure des actionneurs (MOSFET) | GPIO (sortie) | PB0 |
 | LED d'état / bouton | GPIO (présents sur la carte) | PB2 / PE4 |
 | Console de débogage | USB | PA11 / PA12 |
 | Programmation / débogage | SWD | PA13 / PA14 |
 | Quartz 32,768 kHz | LSE (sur la carte) | PC14 / PC15 |
 
-**23 broches utilisées sur 30 disponibles.** Brochage à valider dans STM32CubeMX.
+**Broches réservées (ne pas utiliser) :**
 
-Option a étudier, mettre un mosfet piloté par PB0 du STM32 et géré par le thread safety afin de couper la ligne d'alimentation des modules d'extension en dernier recours.
+| Broche | Raison |
+|--------|--------|
+| PB3 | SWO (trace de débogage via le connecteur SWD) |
+| PH3 | BOOT0 : choix du mode de démarrage, géré par la carte WeAct. Ne rien y raccorder |
 
-Le brochage du MCU a été testé sur STM32cubeMX et confirme le choix actuel de broche. Le rapport PDF est disponible dans la proposition de matériel.
+**23 broches utilisées et 2 réservées sur 30.** Broches libres pour les évolutions : PA5, PA10, PA15, PB4, PB5.
+
+Le brochage a été validé dans **STM32CubeMX** (STM32WB55CGU6, boîtier UFQFPN48) : aucun conflit entre les fonctions. Le projet CubeMX et son rapport sont disponibles dans [`Le_Guily_brochage`](<HW/Proposition matériel HW/Le_Guily_brochage/>) ([rapport PDF](<HW/Proposition matériel HW/Le_Guily_brochage/Le_Guily_brochage.pdf>)).
+
+**Coupure des actionneurs :** PB0 commande un MOSFET placé sur l'alimentation 5 V des actionneurs des options (servos, bras…). En dernier recours, le thread SAFETY coupe cette alimentation, quel que soit le comportement de la passerelle. La passerelle ESP32 reste alimentée en amont du MOSFET pour garder la communication avec la base. Une résistance de tirage vers la masse (pull-down) garantit que les actionneurs restent coupés pendant le démarrage du STM32. Le choix du composant reste à faire (voir la BOM).
 
 Les moteurs sont pilotés en **anti-phase verrouillée** : IN1 reçoit la voie PWM du timer et IN2 sa sortie complémentaire. Un rapport cyclique de 50 % correspond à l'arrêt, 100 % à la pleine puissance en avant et 0 % à la pleine puissance en arrière. Cette commande est symétrique dans les deux sens et n'utilise qu'une voie de timer par moteur.
 
