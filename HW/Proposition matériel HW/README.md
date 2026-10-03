@@ -43,7 +43,7 @@ Le détail des besoins, des comparatifs et des justifications se trouve dans la 
 | IMU (2 modules + port) | 14,68 € |
 | **Total partiel** | **≈ 92 €** |
 
-Reste à ajouter : (régulateur de tension 12V - 3V3 || pont diviseur) batterie 3S et BMS, interrupteur, MOSFET de coupure des actionneurs avec resistance de tirage vers la masse, passerelle ESP32, connectique, châssis et éventuelle carte de base.
+Reste à ajouter : (régulateur de tension 12V - 3V3 || pont diviseur) batterie 3S et BMS, interrupteur, MOSFET de coupure des actionneurs avec resistance de tirage vers la masse, passerelle ESP32, connectique, châssis et éventuelle carte de base ou une fine plaque de cuivre.
 
 ---
 
