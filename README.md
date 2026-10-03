@@ -104,17 +104,17 @@ Cette architecture permet ainsi de conserver un robot :
                         BATTERIE 3S Li-Ion
                       (10 V à 12,6 V, avec BMS)
                                 │
-                          FUSIBLE + INTERRUPTEUR
+                           INTERRUPTEUR
                                 │
-          ┌─────────────────────┼──────────────────────┐
-          │                     │                      │
-          ▼                     ▼                      ▼
-   DRIVERS MOTEURS        RÉGULATEUR 3,3 V      MOSFET DE COUPURE
-   2 × DRV8871            (+ pont diviseur      alimentation des
-   (1 par moteur)          vers ADC)            actionneurs (options)
-     │        │                 │                      ▲
-     ▼        ▼                 ▼                      │ GPIO (SAFETY)
-  MOTEUR G  MOTEUR D     STM32WB55 (WeAct)  ───────────┘
+          ┌─────────────────────
+          │                     │                      
+          ▼                     ▼                      
+   DRIVERS MOTEURS        RÉGULATEUR 3,3 V      
+   2 × DRV8871            (+ pont diviseur      
+   (1 par moteur)          vers ADC)          
+     │        │                 │                      
+     ▼        ▼                 ▼                    
+  MOTEUR G  MOTEUR D     STM32WB55 (WeAct)
   JGB37-520 JGB37-520           │
      │        │                 │
      ▼        ▼     ┌───────────┼───────────┬────────────┬──────────┐
