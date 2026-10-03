@@ -748,30 +748,6 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
 ```
 
 ---
-
-## Feuille de route
-
-1. Compléter la BOM : batterie 3S et BMS, fusible, interrupteur, MOSFET, passerelle ESP32, connectique, châssis, budget total.
-2. Valider le brochage du STM32WB55 dans STM32CubeMX.
-3. Commander le matériel.
-4. Tester chaque composant séparément :
-   - moteur + driver sur banc (alimentation de laboratoire limitée en courant) ;
-   - sorties PWM complémentaires TIM16/TIM17 (anti-phase verrouillée) ;
-   - lecture des encodeurs (TIM1/TIM2) ;
-   - lecture de l'IMU (identifiant WHO_AM_I, puis mesures) ;
-   - mesure de la tension batterie.
-5. Mettre en place la boucle d'équilibrage (CONTROL) et les sécurités (SAFETY).
-6. Ajouter le BLE et la télémétrie.
-7. Définir et tester le protocole de communication avec la passerelle ESP32.
-8. Développer une première version de la librairie **LeGuily-Module** avec :
-   - `begin()` ;
-   - `sendValue()` ;
-   - `onCommand()` ;
-   - `update()`.
-9. Ajouter la gestion du heartbeat, des erreurs, des classes d'impact et des autorisations d'action.
-10. Tester plusieurs types de modules.
-11. Vérifier qu'une défaillance du système d'extension n'affecte jamais la boucle d'équilibrage.
-
 ---
 
 ## Git workflow
