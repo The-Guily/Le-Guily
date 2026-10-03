@@ -498,7 +498,7 @@ Les seuils (inclinaison, vitesse) sont des **paramètres réglables**, sans modi
 
 ### Autorisation des actions
 
-Les modules des classes 1 et 2 demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
+Les modules des classes 3 et 4 demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
 
 ```text
 ESP32 (bras)                               STM32 (base)
@@ -514,8 +514,6 @@ ESP32 (bras)                               STM32 (base)
 ```
 
 Si la liaison est coupée, l'autorisation expire et le module **doit s'arrêter de lui-même**.
-
-En dernier recours, le thread SAFETY peut **couper l'alimentation des actionneurs** grâce au MOSFET, quel que soit le comportement de la passerelle.
 
 ---
 
