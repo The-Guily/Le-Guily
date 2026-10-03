@@ -54,7 +54,7 @@ Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **
 - un **plan de masse commun**, pour limiter le bruit électrique créé par les moteurs ;
 - le **pont diviseur** de mesure de la tension batterie (vers l'entrée ADC PA4) ;
 - L'**interrupteur** et le **MOSFET** de coupure de l'alimentation des actionneurs ;
-- les **condensateurs de réservoir** au plus près des drivers ;
+- Potentiel **condensateurs de réservoir** au plus près des drivers ;
 - les **connecteurs** pour la passerelle d'extension (ESP32), le débogage (SWD) et les options.
 
 > À valider : coût de fabrication du circuit imprimé dans le budget, et fournisseur accepté pour la fabrication.
@@ -65,7 +65,27 @@ Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **
 
 ### Datasheets (dossier [`datasheets/`](datasheets/))
 
+| Composant | Fichier | Contenu |
+|-----------|---------|---------|
+| Driver moteur | [`drv8871.pdf`](datasheets/drv8871.pdf) | Datasheet de la puce DRV8871 (Texas Instruments) : tensions, courants, table IN1/IN2, limitation de courant |
+| Driver moteur | [`adafruit-drv8871-brushed-dc-motor-driver-breakout.pdf`](datasheets/adafruit-drv8871-brushed-dc-motor-driver-breakout.pdf) | Guide de la carte Adafruit DRV8871 : référence de câblage pour le module driver |
+| Microcontrôleur | [`DS_stm32wb55cg.pdf`](datasheets/DS_stm32wb55cg.pdf) | Datasheet du STM32WB55 (ST) : caractéristiques électriques, brochage des boîtiers, fonctions disponibles sur chaque broche |
+| Microcontrôleur | [`rm0434-…-stmicroelectronics.pdf`](datasheets/rm0434-multiprotocol-wireless-32bit-mcu-armbased-cortexm4-with-fpu-bluetooth-lowenergy-and-802154-radio-solution-stmicroelectronics.pdf) | Manuel de référence RM0434 (ST) : fonctionnement détaillé des périphériques (timers, ADC, I²C, LPUART…) et de leurs registres |
+| Microcontrôleur | [`dm00642959-…-bringup-procedure-stmicroelectronics.pdf`](datasheets/dm00642959-stm32wb-series-microcontrollers-bringup-procedure-stmicroelectronics.pdf) | Note d'application ST : procédure de mise en route d'une carte STM32WB (alimentation, programmation, installation de la pile BLE) |
+| IMU | [`ds-000347-icm-42688-p-v1.6.pdf`](datasheets/ds-000347-icm-42688-p-v1.6.pdf) | Datasheet de l'ICM-42688-P (TDK InvenSense) : plages de mesure, bruit, registres, liaison I²C/SPI, broches d'interruption |
+
+### Brochage du microcontrôleur (dossier [`Le_Guily_brochage/`](Le_Guily_brochage/))
+
+Attribution des broches du STM32WB55CGU6 validée dans **STM32CubeMX**, sans conflit entre les fonctions.
+
 | Fichier | Contenu |
 |---------|---------|
-| `drv8871.pdf` | Datasheet de la puce DRV8871 (Texas Instruments) : tensions, courants, table IN1/IN2, limitation de courant |
-| `adafruit-drv8871-brushed-dc-motor-driver-breakout.pdf` | Guide de la carte Adafruit DRV8871 : référence de câblage pour le module driver |
+| [`Le_Guily_brochage.ioc`](Le_Guily_brochage/Le_Guily_brochage.ioc) | Projet STM32CubeMX, à ouvrir dans CubeMX pour consulter ou modifier le brochage |
+| [`Le_Guily_brochage.pdf`](Le_Guily_brochage/Le_Guily_brochage.pdf) | Rapport CubeMX : schéma du boîtier et liste des broches utilisées |
+| [`Le_Guily_brochage.txt`](Le_Guily_brochage/Le_Guily_brochage.txt) | Même liste au format texte (périphérique, mode, broche) |
+
+### Modèle 3D du moteur
+
+| Fichier | Contenu |
+|---------|---------|
+| [`jgb37-520-1.snapshot.4.zip`](jgb37-520-1.snapshot.4.zip) | Modèle 3D du motoréducteur JGB37-520 (source : [GrabCAD](https://grabcad.com/library/jgb37-520-1)) : assemblage et pièces SolidWorks (`.SLDASM`, `.SLDPRT`) et format universel `.STEP`, utilisable pour la conception du châssis |
