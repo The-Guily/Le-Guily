@@ -209,6 +209,8 @@ Le STM32WB55 constitue le contrôleur principal du robot.
 
 **23 broches utilisées sur 30 disponibles.** Brochage à valider dans STM32CubeMX.
 
+Option a étudier, mettre un mosfet piloté par PB0 du STM32 et géré par le thread safety afin de couper la ligne d'alimentation des modules d'extension en dernier recours.
+
 Les moteurs sont pilotés en **anti-phase verrouillée** : IN1 reçoit la voie PWM du timer et IN2 sa sortie complémentaire. Un rapport cyclique de 50 % correspond à l'arrêt, 100 % à la pleine puissance en avant et 0 % à la pleine puissance en arrière. Cette commande est symétrique dans les deux sens et n'utilise qu'une voie de timer par moteur.
 
 Il faut distinguer :
