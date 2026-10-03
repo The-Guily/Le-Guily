@@ -4,7 +4,7 @@ Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI
 
 L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
 
-> Cette architecture est une proposition. Les choix matériels principaux sont détaillés et justifiés dans la [proposition de BOM](<HW/Proposition matériel HW/BOM_Le-Guily.xlsx>). Certains points restent à valider (voir la feuille de route).
+> Cette architecture est une proposition. Les choix matériels principaux sont détaillés et justifiés dans la [proposition de BOM](<HW/Proposition matériel HW/BOM_Le-Guily.xlsx>). Certains points restent à valider.
 
 ---
 
