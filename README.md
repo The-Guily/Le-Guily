@@ -101,30 +101,29 @@ Cette architecture permet ainsi de conserver un robot :
 ### Architecture principale
 
 ```text
-                        BATTERIE 3S Li-Ion
-                      (10 V à 12,6 V, avec BMS)
-                                │
-                           INTERRUPTEUR
-                                │
-          ┌─────────────────────
-          │                     │                      
-          ▼                     ▼                      
-   DRIVERS MOTEURS        RÉGULATEUR 3,3 V      
-   2 × DRV8871            (+ pont diviseur      
-   (1 par moteur)          vers ADC)          
-     │        │                 │                      
-     ▼        ▼                 ▼                    
-  MOTEUR G  MOTEUR D     STM32WB55 (WeAct)
-  JGB37-520 JGB37-520           │
-     │        │                 │
-     ▼        ▼     ┌───────────┼───────────┬────────────┬──────────┐
-  ENCODEUR ENCODEUR │           │           │            │          │
-     │        │     ▼           ▼           ▼            ▼          ▼
-     └────────┴──► TIMERS      I²C         ADC        LPUART1      USB
-                  (TIM1/TIM2)   │        (batterie)      │       (console
-                                ▼                        ▼        de debug)
-                         IMU ICM-42688-P          PASSERELLE ESP32
-                                                  (système d'extension)
+                          BATTERIE 3S Li-Ion
+                       (10 V à 12,6 V, avec BMS)
+                                  │
+                             INTERRUPTEUR
+                                  │
+        ┌─────────────────────────┼───────────────────────────────┐
+        │                         │                               │ alim. des
+        │                         │                               │ actionneurs à définir
+        ▼                         ▼                               ▼
+ DRIVERS MOTEURS           RÉGULATEUR 3,3 V              MOSFET DE COUPURE
+  2 × DRV8871              (+ pont diviseur                ▲             │
+ (1 par moteur)              vers l'ADC)                   │             ▼
+   │        │                     │                        │        ACTIONNEURS
+   ▼        ▼                     │                        │        DES OPTIONS
+MOTEUR G  MOTEUR D                │                        │    (tension à définir)
+JGB37-520 JGB37-520               │                        │
+                    ┌─────────────┴─────────────┐          │
+                    │                           │          │
+                    ▼                           ▼          │
+            STM32WB55 (WeAct)           PASSERELLE ESP32   │
+             + IMU, encodeurs                              │
+                    │                                      │
+                    └── GPIO PB0 (thread SAFETY) ──────────┘
 ```
 
 Les interfaces I²C, timers, ADC, GPIO/PWM, etc. correspondent aux **interfaces internes de la carte principale**.
@@ -139,10 +138,12 @@ Le détail des besoins, des comparatifs et des justifications se trouve dans la 
 |----------|------------------|----------|
 | Moteurs | **JGB37-520, 12 V, 530 tr/min (réduction 1:19)**, encodeur Hall 11 impulsions/tour, kit roue 65 mm | Couple nominal 2,2 kg·cm pour un besoin de 1,05 kg·cm ; 407 tr/min en charge pour un besoin de 250 tr/min, même batterie basse |
 | Drivers moteurs | **DRV8871**, un module par moteur | 45 V max, 3,6 A en pointe, limitation de courant intégrée, logique 3,3 V, pilotage en anti-phase verrouillée |
-| Microcontrôleur | **STM32WB55CGU6** sur carte **WeAct STM32WB55 Core Board** | BLE intégré, supportée par Zephyr (`weact_stm32wb55_core`), 30 GPIO pour 23 utilisées, prix |
+| Microcontrôleur | **STM32WB55CGU6** sur carte **WeAct STM32WB55 Core Board** | BLE intégré, supportée par Zephyr (`weact_stm32wb55_core`), 30 GPIO pour 23 utilisées et 2 réservées, prix |
 | IMU | **ICM-42688-P** (module GY-601N1) | Faible bruit, pilote Zephyr, remplace le MPU6050 qui n'est plus recommandé |
 | Débogage | Sonde **ST-LINK** | Programmation de la pile BLE, débogage (la carte WeAct n'a pas de débogueur intégré) |
 | Batterie | **3S Li-Ion** avec carte de protection (BMS) | Tension adaptée aux moteurs 12 V — référence à choisir |
+| Coupure des actionneurs | **MOSFET** commandé par PB0, avec résistance de tirage vers la masse | Sécurité matérielle de dernier recours pilotée par le thread SAFETY — référence à choisir |
+| Passerelle d'extension | **ESP32-DevKitC-32E** (environ 10 €) | 3 UART, Wi-Fi et Bluetooth intégrés, programmable avec l'IDE Arduino |
 | Châssis / modèle 3D | À étudier | Possibilité d'utiliser ou d'adapter un modèle existant |
 
 ### Dimensionnement des moteurs
@@ -163,10 +164,11 @@ Le calcul complet (modifiable) se trouve en annexe de la feuille **Moteurs** de 
 
 Les différents modules (carte MCU, drivers, IMU) seraient assemblés sur une **carte de base commune personnalisée**, qui apporterait :
 
-- un **plan de masse commun**, pour limiter le bruit électrique des moteurs (ou plaque fine de cuivre);
+- un **plan de masse commun**, pour limiter le bruit électrique des moteurs (ou une plaque fine de cuivre) ;
 - le **pont diviseur** de mesure de la batterie ;
-- L'**interrupteur** de coupure;
-- les ** potentiel condensateurs de réservoir** au plus près des drivers ;
+- l'**interrupteur** de coupure ;
+- le **MOSFET de coupure** des actionneurs et sa résistance de tirage vers la masse ;
+- d'éventuels **condensateurs de réservoir** au plus près des drivers ;
 - les **connecteurs** pour la passerelle d'extension, le débogage (SWD) et les options.
 
 > À valider : coût de fabrication du circuit imprimé dans le budget, et fournisseur accepté pour la fabrication.
@@ -186,7 +188,8 @@ Le STM32WB55 constitue le contrôleur principal du robot.
    │          │          │           │          │          │          │
    ▼          ▼          ▼           ▼          ▼          ▼          ▼
   I²C       TIMERS      PWM         ADC       LPUART1     USB       GPIO
-  IMU     encodeurs   moteurs    batterie    passerelle  console   sécurité
+  IMU     encodeurs   moteurs    batterie    passerelle  console   MOSFET (PB0)
+                                                                 interr. IMU (PB1)
 ```
 
 #### Attribution des périphériques et des broches
@@ -218,7 +221,7 @@ Le STM32WB55 constitue le contrôleur principal du robot.
 
 Le brochage a été validé dans **STM32CubeMX** (STM32WB55CGU6, boîtier UFQFPN48) : aucun conflit entre les fonctions. Le projet CubeMX et son rapport sont disponibles dans [`Le_Guily_brochage`](<HW/Proposition matériel HW/Le_Guily_brochage/>) ([rapport PDF](<HW/Proposition matériel HW/Le_Guily_brochage/Le_Guily_brochage.pdf>)).
 
-**Coupure des actionneurs :** PB0 commande un MOSFET placé sur l'alimentation 5 V des actionneurs des options (servos, bras…). En dernier recours, le thread SAFETY coupe cette alimentation, quel que soit le comportement de la passerelle. La passerelle ESP32 reste alimentée en amont du MOSFET pour garder la communication avec la base. Une résistance de tirage vers la masse (pull-down) garantit que les actionneurs restent coupés pendant le démarrage du STM32. Le choix du composant reste à faire (voir la BOM).
+**Coupure des actionneurs :** PB0 commande un MOSFET placé sur l'alimentation des actionneurs (tension à définir) des options (servos, bras…). En dernier recours, le thread SAFETY coupe cette alimentation, quel que soit le comportement de la passerelle. La passerelle ESP32 reste alimentée en amont du MOSFET pour garder la communication avec la base. Une résistance de tirage vers la masse (pull-down) garantit que les actionneurs restent coupés pendant le démarrage du STM32. Le choix du composant reste à faire (voir la BOM).
 
 Les moteurs sont pilotés en **anti-phase verrouillée** : IN1 reçoit la voie PWM du timer et IN2 sa sortie complémentaire. Un rapport cyclique de 50 % correspond à l'arrêt, 100 % à la pleine puissance en avant et 0 % à la pleine puissance en arrière. Cette commande est symétrique dans les deux sens et n'utilise qu'une voie de timer par moteur.
 
@@ -380,6 +383,7 @@ Toutes les options sont gérées par une **carte passerelle ESP32**, reliée à 
         │                   │                   │
         ▼                   ▼                   ▼
     ACTIONNEURS         CAPTEURS          COMMUNICATION
+        │ (via MOSFET)      │                   │
         │                   │                   │
         ├─ Bras             ├─ LiDAR            ├─ Wi-Fi (intégré à l'ESP32)
         ├─ Pince            ├─ ToF              ├─ LoRa
@@ -389,9 +393,11 @@ Toutes les options sont gérées par une **carte passerelle ESP32**, reliée à 
                             └─ Gaz
 ```
 
+L'alimentation des actionneurs passe par le MOSFET de coupure commandé par PB0 : en dernier recours, le thread SAFETY la coupe, quel que soit le comportement de l'ESP32.
+
 ### Pourquoi une passerelle ESP32
 
-- proposition de passerelle : ESP32-DevKitC-32E environ 10€
+- **Carte proposée** : ESP32-DevKitC-32E (environ 10 €).
 - **Une seule UART côté base** : le STM32WB55 n'en a qu'une de disponible.
 - **3 UART sur l'ESP32** : une vers la base, une pour le débogage USB, une de réserve (LiDAR, Raspberry Pi…).
 - **Beaucoup plus de mémoire et de puissance** qu'une Arduino Nano, qui est trop limitée pour gérer plusieurs options.
@@ -509,7 +515,7 @@ Les seuils (inclinaison, vitesse) sont des **paramètres réglables**, sans modi
 
 ### Autorisation des actions
 
-Les modules des classes 3 et 4 demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
+Les modules des classes 1 et 2 (actionneurs) demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
 
 ```text
 ESP32 (bras)                               STM32 (base)
@@ -711,7 +717,7 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
                     ▼                         ▼
                  ÉNERGIE                 STM32WB55
            Batterie 3S + BMS            ZEPHYR RTOS
-           Fusible, interrupteur              │
+           Interrupteur                       │
                     ┌─────────────────────────┼─────────────────────┐
                     │                         │                     │
                     ▼                         ▼                     ▼
@@ -747,6 +753,7 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
               │               │               │
               ▼               ▼               ▼
            CAPTEURS       ACTIONNEURS     COMMUNICATION
+              │         (via MOSFET)          │
               │               │               │
           LiDAR / ToF        Bras            Wi-Fi
           Caméra             Pince           LoRa
@@ -758,7 +765,6 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
                         FUTURS MODULES
 ```
 
----
 ---
 
 ## Git workflow
