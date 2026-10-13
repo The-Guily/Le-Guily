@@ -6,8 +6,6 @@ Partie software embarquée du projet Le-Guily.
 
 ## Prérequis (macOS, une seule fois)
 
-## Prérequis (macOS, une seule fois)
-
 **1. Homebrew** (gestionnaire de logiciels du Mac — installe aussi `git` et `make` s'ils manquent) :
 
 ```bash
