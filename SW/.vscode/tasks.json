@@ -2,30 +2,15 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Compiler (STM32WB55)",
+      "label": "make build",
       "type": "shell",
-      "command": "west build -b weact_stm32wb55_core -d build .",
+      "command": "make build",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": ["$gcc"]
     },
-    {
-      "label": "Recompiler complètement",
-      "type": "shell",
-      "command": "west build -p always -b weact_stm32wb55_core -d build .",
-      "group": "build",
-      "problemMatcher": ["$gcc"]
-    },
-    {
-      "label": "Tester dans QEMU",
-      "type": "shell",
-      "command": "west build -p always -b qemu_cortex_m3 -d build_qemu . && west build -d build_qemu -t run",
-      "problemMatcher": ["$gcc"]
-    },
-    {
-      "label": "Configuration Zephyr (menuconfig)",
-      "type": "shell",
-      "command": "west build -d build -t menuconfig",
-      "problemMatcher": []
-    }
+    { "label": "make rebuild",  "type": "shell", "command": "make rebuild",  "group": "build", "problemMatcher": ["$gcc"] },
+    { "label": "make flash",    "type": "shell", "command": "make flash",    "problemMatcher": [] },
+    { "label": "make run_test", "type": "shell", "command": "make run_test", "problemMatcher": ["$gcc"] },
+    { "label": "make menuconfig", "type": "shell", "command": "make menuconfig", "problemMatcher": [] }
   ]
 }
