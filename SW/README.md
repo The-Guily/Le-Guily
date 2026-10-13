@@ -39,6 +39,16 @@ Docker Desktop doit être lancé à chaque fois avant d'utiliser `make`.
 
 Sous Linux : `sudo apt install git make docker.io stlink-tools`.
 
+**4. Se connecter à GitHub** (le dépôt est privé) :
+
+```bash
+brew install gh
+gh auth login
+```
+
+Choisir : GitHub.com → HTTPS → Yes → Login with a web browser.
+Il faut avoir été ajouté au dépôt `The-Guily/Le-Guily` au préalable.
+
 Cloner **uniquement la partie SW**, dans un dossier dédié : Zephyr y sera téléchargé, à côté du dépôt.
 
 ```bash
