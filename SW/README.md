@@ -7,16 +7,20 @@ Partie software embarquée du projet Le-Guily.
 Prérequis : Docker Desktop (lancé), make, git, et pour flasher : `stlink`
 (macOS : `brew install stlink` · Linux : `sudo apt install stlink-tools`).
 
-Cloner le dépôt **dans un dossier dédié** : Zephyr y sera téléchargé, à côté du dépôt.
+Cloner **uniquement la partie SW**, dans un dossier dédié : Zephyr y sera téléchargé, à côté du dépôt.
 
 ```bash
 mkdir le-guily-ws && cd le-guily-ws
-git clone https://github.com/The-Guily/Le-Guily.git
-cd Le-Guily/SW
+git clone --filter=blob:none --sparse https://github.com/The-Guily/Le-Guily.git
+cd Le-Guily
+git sparse-checkout set SW
+cd SW
 make init     # 1re fois : télécharge Zephyr + modules (~5-15 min)
 make build    # compile
 make flash    # flashe le STM32 (ST-Link)
 ```
+
+Pour récupérer tout le dépôt (HW, Meca…) : `git sparse-checkout disable`.
 
 `make help` affiche toutes les commandes.
 
