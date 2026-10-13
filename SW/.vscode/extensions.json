@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "ms-vscode.cpptools",
+    "plorefice.devicetree",
+    "trond-snekvik.kconfig-lang"
+  ]
+}
