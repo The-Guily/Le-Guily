@@ -21,7 +21,7 @@ RUN git init zephyr && cd zephyr \
     && git fetch --depth 1 origin ${ZEPHYR_REV} && git checkout FETCH_HEAD \
     && cd .. && pip install --no-cache-dir west \
     && west init -l zephyr \
-    && west config manifest.project-filter -- '-.*,+cmsis,+cmsis_6,+hal_stm32,+picolibc' \
+    && west config manifest.project-filter -- '-.*,+cmsis,+cmsis_6,+hal_stm32,+picolibc,+mbedtls,+tf-psa-crypto' \
     && west update --narrow -o=--depth=1 \
     && pip install --no-cache-dir -r zephyr/scripts/requirements-base.txt
 
