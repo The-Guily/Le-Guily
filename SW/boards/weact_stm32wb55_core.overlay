@@ -1,0 +1,97 @@
+#include <zephyr/dt-bindings/sensor/icm42688.h>
+
+/ {
+	zephyr,user {
+		io-channels = <&adc1 9>;
+	};
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in9_pa4>;   /* remplace PA0/PA1 */
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@9 {
+		reg = <9>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&spi1 {
+	pinctrl-0 = <&spi1_sck_pa5 &spi1_miso_pb4 &spi1_mosi_pb5>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>;     /* IMU_CS = PA15 */
+	status = "okay";
+
+	imu: icm42688@0 {
+		compatible = "invensense,icm42688", "invensense,icm4268x";
+		reg = <0>;                          /* 1er (et seul) CS de cs-gpios */
+		spi-max-frequency = <8000000>;
+
+		accel-pwr-mode = <ICM42688_DT_ACCEL_LN>;
+		accel-fs = <ICM42688_DT_ACCEL_FS_4>;
+		accel-odr = <ICM42688_DT_ACCEL_ODR_1000>;
+		gyro-pwr-mode = <ICM42688_DT_GYRO_LN>;
+		gyro-fs = <ICM42688_DT_GYRO_FS_500>;
+		gyro-odr = <ICM42688_DT_GYRO_ODR_1000>;
+	};
+};
+
+
+
+/{
+	aliases {
+		qdec0 = &qdec_left;
+		qdec1 = &qdec_right;
+	};
+};
+
+&timers1 {
+	st,prescaler = <5000>;
+	status = "okay";
+
+	qdec_left: qdec {
+		pinctrl-0 = <&tim1_ch1_pa8 &tim1_ch2_pa9>;
+		pinctrl-names = "default";
+		st,input-polarity-inverted;
+		st,input-filter-level = <FDIV32_N8>;
+		st,counts-per-revolution = <836>; // 11 impulsions * 4 quadrature * 19 réduction
+		status = "okay";
+	};
+};
+
+&timers2 {
+	st,prescaler = <5000>;
+	status = "okay";
+
+	qdec_right: qdec {
+		pinctrl-0 = <&tim2_ch1_pa0 &tim2_ch2_pa1>;
+		pinctrl-names = "default";
+		st,input-polarity-inverted;
+		st,input-filter-level = <FDIV32_N8>;
+		st,counts-per-revolution = <836>; // 11 impulsions * 4 quadrature * 19 réduction
+		status = "okay";
+	};
+};
+
+/ {
+	chosen {
+		zephyr,console = &lpuart1;
+		zephyr,shell-uart = &lpuart1;
+	};
+};
+
+/* PA9/PA10 libérées pour l'encodeur */
+&usart1 { status = "disabled"; };
+
+/* console sur PA2/PA3 uniquement, sans contrôle de flux (libère PA6 et PB1) */
+&lpuart1 {
+	pinctrl-0 = <&lpuart1_tx_pa2 &lpuart1_rx_pa3>;
+	/delete-property/ hw-flow-control;
+};
+
+/* le timer 1 sert à l'encodeur, pas au PWM */
+&pwm1 { status = "disabled"; };

@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le-Guily</title>
+<meta name="description" content="Tableau de bord Bluetooth du robot auto-équilibré Le-Guily">
+<!--
+  ============================================================================
+   Le-Guily - Robot auto-équilibré à deux roues
+   CESI A4 - Projet SPI
+  ============================================================================
+   Fichier : le_guily.html
+   Rôle    : Tableau de bord Bluetooth (Web Bluetooth - Chrome / Edge)
+   Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+  ============================================================================
+   Protocole : voir la section « Réglages et protocole » en bas de page.
+-->
+<style>
+/* ======================= Thème ======================= */
+:root {
+  color-scheme: light;
+  --bg: #f6f5f1;
+  --bg-glow: #e8f0fb;
+  --surface: #fcfcfb;
+  --surface-2: #f1f0eb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.10);
+  --shadow: 0 1px 2px rgba(20, 20, 10, 0.04), 0 8px 28px rgba(20, 20, 10, 0.06);
+  --accent: #2a78d6;
+  --accent-ink: #1c5cab;
+  --accent-soft: #e3eefb;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --demo: #4a3aa7;
+  --robot-chassis: #e8ebf0;
+  --robot-stroke: #2f3a4a;
+  --robot-head: #1d2433;
+  --robot-eye: #7fd3ff;
+  --tire: #2b2f36;
+  --rim: #c9ced6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0d0d;
+    --bg-glow: #13202f;
+    --surface: #1a1a19;
+    --surface-2: #232321;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.25);
+    --accent: #3987e5;
+    --accent-ink: #86b6ef;
+    --accent-soft: #172638;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --good-ink: #0ca30c;
+    --demo: #9085e9;
+    --robot-chassis: #39404c;
+    --robot-stroke: #aab4c3;
+    --robot-head: #0b0e14;
+    --tire: #0f1114;
+    --rim: #5d6673;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --bg-glow: #13202f;
+  --surface: #1a1a19;
+  --surface-2: #232321;
+  --ink: #ffffff;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --border: rgba(255, 255, 255, 0.10);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.25);
+  --accent: #3987e5;
+  --accent-ink: #86b6ef;
+  --accent-soft: #172638;
+  --s1: #3987e5;
+  --s2: #d95926;
+  --good-ink: #0ca30c;
+  --demo: #9085e9;
+  --robot-chassis: #39404c;
+  --robot-stroke: #aab4c3;
+  --robot-head: #0b0e14;
+  --tire: #0f1114;
+  --rim: #5d6673;
+}
+
+/* ======================= Base ======================= */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(1200px 500px at 15% -10%, var(--bg-glow), transparent 70%), var(--bg);
+  background-color: var(--bg);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+button, input, select { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+
+/* ======================= En-tête ======================= */
+header.top {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.brand svg { width: 44px; height: 44px; }
+.brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.brand p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn {
+  border: 1px solid var(--border); background: var(--surface);
+  padding: 9px 16px; border-radius: 999px; cursor: pointer;
+  font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn.primary:hover { background: var(--accent-ink); }
+.btn.ghost { background: transparent; }
+.btn.icon { padding: 9px 11px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink-2);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.pill[data-mode="connecting"] .dot { background: var(--warning); animation: pulse 1s infinite; }
+.pill[data-mode="ble"] .dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 20%, transparent); }
+.pill[data-mode="demo"] .dot { background: var(--demo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--demo) 22%, transparent); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.banner {
+  display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  font-size: 14px;
+}
+.banner.show { display: block; }
+
+/* ======================= Grille ======================= */
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  box-shadow: var(--shadow); padding: 18px; min-width: 0;
+}
+.card h2 {
+  margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 8px;
+}
+.card h2 .sub { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
+.span-12 { grid-column: span 12; }
+.span-8 { grid-column: span 8; }
+.span-7 { grid-column: span 7; }
+.span-6 { grid-column: span 6; }
+.span-5 { grid-column: span 5; }
+.span-4 { grid-column: span 4; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 980px) {
+  .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+}
+
+/* ======================= Vue robot ======================= */
+.robot-card { position: relative; overflow: hidden; padding-bottom: 12px; }
+.robot-stage { position: relative; }
+#robotSvg { width: 100%; height: auto; display: block; max-height: 380px; }
+.view3d {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 420px; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface) 75%); cursor: grab; touch-action: none;
+}
+.view3d:active { cursor: grabbing; }
+.view3d canvas { display: block; width: 100%; height: 100%; }
+.view3d .hint3d {
+  position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  font-size: 12px; color: var(--ink-2); pointer-events: none;
+}
+.view3d .hint3d > * { pointer-events: auto; }
+.view3d .hint3d span { background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 4px 8px; border-radius: 8px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px; text-transform: none; letter-spacing: 0; }
+.seg button { border: none; background: transparent; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink-2); }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.robot-readout { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 4px; }
+.big { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.big small { font-size: 18px; font-weight: 600; color: var(--ink-2); margin-left: 2px; }
+.label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.robot-foot { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+.robot-foot b { color: var(--ink); font-weight: 600; }
+.sleep-msg {
+  position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  padding: 10px 16px; border-radius: 14px; font-size: 14px; text-align: center; white-space: nowrap;
+}
+.sleep-msg.hide { display: none; }
+
+#robotSvg .ground-line { stroke: var(--axis); stroke-width: 2; }
+#robotSvg .tick { stroke: var(--grid); stroke-width: 2; }
+#robotSvg .shadow { fill: var(--ink); opacity: .08; }
+#robotSvg .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 5; }
+#robotSvg .setpoint { stroke: var(--s2); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+#robotSvg .arc { stroke: var(--s1); stroke-width: 3; fill: none; stroke-linecap: round; }
+#robotSvg .arc-label { fill: var(--accent-ink); font-size: 14px; font-weight: 700; }
+#robotSvg .chassis { fill: var(--robot-chassis); stroke: var(--robot-stroke); stroke-width: 2.5; }
+#robotSvg .board { fill: color-mix(in srgb, var(--good) 22%, var(--robot-chassis)); stroke: var(--robot-stroke); stroke-width: 1.5; }
+#robotSvg .chip { fill: var(--robot-stroke); }
+#robotSvg .pack { fill: var(--surface); stroke: var(--robot-stroke); stroke-width: 1.5; }
+#robotSvg .head { fill: var(--robot-head); stroke: var(--robot-stroke); stroke-width: 2.5; }
+#robotSvg .eye { fill: var(--robot-eye); transform-box: fill-box; transform-origin: center; transition: transform .08s; }
+#robotSvg .eye.blink { transform: scaleY(0.12); }
+#robotSvg .eye-line { stroke: var(--robot-eye); stroke-width: 3; stroke-linecap: round; fill: none; }
+#robotSvg .eye-x { stroke: var(--critical); stroke-width: 3.5; stroke-linecap: round; }
+#robotSvg .dust { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+#robotSvg .turn-icon { fill: var(--accent); font-size: 30px; font-weight: 700; }
+#robotSvg .zzz { fill: var(--muted); font-weight: 700; }
+#robotSvg .tire { fill: var(--tire); }
+#robotSvg .rim { fill: var(--rim); }
+#robotSvg .spoke { stroke: var(--tire); stroke-width: 3; stroke-linecap: round; }
+#robotSvg .hub { fill: var(--robot-stroke); }
+
+/* ======================= Batterie / état ======================= */
+.batt-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gauge { height: 14px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 12px 0 8px; border: 1px solid var(--border); }
+.gauge > div { height: 100%; width: 0%; border-radius: 999px; background: var(--good); transition: width .4s ease, background .3s; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.status i { font-style: normal; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 11px; background: var(--muted); }
+.status[data-s="good"] i { background: var(--good); }
+.status[data-s="warning"] i { background: var(--warning); color: #3a2a00; }
+.status[data-s="critical"] i { background: var(--critical); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.kv b { color: var(--ink); font-weight: 600; text-align: right; }
+
+.state-big { display: flex; align-items: center; gap: 12px; }
+.state-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; color: #fff; background: var(--muted); flex: none; }
+.state-icon[data-s="good"] { background: var(--good); }
+.state-icon[data-s="warning"] { background: var(--warning); color: #3a2a00; }
+.state-icon[data-s="critical"] { background: var(--critical); }
+.state-name { font-size: 20px; font-weight: 700; }
+.state-hint { font-size: 13px; color: var(--ink-2); }
+
+/* ======================= Tuiles ======================= */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); }
+.tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin-top: 4px; }
+.tile .v small { font-size: 14px; color: var(--ink-2); font-weight: 600; margin-left: 2px; }
+.tile .h { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.compass { display: inline-block; width: 18px; height: 18px; vertical-align: -2px; margin-left: 6px; transition: transform .2s; }
+
+/* ======================= Pilotage ======================= */
+.pilot { display: flex; flex-direction: column; gap: 14px; }
+.pilot h2 { margin-bottom: 0; }
+.pilot-top { display: flex; align-items: center; justify-content: space-around; gap: 12px; flex-wrap: wrap; }
+.cmd-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.cmd-line b { color: var(--ink); }
+.cmd-line .mono { color: var(--muted); }
+.slider { display: flex; flex-direction: column; gap: 4px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 58px); gap: 6px; user-select: none; touch-action: none; }
+.key {
+  border: 1px solid var(--border); background: var(--surface-2); border-radius: 14px;
+  display: grid; place-items: center; font-size: 22px; cursor: pointer; color: var(--ink-2);
+  box-shadow: 0 3px 0 var(--grid); transition: transform .06s, background .1s, box-shadow .06s;
+}
+.key.on { background: var(--accent); color: #fff; transform: translateY(2px); box-shadow: 0 1px 0 var(--grid); }
+.key.stop { background: var(--critical); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .04em; box-shadow: 0 3px 0 color-mix(in srgb, var(--critical) 60%, black); }
+.key.stop:active { transform: translateY(2px); }
+.k-up { grid-column: 2; grid-row: 1; } .k-left { grid-column: 1; grid-row: 2; }
+.k-stop { grid-column: 2; grid-row: 2; } .k-right { grid-column: 3; grid-row: 2; }
+.k-down { grid-column: 2; grid-row: 3; }
+.joy { width: 110px; height: 110px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); position: relative; flex: none; }
+.joy::before, .joy::after { content: ""; position: absolute; background: var(--grid); }
+.joy::before { left: 50%; top: 10px; bottom: 10px; width: 1px; }
+.joy::after { top: 50%; left: 10px; right: 10px; height: 1px; }
+.joy span { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); left: calc(50% - 9px); top: calc(50% - 9px); box-shadow: 0 0 0 4px var(--accent-soft); transition: transform .12s ease; z-index: 1; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.switch input { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: var(--axis); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+.switch input::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.switch input:checked { background: var(--good); }
+.switch input:checked::after { left: 21px; }
+.estop {
+  width: 100%; border: none; border-radius: 14px; padding: 14px; cursor: pointer;
+  background: var(--critical); color: #fff; font-weight: 800; letter-spacing: .04em; font-size: 15px;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--critical) 60%, black);
+}
+.estop:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--critical) 60%, black); }
+kbd { font-family: inherit; font-size: 12px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); box-shadow: 0 1px 0 var(--grid); }
+.hint { font-size: 13px; color: var(--ink-2); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+
+/* ======================= Graphiques ======================= */
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin: -4px 0 8px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; height: 3px; }
+.chart-wrap { position: relative; height: 200px; }
+.chart-wrap.tall { height: 240px; }
+.chart-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.tip {
+  position: absolute; pointer-events: none; display: none; z-index: 2;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  border-radius: 10px; padding: 8px 10px; font-size: 12px; min-width: 130px;
+}
+.tip .t { color: var(--muted); margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.tip .r b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ======================= Carte (odométrie) ======================= */
+.map-wrap { position: relative; height: 260px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.map-wrap canvas { width: 100%; height: 100%; display: block; }
+.map-tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; }
+.map-tools .btn { padding: 5px 10px; font-size: 13px; }
+
+/* ======================= Trame & journal ======================= */
+.hex { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.hex span { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; padding: 3px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; font-size: 13px; }
+.log li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--border); }
+.log time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.log .ic { flex: none; width: 18px; text-align: center; }
+.log li[data-t="ok"] .ic { color: var(--good-ink); }
+.log li[data-t="warn"] .ic { color: var(--serious); }
+.log li[data-t="err"] .ic { color: var(--critical); }
+.log li[data-t="cmd"] .ic { color: var(--accent); }
+
+details.card summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+details.card[open] summary { margin-bottom: 12px; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.settings label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.settings input, .settings select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.proto h3 { font-size: 14px; margin: 18px 0 8px; }
+.proto code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+.tablescroll { overflow-x: auto; }
+footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======================= En-tête ======================= -->
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="16" y="6" width="16" height="12" rx="4" fill="var(--robot-head)"/>
+        <circle cx="21" cy="12" r="2" fill="var(--robot-eye)"/><circle cx="27" cy="12" r="2" fill="var(--robot-eye)"/>
+        <rect x="18" y="17" width="12" height="20" rx="4" fill="var(--accent)"/>
+        <circle cx="24" cy="38" r="8" fill="var(--tire)"/><circle cx="24" cy="38" r="3" fill="var(--rim)"/>
+      </svg>
+      <div>
+        <h1>Le-Guily</h1>
+        <p>Tableau de bord du robot auto-équilibré</p>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="pill" id="pill" data-mode="off"><span class="dot"></span><span id="pillText">Déconnecté</span></span>
+      <button class="btn primary" id="btnConnect">Connecter le robot</button>
+      <button class="btn" id="btnDemo">Mode démo</button>
+      <button class="btn" id="btnDisconnect" hidden>Déconnecter</button>
+      <button class="btn icon ghost" id="btnTheme" title="Changer de thème" aria-label="Changer de thème">◐</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <b>Web Bluetooth n'est pas disponible dans ce navigateur.</b>
+    Ouvre cette page dans <b>Chrome</b> ou <b>Edge</b>, servie par <span class="mono">http://localhost</span>
+    (par exemple <span class="mono">python3 -m http.server 8000</span>). Le mode démo marche quand même.
+  </div>
+
+  <div class="grid">
+
+    <!-- ======================= Vue du robot ======================= -->
+    <section class="card span-8 robot-card">
+      <h2>Le robot en direct <span class="sub" id="robotSub"></span>
+        <span class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="side">Côté</button></span></h2>
+      <div class="robot-stage">
+        <div class="robot-readout">
+          <div>
+            <div class="label">Inclinaison</div>
+            <div class="big num" id="angleBig">--<small>°</small></div>
+          </div>
+          <div>
+            <div class="label">Vitesse angulaire</div>
+            <div class="big num" style="font-size:28px" id="gyroBig">--<small>°/s</small></div>
+          </div>
+          <div>
+            <div class="label">Vitesse</div>
+            <div class="big num" style="font-size:28px" id="speedBig">--<small>m/s</small></div>
+          </div>
+        </div>
+        <div class="view3d" id="view3d" hidden>
+          <div class="hint3d">
+            <span>Glisse pour tourner · molette pour zoomer</span>
+            <button class="btn" id="camFollow" style="padding:4px 10px;font-size:12px">Caméra : suit le robot</button>
+          </div>
+        </div>
+        <svg id="robotSvg" viewBox="0 0 480 300" role="img" aria-label="Représentation du robot en temps réel">
+          <g id="groundTicks"></g>
+          <line class="ground-line" x1="0" y1="262" x2="480" y2="262"/>
+          <g id="robotGroup">
+          <g id="dust">
+            <line class="dust" x1="196" y1="246" x2="150" y2="246"/>
+            <line class="dust" x1="190" y1="254" x2="132" y2="254"/>
+            <line class="dust" x1="200" y1="238" x2="168" y2="238"/>
+          </g>
+          <text class="turn-icon" id="turnIcon" x="240" y="34" text-anchor="middle"></text>
+          <ellipse class="shadow" cx="240" cy="265" rx="58" ry="6"/>
+          <line class="ref" x1="240" y1="230" x2="240" y2="40"/>
+          <line class="setpoint" id="setpointLine" x1="240" y1="230" x2="240" y2="60"/>
+          <path class="arc" id="angleArc" d=""/>
+          <text class="arc-label" id="arcLabel" x="250" y="100"></text>
+          <g id="robotBody">
+            <rect class="chassis" x="212" y="96" width="56" height="148" rx="14"/>
+            <rect class="board" x="220" y="128" width="40" height="44" rx="6"/>
+            <rect class="chip" x="233" y="141" width="14" height="14" rx="2"/>
+            <circle id="led" cx="226" cy="134" r="3.5" fill="var(--muted)"/>
+            <rect class="pack" x="220" y="182" width="40" height="22" rx="4"/>
+            <rect id="packFill" x="222" y="184" width="0" height="18" rx="2" fill="var(--good)"/>
+            <rect x="260" y="188" width="3" height="10" rx="1" fill="var(--robot-stroke)"/>
+            <rect class="head" x="204" y="54" width="72" height="46" rx="13"/>
+            <g id="eyesOpen">
+              <ellipse class="eye" id="eyeL" cx="228" cy="77" rx="6.5" ry="9"/>
+              <ellipse class="eye" id="eyeR" cx="252" cy="77" rx="6.5" ry="9"/>
+            </g>
+            <g id="eyesClosed" style="display:none">
+              <path class="eye-line" d="M221 79 q7 5 14 0"/>
+              <path class="eye-line" d="M245 79 q7 5 14 0"/>
+            </g>
+            <g id="eyesX" style="display:none">
+              <path class="eye-x" d="M222 71 l12 12 M234 71 l-12 12"/>
+              <path class="eye-x" d="M246 71 l12 12 M258 71 l-12 12"/>
+            </g>
+          </g>
+          <g id="wheel" transform="translate(240 230)">
+            <circle class="tire" r="32"/>
+            <circle class="rim" r="22"/>
+            <g id="spokes">
+              <line class="spoke" x1="0" y1="-19" x2="0" y2="19"/>
+              <line class="spoke" x1="-16.5" y1="-9.5" x2="16.5" y2="9.5"/>
+              <line class="spoke" x1="-16.5" y1="9.5" x2="16.5" y2="-9.5"/>
+            </g>
+            <circle class="hub" r="6"/>
+          </g>
+          </g>
+          <g id="zzz">
+            <text class="zzz" x="290" y="58" font-size="16">z</text>
+            <text class="zzz" x="302" y="42" font-size="20">z</text>
+            <text class="zzz" x="318" y="24" font-size="24">Z</text>
+          </g>
+        </svg>
+        <div class="sleep-msg" id="sleepMsg">Le robot dort… Clique sur <b>Connecter le robot</b> ou essaie le <b>mode démo</b>.</div>
+      </div>
+      <div class="robot-foot">
+        <span>Consigne <b class="num" id="spVal">--</b></span>
+        <span>Min <b class="num" id="angMin">--</b></span>
+        <span>Max <b class="num" id="angMax">--</b></span>
+        <span>Moteurs G / D <b class="num" id="motVal">--</b></span>
+      </div>
+    </section>
+
+    <!-- ======================= Pilotage (à côté du robot) ======================= -->
+    <section class="card span-4 pilot">
+      <h2>Pilotage <span class="sub">clavier ou souris</span></h2>
+      <div class="pilot-top">
+        <div class="dpad" id="dpad">
+          <div class="key k-up" data-k="up" title="Avancer (↑ ou Z)">▲</div>
+          <div class="key k-left" data-k="left" title="Tourner à gauche (← ou Q)">◀</div>
+          <div class="key stop k-stop" id="keyStop" title="Arrêt (Espace)">STOP</div>
+          <div class="key k-right" data-k="right" title="Tourner à droite (→ ou D)">▶</div>
+          <div class="key k-down" data-k="down" title="Reculer (↓ ou S)">▼</div>
+        </div>
+        <div class="joy" aria-hidden="true"><span id="joyDot"></span></div>
+      </div>
+      <div class="cmd-line">
+        <div class="num">Avance <b id="cmdFwd">0</b> % · Virage <b id="cmdTurn">0</b> %</div>
+        <div class="mono" id="cmdHex">—</div>
+      </div>
+      <label class="slider">
+        <span class="label">Vitesse max : <span id="maxLbl" class="num">50</span> %</span>
+        <input type="range" id="maxSpeed" min="10" max="100" step="5" value="50">
+      </label>
+      <label class="switch"><input type="checkbox" id="balance" checked> Équilibre actif <span class="hint">(<kbd>B</kbd>)</span></label>
+      <button class="estop" id="btnStop">ARRÊT D'URGENCE <span style="opacity:.8;font-weight:600">(Espace)</span></button>
+      <p class="hint" style="margin:0">Pilote avec <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, sans défiler : le robot reste visible pendant que tu pilotes.</p>
+    </section>
+
+    <!-- ======================= Batterie + état ======================= -->
+    <div class="span-4 stack">
+      <section class="card">
+        <h2>Batterie <span class="sub" id="cellsLabel">2S Li-ion</span></h2>
+        <div class="batt-top">
+          <div class="big num" id="battV">--<small>V</small></div>
+          <div class="num" style="font-size:22px;font-weight:700;color:var(--ink-2)" id="battPct">--%</div>
+        </div>
+        <div class="gauge"><div id="battGauge"></div></div>
+        <span class="status" id="battStatus" data-s=""><i>–</i><span>En attente de données</span></span>
+        <div class="kv">
+          <span>Minimum de la session</span><b class="num" id="battMin">--</b>
+          <span>Tension par cellule</span><b class="num" id="battCell">--</b>
+          <span>Tendance</span><b class="num" id="battTrend">--</b>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>État du robot</h2>
+        <div class="state-big">
+          <div class="state-icon" id="stateIcon" data-s="">…</div>
+          <div>
+            <div class="state-name" id="stateName">Inconnu</div>
+            <div class="state-hint" id="stateHint">Aucune donnée reçue</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================= Trajectoire ======================= -->
+    <section class="card span-8">
+      <h2>Trajectoire <span class="sub">vue de dessus, estimée par les roues</span></h2>
+      <div class="map-wrap" id="mapWrap">
+        <canvas id="map"></canvas>
+        <div class="map-tools">
+          <button class="btn" id="zoomOut" aria-label="Dézoomer">−</button>
+          <button class="btn" id="zoomIn" aria-label="Zoomer">+</button>
+          <button class="btn" id="mapReset">Réinitialiser</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Quadrillage : <span id="gridLbl">50 cm</span> · le point bleu clair marque le départ.</p>
+    </section>
+
+    <!-- ======================= Tuiles ======================= -->
+    <section class="span-12 tiles">
+      <div class="tile"><div class="label">Vitesse</div><div class="v num" id="tSpeed">--<small>m/s</small></div><div class="h">moyenne des deux roues</div></div>
+      <div class="tile"><div class="label">Distance</div><div class="v num" id="tDist">0.00<small>m</small></div><div class="h">parcourue (odométrie)</div></div>
+      <div class="tile"><div class="label">Cap</div><div class="v num"><span id="tHead">0</span><small>°</small><svg class="compass" id="compass" viewBox="0 0 20 20"><path d="M10 2 L14 16 L10 13 L6 16 Z" fill="var(--accent)"/></svg></div><div class="h">depuis la connexion</div></div>
+      <div class="tile"><div class="label">Rotation</div><div class="v num" id="tYaw">--<small>°/s</small></div><div class="h">vitesse de virage</div></div>
+      <div class="tile"><div class="label">Télémétrie</div><div class="v num" id="tHz">--<small>Hz</small></div><div class="h">trames reçues / seconde</div></div>
+      <div class="tile"><div class="label">Trames perdues</div><div class="v num" id="tLost">--<small>%</small></div><div class="h" id="tLostH">sur 0 reçues</div></div>
+      <div class="tile"><div class="label">Boucle de contrôle</div><div class="v num" id="tLoop">--<small>µs</small></div><div class="h">durée d'exécution</div></div>
+      <div class="tile"><div class="label">Connecté depuis</div><div class="v num" id="tUp">--</div><div class="h" id="tUpH">—</div></div>
+    </section>
+
+    <!-- ======================= Graphiques ======================= -->
+    <section class="card span-12">
+      <h2>Inclinaison <span class="sub">10 dernières secondes · degrés</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Angle mesuré</span>
+        <span style="color:var(--s2)"><i class="sw dash"></i><span style="color:var(--ink-2)">Consigne</span></span>
+      </div>
+      <div class="chart-wrap tall"><canvas id="chAngle"></canvas><div class="tip"></div></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Commande moteurs <span class="sub">% de la puissance</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Gauche</span>
+        <span><i class="sw" style="background:var(--s2)"></i>Droite</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chMotor"></canvas><div class="tip"></div></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Vitesse des roues <span class="sub">m/s</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Gauche</span>
+        <span><i class="sw" style="background:var(--s2)"></i>Droite</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chSpeed"></canvas><div class="tip"></div></div>
+    </section>
+
+    <!-- ======================= Trame + journal ======================= -->
+    <section class="card span-6">
+      <h2>Dernière trame reçue <span class="sub" id="frameLen">—</span></h2>
+      <div class="hex" id="hex"><span>aucune</span></div>
+      <div class="tablescroll">
+        <table>
+          <thead><tr><th>Champ</th><th class="r">Brut</th><th class="r">Valeur</th></tr></thead>
+          <tbody id="frameTable"><tr><td colspan="3" style="color:var(--muted)">En attente de données…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Journal <span class="sub"><button class="btn ghost" id="logClear" style="padding:2px 10px;font-size:12px">Effacer</button></span></h2>
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <!-- ======================= Réglages + protocole ======================= -->
+    <details class="card span-12">
+      <summary>Réglages et protocole Bluetooth</summary>
+      <div class="settings">
+        <label>Batterie (cellules Li-ion en série)
+          <select id="setCells"><option value="1">1S (3,7 V)</option><option value="2">2S (7,4 V)</option><option value="3">3S (11,1 V)</option><option value="4">4S (14,8 V)</option></select>
+        </label>
+        <label>Diamètre des roues (mm)
+          <input type="number" id="setWheel" min="10" max="300" step="1">
+        </label>
+        <label>Entraxe des roues (mm)
+          <input type="number" id="setBase" min="20" max="600" step="1">
+        </label>
+      </div>
+      <div class="proto">
+        <p class="hint">Service <code>4c470001-0000-1000-8000-00805f9b34fb</code> · nom annoncé commençant par <code>Le_Guily</code>. Toutes les valeurs sont en <b>little-endian</b>.</p>
+
+        <h3>Télémétrie : notification sur <code>…0002</code> (20 octets)</h3>
+        <div class="tablescroll"><table>
+          <thead><tr><th>Octets</th><th>Type</th><th>Champ</th><th>Unité</th></tr></thead>
+          <tbody>
+            <tr><td>0-1</td><td>int16</td><td>Angle d'inclinaison</td><td>0,01 °</td></tr>
+            <tr><td>2-3</td><td>int16</td><td>Vitesse angulaire (gyro)</td><td>0,1 °/s</td></tr>
+            <tr><td>4-5</td><td>int16</td><td>Consigne d'angle</td><td>0,01 °</td></tr>
+            <tr><td>6-7</td><td>int16</td><td>Vitesse roue gauche</td><td>mm/s</td></tr>
+            <tr><td>8-9</td><td>int16</td><td>Vitesse roue droite</td><td>mm/s</td></tr>
+            <tr><td>10-11</td><td>int16</td><td>Commande moteur gauche</td><td>‰ (−1000 à 1000)</td></tr>
+            <tr><td>12-13</td><td>int16</td><td>Commande moteur droit</td><td>‰ (−1000 à 1000)</td></tr>
+            <tr><td>14-15</td><td>uint16</td><td>Tension batterie</td><td>mV</td></tr>
+            <tr><td>16</td><td>uint8</td><td>État : 0 repos, 1 équilibre, 2 chute, 3 défaut, 4 batterie faible</td><td>—</td></tr>
+            <tr><td>17</td><td>uint8</td><td>Compteur de trame (0-255, +1 à chaque envoi)</td><td>—</td></tr>
+            <tr><td>18-19</td><td>uint16</td><td>Durée de la boucle de contrôle</td><td>µs</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">20 octets = taille maximale d'une notification sans négociation de MTU. Une trame de 4 octets (<code>int32</code> mV) est aussi acceptée : seule la batterie est alors affichée.</p>
+
+        <h3>Commandes : écriture sur <code>…0003</code></h3>
+        <div class="tablescroll"><table>
+          <thead><tr><th>Octet 0</th><th>Suite</th><th>Signification</th></tr></thead>
+          <tbody>
+            <tr><td><code>0x01</code></td><td>int8 avance (−100 à 100), int8 virage (−100 à 100)</td><td>Pilotage, renvoyé toutes les 150 ms tant qu'une touche est enfoncée</td></tr>
+            <tr><td><code>0x02</code></td><td>—</td><td>Arrêt d'urgence</td></tr>
+            <tr><td><code>0x03</code></td><td>uint8 : 1 = activé, 0 = désactivé</td><td>Équilibre actif ou non</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">Conseil sécurité : côté robot, si aucune commande <code>0x01</code> n'arrive pendant 500 ms, remettre avance et virage à 0.</p>
+      </div>
+    </details>
+  </div>
+
+  <footer>Le-Guily · CESI A4 · Projet SPI</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+
+/* =========================================================================
+ *  Constantes
+ * ========================================================================= */
+const UUID_SVC  = '4c470001-0000-1000-8000-00805f9b34fb';
+const UUID_TELE = '4c470002-0000-1000-8000-00805f9b34fb';
+const UUID_CMD  = '4c470003-0000-1000-8000-00805f9b34fb';
+const NAME_PREFIX = 'Le_Guily';
+const WINDOW_S = 10;          /* fenêtre des graphiques (s) */
+const KEEPALIVE_MS = 150;     /* renvoi de la commande de pilotage */
+
+const STATES = {
+  0: { name: 'Au repos',        s: '',         icon: '⏸', hint: 'Moteurs à l\'arrêt' },
+  1: { name: 'En équilibre',    s: 'good',     icon: '✓', hint: 'La régulation tient le robot debout' },
+  2: { name: 'Chute détectée',  s: 'critical', icon: '!', hint: 'Angle hors limites, moteurs coupés' },
+  3: { name: 'Défaut',          s: 'critical', icon: '✕', hint: 'Un module signale une erreur' },
+  4: { name: 'Batterie faible', s: 'warning',  icon: '!', hint: 'Pense à recharger' },
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* =========================================================================
+ *  Réglages (mémorisés dans le navigateur)
+ * ========================================================================= */
+const settings = { cells: 2, wheelDiam: 65, wheelbase: 150 };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('lg-settings') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('lg-settings', JSON.stringify(settings)); } catch (e) {} }
+
+$('setCells').value = settings.cells;
+$('setWheel').value = settings.wheelDiam;
+$('setBase').value = settings.wheelbase;
+$('setCells').onchange = (e) => { settings.cells = +e.target.value; saveSettings(); textDirty = true; };
+$('setWheel').onchange = (e) => { settings.wheelDiam = Math.max(10, +e.target.value || 65); saveSettings(); if (view3d.ok) view3d.build(); };
+$('setBase').onchange = (e) => { settings.wheelbase = Math.max(20, +e.target.value || 150); saveSettings(); if (view3d.ok) view3d.build(); };
+
+/* =========================================================================
+ *  Thème
+ * ========================================================================= */
+const themes = ['auto', 'light', 'dark'];
+let theme = 'auto';
+try { theme = localStorage.getItem('lg-theme') || 'auto'; } catch (e) {}
+function applyTheme() {
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+  $('btnTheme').title = 'Thème : ' + { auto: 'automatique', light: 'clair', dark: 'sombre' }[theme];
+  refreshColors();
+}
+$('btnTheme').onclick = () => {
+  theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+  try { localStorage.setItem('lg-theme', theme); } catch (e) {}
+  applyTheme();
+};
+let C = {};
+function refreshColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['surface', 'surface-2', 'ink', 'ink-2', 'muted', 'grid', 'axis', 's1', 's2', 'accent', 'accent-soft',
+                   'good', 'warning', 'critical', 'robot-chassis', 'robot-stroke', 'robot-head', 'robot-eye', 'tire', 'rim'])
+    C[k] = cs.getPropertyValue('--' + k).trim();
+  if (typeof view3d !== 'undefined' && view3d.ok) view3d.applyColors();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshColors);
+
+/* =========================================================================
+ *  Journal
+ * ========================================================================= */
+const ICONS = { info: 'ℹ', ok: '✓', warn: '!', err: '✕', cmd: '➜' };
+function log(type, msg) {
+  const li = document.createElement('li');
+  li.dataset.t = type;
+  const t = new Date().toLocaleTimeString('fr-FR');
+  li.innerHTML = `<time>${t}</time><span class="ic">${ICONS[type] || 'ℹ'}</span><span></span>`;
+  li.lastChild.textContent = msg;
+  const ul = $('log');
+  ul.prepend(li);
+  while (ul.children.length > 120) ul.lastChild.remove();
+}
+$('logClear').onclick = () => { $('log').innerHTML = ''; };
+
+/* =========================================================================
+ *  Données reçues
+ * ========================================================================= */
+const T = { angle: 0, gyro: 0, setpoint: 0, vl: 0, vr: 0, ml: 0, mr: 0, mv: null, state: null, seq: null, loopUs: null };
+let hasFull = false;
+let lastRaw = null;
+let lastFrame = null;
+const stats = {};
+const odo = {};
+const battHist = [];     /* [t, mV] pour la tendance */
+
+function resetSession() {
+  Object.assign(T, { angle: 0, gyro: 0, setpoint: 0, vl: 0, vr: 0, ml: 0, mr: 0, mv: null, state: null, seq: null, loopUs: null });
+  hasFull = false; lastRaw = null; lastFrame = null;
+  Object.assign(stats, { times: [], lost: 0, received: 0, lastSeq: null, lastT: null, connectedAt: null,
+                         angleMin: null, angleMax: null, mvMin: null, shortWarned: false });
+  resetOdo();
+  battHist.length = 0;
+  charts.forEach((c) => c.clear());
+  textDirty = true;
+}
+function resetOdo() {
+  Object.assign(odo, { x: 0, y: 0, th: 0, dist: 0, dl: 0, dr: 0, path: 0, trail: [[0, 0]] });
+}
+
+/* Décodage d'une trame (voir tableau du protocole) */
+function parseFrame(dv) {
+  if (dv.byteLength >= 20) {
+    return {
+      full: true,
+      angle: dv.getInt16(0, true) / 100,
+      gyro: dv.getInt16(2, true) / 10,
+      setpoint: dv.getInt16(4, true) / 100,
+      vl: dv.getInt16(6, true),
+      vr: dv.getInt16(8, true),
+      ml: dv.getInt16(10, true),
+      mr: dv.getInt16(12, true),
+      mv: dv.getUint16(14, true),
+      state: dv.getUint8(16),
+      seq: dv.getUint8(17),
+      loopUs: dv.getUint16(18, true),
+    };
+  }
+  if (dv.byteLength >= 4) return { full: false, mv: dv.getInt32(0, true) };
+  if (dv.byteLength >= 2) return { full: false, mv: dv.getUint16(0, true) };
+  return null;
+}
+
+function onFrame(dv) {
+  const f = parseFrame(dv);
+  if (!f) return;
+  const now = performance.now() / 1000;
+  lastRaw = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength).slice();
+  lastFrame = f;
+
+  stats.times.push(now);
+  while (stats.times.length && stats.times[0] < now - 1) stats.times.shift();
+
+  if (f.mv != null && f.mv > 0) {
+    T.mv = f.mv;
+    stats.mvMin = stats.mvMin == null ? f.mv : Math.min(stats.mvMin, f.mv);
+    battHist.push([now, f.mv]);
+    while (battHist.length && battHist[0][0] < now - 60) battHist.shift();
+  }
+
+  if (f.full) {
+    if (stats.lastSeq != null) {
+      const gap = (f.seq - stats.lastSeq + 256) % 256;
+      if (gap > 1) stats.lost += gap - 1;
+    }
+    stats.lastSeq = f.seq;
+    stats.received++;
+
+    const dt = stats.lastT == null ? 0 : Math.min(now - stats.lastT, 0.5);
+    integrateOdo(f.vl, f.vr, dt);
+
+    if (T.state !== f.state && STATES[f.state]) log(f.state === 1 ? 'ok' : (STATES[f.state].s ? 'warn' : 'info'), 'État : ' + STATES[f.state].name);
+    Object.assign(T, f);
+    hasFull = true;
+    stats.angleMin = stats.angleMin == null ? f.angle : Math.min(stats.angleMin, f.angle);
+    stats.angleMax = stats.angleMax == null ? f.angle : Math.max(stats.angleMax, f.angle);
+
+    chAngle.push(now, [f.angle, f.setpoint]);
+    chMotor.push(now, [f.ml / 10, f.mr / 10]);
+    chSpeed.push(now, [f.vl / 1000, f.vr / 1000]);
+  } else if (!stats.shortWarned) {
+    stats.shortWarned = true;
+    log('warn', `Trame de ${dv.byteLength} octets : seule la batterie est lue (voir « Protocole »).`);
+  }
+  stats.lastT = now;
+  textDirty = true;
+}
+
+/* Odométrie : position estimée à partir des vitesses des roues */
+function integrateOdo(vl, vr, dt) {
+  if (dt <= 0) return;
+  const v = (vl + vr) / 2;                       /* mm/s */
+  const w = (vr - vl) / settings.wheelbase;      /* rad/s */
+  odo.th += w * dt;
+  odo.x += (v * dt * Math.cos(odo.th)) / 1000;   /* m */
+  odo.y += (v * dt * Math.sin(odo.th)) / 1000;
+  odo.dist += v * dt;                            /* mm, signé (animation des roues) */
+  odo.dl += vl * dt;
+  odo.dr += vr * dt;
+  odo.path += Math.abs(v * dt) / 1000;           /* m parcourus */
+  const last = odo.trail[odo.trail.length - 1];
+  if (Math.hypot(odo.x - last[0], odo.y - last[1]) > 0.01) {
+    odo.trail.push([odo.x, odo.y]);
+    if (odo.trail.length > 4000) odo.trail.shift();
+  }
+}
+
+/* =========================================================================
+ *  Bluetooth
+ * ========================================================================= */
+let mode = 'off';   /* off | connecting | ble | demo */
+let device = null, teleChar = null, cmdChar = null;
+
+function setMode(m) {
+  mode = m;
+  const pill = $('pill');
+  pill.dataset.mode = m;
+  $('pillText').textContent = { off: 'Déconnecté', connecting: 'Connexion…', ble: 'Connecté', demo: 'Mode démo' }[m];
+  $('btnConnect').hidden = m === 'ble' || m === 'demo';
+  $('btnConnect').disabled = m === 'connecting';
+  $('btnDemo').hidden = m === 'ble' || m === 'connecting';
+  $('btnDemo').textContent = m === 'demo' ? 'Quitter la démo' : 'Mode démo';
+  $('btnDisconnect').hidden = m !== 'ble';
+  $('robotSub').textContent = m === 'demo' ? 'données simulées' : '';
+  textDirty = true;
+}
+
+if (!navigator.bluetooth) $('banner').classList.add('show');
+
+$('btnConnect').onclick = () => connect();
+$('btnDisconnect').onclick = () => {
+  sendStop(true);
+  setTimeout(() => { if (device && device.gatt.connected) device.gatt.disconnect(); }, 120);
+};
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    log('err', 'Web Bluetooth indisponible : utilise Chrome ou Edge via http://localhost.');
+    return;
+  }
+  try {
+    if (!device) {
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: NAME_PREFIX }],
+        optionalServices: [UUID_SVC],
+      });
+      device.addEventListener('gattserverdisconnected', onDisconnected);
+    }
+    setMode('connecting');
+    log('info', `Connexion à ${device.name || 'Le_Guily'}…`);
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(UUID_SVC);
+    cmdChar = await svc.getCharacteristic(UUID_CMD);
+    teleChar = await svc.getCharacteristic(UUID_TELE);
+    teleChar.addEventListener('characteristicvaluechanged', (e) => onFrame(e.target.value));
+    await teleChar.startNotifications();
+    resetSession();
+    stats.connectedAt = performance.now() / 1000;
+    setMode('ble');
+    log('ok', `Connecté à ${device.name || 'Le_Guily'}`);
+  } catch (err) {
+    if (err.name === 'NotFoundError') log('info', 'Aucun robot sélectionné.');
+    else log('err', 'Connexion impossible : ' + err.message);
+    if (device && device.gatt.connected) device.gatt.disconnect();
+    cmdChar = teleChar = null;
+    setMode('off');
+  }
+}
+
+function onDisconnected() {
+  cmdChar = teleChar = null;
+  tx.queue.length = 0; tx.drive = null;
+  if (mode === 'ble') log('warn', 'Robot déconnecté. Clique sur « Connecter » pour te reconnecter.');
+  setMode('off');
+}
+
+/* ---------- Envoi des commandes (une écriture à la fois) ---------- */
+const tx = { busy: false, queue: [], drive: null };
+
+function sendCmd(bytes, isDrive) {
+  $('cmdHex').textContent = Array.from(bytes, (b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+  if (mode === 'demo') { demo.apply(bytes); return; }
+  if (mode !== 'ble' || !cmdChar) return;
+  if (isDrive) tx.drive = bytes; else tx.queue.push(bytes);
+  pump();
+}
+
+async function pump() {
+  if (tx.busy || !cmdChar) return;
+  let next = tx.queue.shift();
+  if (!next && tx.drive) { next = tx.drive; tx.drive = null; }
+  if (!next) return;
+  tx.busy = true;
+  try {
+    if (cmdChar.properties.writeWithoutResponse && cmdChar.writeValueWithoutResponse) await cmdChar.writeValueWithoutResponse(next);
+    else await cmdChar.writeValue(next);
+  } catch (err) {
+    log('err', 'Envoi impossible : ' + err.message);
+  } finally {
+    tx.busy = false;
+    pump();
+  }
+}
+
+/* =========================================================================
+ *  Pilotage (clavier + boutons)
+ * ========================================================================= */
+const keys = { up: false, down: false, left: false, right: false };
+const KEYMAP = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',   /* KeyW/KeyA = Z/Q sur AZERTY */
+};
+let drive = { fwd: 0, turn: 0 };
+
+const int8 = (v) => (Math.round(v) + 256) % 256;
+
+function updateDrive(force) {
+  const max = +$('maxSpeed').value;
+  const fwd = ((keys.up ? 1 : 0) - (keys.down ? 1 : 0)) * max;
+  const turn = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * max;
+  document.querySelectorAll('#dpad [data-k]').forEach((el) => el.classList.toggle('on', keys[el.dataset.k]));
+  if (!force && fwd === drive.fwd && turn === drive.turn) return;
+  drive = { fwd, turn };
+  $('cmdFwd').textContent = fwd;
+  $('cmdTurn').textContent = turn;
+  $('joyDot').style.transform = `translate(${(turn / 100) * 38}px, ${(-fwd / 100) * 38}px)`;
+  sendCmd(new Uint8Array([0x01, int8(fwd), int8(turn)]), true);
+}
+
+setInterval(() => { if ((drive.fwd || drive.turn) && (mode === 'ble' || mode === 'demo')) updateDrive(true); }, KEEPALIVE_MS);
+
+function sendStop(silent) {
+  keys.up = keys.down = keys.left = keys.right = false;
+  tx.drive = null;
+  drive = { fwd: 0, turn: 0 };
+  $('cmdFwd').textContent = 0; $('cmdTurn').textContent = 0;
+  $('joyDot').style.transform = '';
+  document.querySelectorAll('#dpad [data-k]').forEach((el) => el.classList.remove('on'));
+  $('balance').checked = false;
+  sendCmd(new Uint8Array([0x02]), false);
+  if (!silent) log('cmd', 'Arrêt d\'urgence envoyé');
+}
+
+function isTyping(e) { return /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox'; }
+
+window.addEventListener('keydown', (e) => {
+  if (isTyping(e)) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) sendStop(); return; }
+  if (e.code === 'KeyB' && !e.repeat) { $('balance').click(); return; }
+  const k = KEYMAP[e.code];
+  if (!k) return;
+  e.preventDefault();
+  if (!keys[k]) { keys[k] = true; updateDrive(); }
+});
+window.addEventListener('keyup', (e) => {
+  const k = KEYMAP[e.code];
+  if (!k) return;
+  keys[k] = false;
+  updateDrive();
+});
+window.addEventListener('blur', () => { keys.up = keys.down = keys.left = keys.right = false; updateDrive(); });
+
+document.querySelectorAll('#dpad [data-k]').forEach((el) => {
+  const k = el.dataset.k;
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); keys[k] = true; updateDrive(); });
+  const up = () => { keys[k] = false; updateDrive(); };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+});
+$('keyStop').onclick = () => sendStop();
+$('btnStop').onclick = () => sendStop();
+$('maxSpeed').oninput = (e) => { $('maxLbl').textContent = e.target.value; updateDrive(); };
+$('balance').onchange = (e) => {
+  sendCmd(new Uint8Array([0x03, e.target.checked ? 1 : 0]), false);
+  log('cmd', e.target.checked ? 'Équilibre activé' : 'Équilibre désactivé');
+};
+
+/* =========================================================================
+ *  Mode démo : simule le robot et fabrique de vraies trames de 20 octets
+ * ========================================================================= */
+const demo = {
+  timer: null,
+  start() {
+    Object.assign(this, { fwd: 0, turn: 0, balance: true, t: 0, v: 0, w: 0, angle: 0, mv: 8150, seq: 0 });
+    $('balance').checked = true;
+    resetSession();
+    stats.connectedAt = performance.now() / 1000;
+    setMode('demo');
+    log('ok', 'Mode démo lancé : pilote avec les flèches du clavier !');
+    this.timer = setInterval(() => this.step(0.05), 50);
+  },
+  stop() {
+    clearInterval(this.timer);
+    this.timer = null;
+    log('info', 'Mode démo arrêté');
+    setMode('off');
+  },
+  apply(b) {
+    if (b[0] === 0x01) { this.fwd = (b[1] << 24) >> 24; this.turn = (b[2] << 24) >> 24; }
+    else if (b[0] === 0x02) { this.fwd = this.turn = 0; this.balance = false; }
+    else if (b[0] === 0x03) { this.balance = b[1] === 1; }
+  },
+  step(dt) {
+    const B = settings.wheelbase;
+    let ml = 0, mr = 0, sp = 0, gyro = 0, state;
+    this.t += dt;
+    if (!this.balance) {
+      this.v *= 0.8; this.w *= 0.8;
+      const a = this.angle * 0.8;
+      gyro = (a - this.angle) / dt; this.angle = a;
+      state = 0;
+    } else {
+      const tv = (this.fwd / 100) * 700;
+      const tw = -(this.turn / 100) * 2.2;   /* virage à droite = rotation horaire */
+      const acc = (tv - this.v) * 2.2;
+      this.v += acc * dt;
+      this.w += (tw - this.w) * 4 * dt;
+      sp = Math.max(-12, Math.min(12, acc * 0.01 + this.v * 0.008));
+      const a = sp + Math.sin(this.t * 2.1) * 0.6 + Math.sin(this.t * 7.3) * 0.25 + (Math.random() - 0.5) * 0.3;
+      gyro = (a - this.angle) / dt; this.angle = a;
+      const base = this.v + this.angle * 40;
+      ml = base - this.w * 120; mr = base + this.w * 120;
+      state = this.mv < 6800 ? 4 : 1;
+    }
+    const vl = this.v - (this.w * B) / 2;
+    const vr = this.v + (this.w * B) / 2;
+    this.mv = Math.max(6400, this.mv - 0.05 - ((Math.abs(ml) + Math.abs(mr)) / 1000) * 0.12);
+    this.seq = (this.seq + 1) & 255;
+    if (Math.random() < 0.012) return;   /* trame "perdue" pour l'exemple */
+
+    const i16 = (v) => Math.max(-32768, Math.min(32767, Math.round(v)));
+    const dv = new DataView(new ArrayBuffer(20));
+    dv.setInt16(0, i16(this.angle * 100), true);
+    dv.setInt16(2, i16(gyro * 10), true);
+    dv.setInt16(4, i16(sp * 100), true);
+    dv.setInt16(6, i16(vl), true);
+    dv.setInt16(8, i16(vr), true);
+    dv.setInt16(10, i16(Math.max(-1000, Math.min(1000, ml))), true);
+    dv.setInt16(12, i16(Math.max(-1000, Math.min(1000, mr))), true);
+    dv.setUint16(14, Math.round(this.mv + (Math.random() - 0.5) * 8), true);
+    dv.setUint8(16, state);
+    dv.setUint8(17, this.seq);
+    dv.setUint16(18, Math.round(210 + Math.random() * 40), true);
+    onFrame(dv);
+  },
+};
+$('btnDemo').onclick = () => (mode === 'demo' ? demo.stop() : demo.start());
+
+/* =========================================================================
+ *  Graphiques (canvas, survol avec réticule + infobulle)
+ * ========================================================================= */
+function niceStep(range) {
+  const raw = range / 4;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+
+class LineChart {
+  constructor(id, opts) {
+    this.cv = $(id);
+    this.ctx = this.cv.getContext('2d');
+    this.wrap = this.cv.parentElement;
+    this.tip = this.wrap.querySelector('.tip');
+    Object.assign(this, opts);
+    this.data = [];
+    this.hoverX = null;
+    new ResizeObserver(() => this.resize()).observe(this.wrap);
+    this.resize();
+    const move = (x) => { this.hoverX = x; };
+    this.cv.addEventListener('pointermove', (e) => move(e.offsetX));
+    this.cv.addEventListener('pointerleave', () => { this.hoverX = null; this.tip.style.display = 'none'; });
+  }
+  resize() {
+    const r = this.wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    this.w = r.width; this.h = r.height;
+    this.cv.width = Math.max(1, r.width * dpr);
+    this.cv.height = Math.max(1, r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  push(t, v) {
+    this.data.push({ t, v });
+    while (this.data.length && this.data[0].t < t - WINDOW_S - 1) this.data.shift();
+  }
+  clear() { this.data = []; }
+  draw(now) {
+    const { ctx, w, h } = this;
+    const L = 46, R = 12, Tp = 10, Bt = 24;
+    const pw = w - L - R, ph = h - Tp - Bt;
+    ctx.clearRect(0, 0, w, h);
+    if (pw <= 0 || ph <= 0) return;
+
+    /* échelle verticale : minimum fixe, s'élargit si besoin, symétrique autour de 0 */
+    let m = this.minRange;
+    for (const d of this.data) for (const v of d.v) m = Math.max(m, Math.abs(v));
+    const step = niceStep(2 * m);
+    const hi = Math.ceil(m / step) * step, lo = -hi;
+    const y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * ph;
+    const x = (t) => L + (1 - (now - t) / WINDOW_S) * pw;
+
+    /* grille + graduations */
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      const yy = Math.round(y(v)) + 0.5;
+      ctx.strokeStyle = Math.abs(v) < 1e-9 ? C.axis : C.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); ctx.stroke();
+      ctx.fillStyle = C.muted;
+      ctx.fillText(+v.toFixed(this.dec) + '', L - 8, yy);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let s = 0; s <= WINDOW_S; s += 2) {
+      ctx.fillStyle = C.muted;
+      ctx.fillText(s === 0 ? 'maintenant' : '−' + s + ' s', x(now - s), Tp + ph + 7);
+    }
+
+    /* courbes */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, Tp - 2, pw, ph + 4); ctx.clip();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 2;
+    this.series.forEach((s, i) => {
+      ctx.strokeStyle = C[s.color];
+      ctx.setLineDash(s.dash ? [6, 5] : []);
+      ctx.beginPath();
+      this.data.forEach((d, j) => { const X = x(d.t), Y = y(d.v[i]); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    /* survol */
+    if (this.hoverX != null && this.data.length && this.hoverX >= L && this.hoverX <= L + pw) {
+      const tq = now - (1 - (this.hoverX - L) / pw) * WINDOW_S;
+      let best = this.data[0];
+      for (const d of this.data) if (Math.abs(d.t - tq) < Math.abs(best.t - tq)) best = d;
+      const X = x(best.t);
+      ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(X) + 0.5, Tp); ctx.lineTo(Math.round(X) + 0.5, Tp + ph); ctx.stroke();
+      this.series.forEach((s, i) => {
+        ctx.beginPath(); ctx.arc(X, y(best.v[i]), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = C[s.color]; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = C.surface; ctx.stroke();
+      });
+      this.tip.innerHTML = `<div class="t">il y a ${(now - best.t).toFixed(1)} s</div>` +
+        this.series.map((s, i) => `<div class="r"><i class="sw" style="background:${C[s.color]}"></i>${s.label}<b>${best.v[i].toFixed(this.dec)} ${this.unit}</b></div>`).join('');
+      this.tip.style.display = 'block';
+      const tw = this.tip.offsetWidth;
+      this.tip.style.left = (X + 14 + tw > w ? X - 14 - tw : X + 14) + 'px';
+      this.tip.style.top = Tp + 'px';
+    } else {
+      this.tip.style.display = 'none';
+    }
+  }
+}
+
+const chAngle = new LineChart('chAngle', { series: [{ label: 'Angle', color: 's1' }, { label: 'Consigne', color: 's2', dash: true }], unit: '°', minRange: 5, dec: 1 });
+const chMotor = new LineChart('chMotor', { series: [{ label: 'Gauche', color: 's1' }, { label: 'Droite', color: 's2' }], unit: '%', minRange: 20, dec: 0 });
+const chSpeed = new LineChart('chSpeed', { series: [{ label: 'Gauche', color: 's1' }, { label: 'Droite', color: 's2' }], unit: 'm/s', minRange: 0.2, dec: 2 });
+const charts = [chAngle, chMotor, chSpeed];
+
+/* =========================================================================
+ *  Carte de la trajectoire
+ * ========================================================================= */
+const map = { cv: $('map'), zoom: 160 /* px par mètre */ };
+map.ctx = map.cv.getContext('2d');
+new ResizeObserver(() => {
+  const r = $('mapWrap').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  map.w = r.width; map.h = r.height;
+  map.cv.width = r.width * dpr; map.cv.height = r.height * dpr;
+  map.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}).observe($('mapWrap'));
+$('zoomIn').onclick = () => { map.zoom = Math.min(800, map.zoom * 1.5); };
+$('zoomOut').onclick = () => { map.zoom = Math.max(20, map.zoom / 1.5); };
+$('mapReset').onclick = () => { resetOdo(); log('info', 'Trajectoire réinitialisée'); };
+
+function drawMap() {
+  const { ctx, w, h, zoom } = map;
+  if (!w) return;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2 - odo.x * zoom, cy = h / 2 + odo.y * zoom;   /* centré sur le robot */
+  const P = (px, py) => [cx + px * zoom, cy - py * zoom];
+
+  /* quadrillage */
+  let g = 0.5;
+  while (g * zoom < 40) g *= 2;
+  while (g * zoom > 160) g /= 2;
+  $('gridLbl').textContent = g >= 1 ? g + ' m' : Math.round(g * 100) + ' cm';
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  const x0 = Math.floor((-cx) / (g * zoom)) * g * zoom + cx;
+  for (let X = x0; X < w; X += g * zoom) { ctx.beginPath(); ctx.moveTo(Math.round(X) + .5, 0); ctx.lineTo(Math.round(X) + .5, h); ctx.stroke(); }
+  const y0 = Math.floor((-cy) / (g * zoom)) * g * zoom + cy;
+  for (let Y = y0; Y < h; Y += g * zoom) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y) + .5); ctx.lineTo(w, Math.round(Y) + .5); ctx.stroke(); }
+
+  /* point de départ */
+  const [sx, sy] = P(0, 0);
+  ctx.fillStyle = C['accent-soft']; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = C.s1; ctx.lineWidth = 2; ctx.stroke();
+
+  /* trace */
+  ctx.strokeStyle = C.s1; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  odo.trail.forEach(([px, py], i) => { const [X, Y] = P(px, py); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+  ctx.lineTo(...P(odo.x, odo.y));
+  ctx.stroke();
+
+  /* robot (flèche) */
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(-odo.th);
+  ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, 9); ctx.lineTo(-4, 0); ctx.lineTo(-9, -9); ctx.closePath();
+  ctx.fillStyle = C.ink; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = C.surface; ctx.stroke();
+  ctx.restore();
+}
+
+/* =========================================================================
+ *  Rendu du robot (SVG)
+ * ========================================================================= */
+const disp = { angle: 0, sp: 0, dist: 0, v: 0, yaw: 0 };
+const ticksG = $('groundTicks');
+for (let i = 0; i < 16; i++) {
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('class', 'tick');
+  l.setAttribute('x1', i * 40); l.setAttribute('x2', i * 40 - 12);
+  l.setAttribute('y1', 264); l.setAttribute('y2', 280);
+  ticksG.appendChild(l);
+}
+let blinkUntil = 0, nextBlink = 0;
+
+function drawRobot(dt, nowMs) {
+  const live = mode === 'ble' || mode === 'demo';
+  const k =Math.min(1, dt * 12);
+  disp.angle += ((hasFull ? T.angle : 0) - disp.angle) * k;
+  disp.sp += ((hasFull ? T.setpoint : 0) - disp.sp) * k;
+  disp.dist += (odo.dist - disp.dist) * Math.min(1, dt * 10);
+
+  /* le robot avance/recule dans la scène (effet caméra qui suit) */
+  disp.v += ((hasFull && live ? (T.vl + T.vr) / 2 : 0) - disp.v) * Math.min(1, dt * 3);
+  disp.yaw += ((hasFull && live ? (T.vr - T.vl) / settings.wheelbase : 0) - disp.yaw) * Math.min(1, dt * 6);
+  const shift = Math.max(-100, Math.min(100, disp.v * 0.22));
+  $('robotGroup').setAttribute('transform', `translate(${shift.toFixed(1)} 0)`);
+  const dust = $('dust');
+  dust.style.opacity = Math.min(1, Math.abs(disp.v) / 250).toFixed(2);
+  dust.setAttribute('transform', disp.v >= 0 ? '' : 'translate(480 0) scale(-1 1)');
+  const ti = $('turnIcon');
+  ti.textContent = disp.yaw > 0 ? '↶' : '↷';
+  ti.style.opacity = Math.min(1, Math.abs(disp.yaw) / 0.8).toFixed(2);
+
+  const a = Math.max(-90, Math.min(90, disp.angle));
+  $('robotBody').setAttribute('transform', `rotate(${a.toFixed(2)} 240 230)`);
+
+  /* roue et sol : 32 px de rayon à l'écran = rayon réel de la roue */
+  const rMm = settings.wheelDiam / 2;
+  const pxPerMm = 32 / rMm;
+  $('spokes').setAttribute('transform', `rotate(${((disp.dist / rMm) * 180 / Math.PI).toFixed(1)})`);
+  const off = (((-disp.dist * pxPerMm) % 40) + 40) % 40;
+  ticksG.setAttribute('transform', `translate(${off.toFixed(1)} 0)`);
+
+  /* arc d'angle */
+  const R = 120, rad = (a * Math.PI) / 180;
+  const ex = 240 + R * Math.sin(rad), ey = 230 - R * Math.cos(rad);
+  $('angleArc').setAttribute('d', Math.abs(a) < 0.05 ? '' : `M240 ${230 - R} A${R} ${R} 0 0 ${a > 0 ? 1 : 0} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+  const mid = rad / 2;
+  const lab = $('arcLabel');
+  lab.setAttribute('x', (240 + (R + 14) * Math.sin(mid) + (a >= 0 ? 4 : -40)).toFixed(1));
+  lab.setAttribute('y', (230 - (R + 14) * Math.cos(mid)).toFixed(1));
+  lab.textContent = hasFull ? (a >= 0 ? '+' : '') + a.toFixed(1) + '°' : '';
+
+  const spr = (Math.max(-90, Math.min(90, disp.sp)) * Math.PI) / 180;
+  const sl = $('setpointLine');
+  sl.setAttribute('x2', (240 + 170 * Math.sin(spr)).toFixed(1));
+  sl.setAttribute('y2', (230 - 170 * Math.cos(spr)).toFixed(1));
+  sl.style.display = hasFull ? '' : 'none';
+
+  /* visage */
+  const fallen = T.state === 2 || T.state === 3;
+  $('eyesOpen').style.display = live && !fallen ? '' : 'none';
+  $('eyesClosed').style.display = live ? 'none' : '';
+  $('eyesX').style.display = live && fallen ? '' : 'none';
+  $('zzz').style.display = live ? 'none' : '';
+  $('sleepMsg').classList.toggle('hide', live);
+  if (nowMs > nextBlink) { blinkUntil = nowMs + 130; nextBlink = nowMs + 2500 + Math.random() * 3000; }
+  const look = (drive.fwd / 100) * 3 + (drive.turn / 100) * 1.5;
+  for (const id of ['eyeL', 'eyeR']) {
+    const e = $(id);
+    e.classList.toggle('blink', nowMs < blinkUntil);
+    e.setAttribute('transform', `translate(${look.toFixed(1)} 0)`);
+  }
+
+  /* LED + batterie du dessin */
+  const st = STATES[T.state];
+  const ledOn = live && (Math.floor(nowMs / 500) % 2 === 0 || T.state === 1);
+  $('led').setAttribute('fill', !live ? 'var(--muted)' : st && st.s ? `var(--${st.s})` : ledOn ? 'var(--good)' : 'var(--muted)');
+  const pct = battPct();
+  $('packFill').setAttribute('width', pct == null ? 0 : (36 * pct) / 100);
+  $('packFill').setAttribute('fill', `var(--${battLevel(pct).s || 'muted'})`);
+}
+
+/* =========================================================================
+ *  Batterie : estimation de la charge Li-ion
+ * ========================================================================= */
+const LIION = [[3.30, 0], [3.50, 5], [3.60, 10], [3.70, 30], [3.75, 45], [3.80, 55], [3.90, 70], [4.00, 82], [4.10, 92], [4.20, 100]];
+function battPct() {
+  if (T.mv == null) return null;
+  const v = T.mv / 1000 / settings.cells;
+  if (v <= LIION[0][0]) return 0;
+  for (let i = 1; i < LIION.length; i++) {
+    if (v <= LIION[i][0]) {
+      const [v0, p0] = LIION[i - 1], [v1, p1] = LIION[i];
+      return p0 + ((v - v0) / (v1 - v0)) * (p1 - p0);
+    }
+  }
+  return 100;
+}
+function battLevel(p) {
+  if (p == null) return { s: '', icon: '–', txt: 'En attente de données' };
+  if (p >= 40) return { s: 'good', icon: '✓', txt: 'Bonne charge' };
+  if (p >= 20) return { s: 'warning', icon: '!', txt: 'Charge moyenne' };
+  return { s: 'critical', icon: '!', txt: 'Faible : recharge bientôt' };
+}
+
+/* =========================================================================
+ *  Mise à jour des textes (10 fois par seconde max)
+ * ========================================================================= */
+let textDirty = true, lastText = 0;
+const sign = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const fmtDur = (s) => { s = Math.floor(s); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, '0')}`; };
+
+function updateText(nowS) {
+  /* robot */
+  $('angleBig').innerHTML = hasFull ? `${sign(T.angle, 1)}<small>°</small>` : '--<small>°</small>';
+  $('speedBig').innerHTML = hasFull ? `${sign((T.vl + T.vr) / 2000, 2)}<small>m/s</small>` : '--<small>m/s</small>';
+  $('gyroBig').innerHTML = hasFull ? `${sign(T.gyro, 0)}<small>°/s</small>` : '--<small>°/s</small>';
+  $('spVal').textContent = hasFull ? sign(T.setpoint, 1) + '°' : '--';
+  $('angMin').textContent = stats.angleMin != null ? sign(stats.angleMin, 1) + '°' : '--';
+  $('angMax').textContent = stats.angleMax != null ? sign(stats.angleMax, 1) + '°' : '--';
+  $('motVal').textContent = hasFull ? `${Math.round(T.ml / 10)} % / ${Math.round(T.mr / 10)} %` : '--';
+
+  /* batterie */
+  $('cellsLabel').textContent = settings.cells + 'S Li-ion';
+  const p = battPct(), lvl = battLevel(p);
+  $('battV').innerHTML = T.mv != null ? `${(T.mv / 1000).toFixed(2)}<small>V</small>` : '--<small>V</small>';
+  $('battPct').textContent = p != null ? Math.round(p) + ' %' : '-- %';
+  $('battGauge').style.width = (p || 0) + '%';
+  $('battGauge').style.background = `var(--${lvl.s || 'muted'})`;
+  const bs = $('battStatus');
+  bs.dataset.s = lvl.s;
+  bs.innerHTML = `<i>${lvl.icon}</i><span>${lvl.txt}</span>`;
+  $('battMin').textContent = stats.mvMin != null ? (stats.mvMin / 1000).toFixed(2) + ' V' : '--';
+  $('battCell').textContent = T.mv != null ? (T.mv / 1000 / settings.cells).toFixed(2) + ' V' : '--';
+  if (battHist.length > 5 && battHist[battHist.length - 1][0] - battHist[0][0] > 5) {
+    const [t0, v0] = battHist[0], [t1, v1] = battHist[battHist.length - 1];
+    $('battTrend').textContent = sign(((v1 - v0) / (t1 - t0)) * 60, 0) + ' mV/min';
+  } else $('battTrend').textContent = '--';
+
+  /* état */
+  const st = STATES[T.state];
+  $('stateIcon').dataset.s = st ? st.s : '';
+  $('stateIcon').textContent = st ? st.icon : (mode === 'off' ? 'z' : '…');
+  $('stateName').textContent = st ? st.name : (mode === 'off' ? 'Endormi' : 'Inconnu');
+  $('stateHint').textContent = st ? st.hint : (mode === 'off' ? 'Pas de connexion' : hasFull ? 'Code d\'état inconnu' : 'En attente de la télémétrie complète');
+
+  /* tuiles */
+  const v = (T.vl + T.vr) / 2 / 1000;
+  $('tSpeed').innerHTML = hasFull ? `${sign(v, 2)}<small>m/s</small>` : '--<small>m/s</small>';
+  $('tDist').innerHTML = `${odo.path.toFixed(2)}<small>m</small>`;
+  const hd = (((odo.th * 180) / Math.PI) % 360 + 360) % 360;
+  $('tHead').textContent = Math.round(hd);
+  $('compass').style.transform = `rotate(${90 - hd}deg)`;
+  const yaw = ((T.vr - T.vl) / settings.wheelbase) * 180 / Math.PI;
+  $('tYaw').innerHTML = hasFull ? `${sign(yaw, 0)}<small>°/s</small>` : '--<small>°/s</small>';
+  const live = mode === 'ble' || mode === 'demo';
+  $('tHz').innerHTML = `${live ? stats.times.filter((t) => t > nowS - 1).length : '--'}<small>Hz</small>`;
+  const tot = stats.received + stats.lost;
+  $('tLost').innerHTML = `${tot ? ((stats.lost / tot) * 100).toFixed(1) : '--'}<small>%</small>`;
+  $('tLostH').textContent = `${stats.lost} sur ${tot} attendues`;
+  $('tLoop').innerHTML = `${T.loopUs != null ? T.loopUs : '--'}<small>µs</small>`;
+  $('tUp').textContent = live && stats.connectedAt != null ? fmtDur(nowS - stats.connectedAt) : '--';
+  $('tUpH').textContent = mode === 'demo' ? 'simulation' : mode === 'ble' && device ? device.name || 'Le_Guily' : '—';
+
+  /* dernière trame */
+  if (lastRaw) {
+    $('frameLen').textContent = lastRaw.length + ' octets';
+    $('hex').innerHTML = Array.from(lastRaw, (b) => `<span>${b.toString(16).padStart(2, '0').toUpperCase()}</span>`).join('');
+    const f = lastFrame;
+    const rows = f.full ? [
+      ['Angle', f.angle * 100, sign(f.angle, 2) + ' °'],
+      ['Gyro', f.gyro * 10, sign(f.gyro, 1) + ' °/s'],
+      ['Consigne', f.setpoint * 100, sign(f.setpoint, 2) + ' °'],
+      ['Vitesse G', f.vl, f.vl + ' mm/s'],
+      ['Vitesse D', f.vr, f.vr + ' mm/s'],
+      ['Moteur G', f.ml, (f.ml / 10).toFixed(1) + ' %'],
+      ['Moteur D', f.mr, (f.mr / 10).toFixed(1) + ' %'],
+      ['Batterie', f.mv, (f.mv / 1000).toFixed(3) + ' V'],
+      ['État', f.state, STATES[f.state] ? STATES[f.state].name : 'inconnu'],
+      ['Compteur', f.seq, '#' + f.seq],
+      ['Boucle', f.loopUs, f.loopUs + ' µs'],
+    ] : [['Batterie', f.mv, (f.mv / 1000).toFixed(3) + ' V']];
+    $('frameTable').innerHTML = rows.map(([n, r, v]) => `<tr><td>${n}</td><td class="r">${Math.round(r)}</td><td class="r">${v}</td></tr>`).join('');
+  }
+}
+
+/* =========================================================================
+ *  Vue 3D (Three.js) : le robot vu de haut, de 3/4
+ *  Repère du robot : +x = avant, +y = haut, z = axe des roues. Unités : mètres.
+ * ========================================================================= */
+const view3d = { ok: false, follow: true, az: 2.0, el: 0.55, dist: 0.9 };
+
+function init3D() {
+  if (!window.THREE) return;
+  const el = $('view3d');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio || 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  el.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 16 / 10, 0.01, 60);
+
+  /* lumières */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 0.8));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 8 });
+  scene.add(sun, sun.target);
+
+  /* sol : reçoit l'ombre + quadrillage de 10 cm */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  let grid = null;
+
+  /* trajectoire au sol + point de départ */
+  const MAXP = 4002;
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
+  const trailMat = new THREE.LineBasicMaterial();
+  const trail = new THREE.Line(trailGeo, trailMat);
+  trail.position.y = 0.002;
+  trail.frustumCulled = false;
+  scene.add(trail);
+  const startMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const start = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.042, 40), startMat);
+  start.rotation.x = -Math.PI / 2;
+  start.position.y = 0.003;
+  scene.add(start);
+
+  /* matériaux du robot (couleurs reprises du thème) */
+  const M = {
+    chassis: new THREE.MeshStandardMaterial({ roughness: 0.55 }),
+    head: new THREE.MeshStandardMaterial({ roughness: 0.35 }),
+    eye: new THREE.MeshBasicMaterial(),
+    board: new THREE.MeshStandardMaterial({ roughness: 0.7 }),
+    chip: new THREE.MeshStandardMaterial({ roughness: 0.4 }),
+    pack: new THREE.MeshStandardMaterial({ roughness: 0.5 }),
+    tire: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    rim: new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.4 }),
+    led: new THREE.MeshBasicMaterial(),
+  };
+
+  const robot = new THREE.Group();
+  scene.add(robot);
+  let body, wheelL, wheelR, eyes = [], led, wheelR_m = 0.0325;
+
+  function box(w, h, d, mat, x, y, z) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    return m;
+  }
+
+  /* construit le robot avec les dimensions des réglages */
+  function build() {
+    robot.clear();
+    eyes = [];
+    const r = settings.wheelDiam / 2000;
+    const B = settings.wheelbase / 1000;
+    const W = Math.max(0.04, B - 0.03);         /* largeur du châssis */
+    const D = 0.05, H = 0.2;                    /* profondeur, hauteur */
+    wheelR_m = r;
+
+    /* corps : pivote autour de l'axe des roues */
+    body = new THREE.Group();
+    body.position.y = r;
+    robot.add(body);
+    body.add(box(D, H, W, M.chassis, 0, H / 2 - 0.012, 0));
+    body.add(box(0.004, 0.06, W * 0.7, M.board, D / 2 + 0.002, 0.11, 0));
+    body.add(box(0.006, 0.018, 0.018, M.chip, D / 2 + 0.005, 0.11, 0));
+    body.add(box(0.02, 0.04, W * 0.6, M.pack, -D / 2 - 0.01, 0.05, 0));
+    led = new THREE.Mesh(new THREE.SphereGeometry(0.005, 12, 12), M.led);
+    led.position.set(D / 2 + 0.005, 0.135, W * 0.25);
+    body.add(led);
+
+    /* tête + yeux (face avant = +x) */
+    const hw = Math.min(W * 0.95, 0.12), hd = 0.065, hh = 0.06;
+    body.add(box(hd, hh, hw, M.head, 0, H + hh / 2 - 0.008, 0));
+    for (const side of [-1, 1]) {
+      const e = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.022, 0.012), M.eye);
+      e.position.set(hd / 2 + 0.002, H + hh / 2 - 0.006, side * hw * 0.2);
+      body.add(e);
+      eyes.push(e);
+    }
+
+    /* roues */
+    const mkWheel = (z) => {
+      const g = new THREE.Group();
+      g.position.set(0, r, z);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.026, 36), M.tire);
+      tire.rotation.x = Math.PI / 2;
+      tire.castShadow = true;
+      g.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.66, r * 0.66, 0.028, 28), M.rim);
+      rim.rotation.x = Math.PI / 2;
+      g.add(rim);
+      for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) {   /* rayons : rendent la rotation visible */
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(r * 1.25, 0.007, 0.03), M.tire);
+        sp.rotation.z = a;
+        g.add(sp);
+      }
+      robot.add(g);
+      return g;
+    };
+    wheelL = mkWheel(-B / 2 - 0.013);   /* robot tourné vers +x : sa gauche est en -z */
+    wheelR = mkWheel(B / 2 + 0.013);
+  }
+
+  function applyColors() {
+    const col = (v) => new THREE.Color(v || '#888888');
+    M.chassis.color = col(C['robot-chassis']);
+    M.head.color = col(C['robot-head']);
+    M.board.color = col(C['robot-chassis']).lerp(col(C.good), 0.35);
+    M.chip.color = col(C['robot-stroke']);
+    M.pack.color = col(C.surface);
+    M.tire.color = col(C.tire);
+    M.rim.color = col(C.rim);
+    trailMat.color = col(C.s1);
+    startMat.color = col(C.s1);
+    if (grid) { scene.remove(grid); grid.geometry.dispose(); }
+    grid = new THREE.GridHelper(12, 120, col(C.axis), col(C.grid));
+    grid.position.y = 0.001;
+    scene.add(grid);
+  }
+
+  /* caméra : glisser pour tourner, molette pour zoomer */
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    drag = { x: e.clientX, y: e.clientY };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    view3d.az += (e.clientX - drag.x) * 0.01;
+    view3d.el = Math.max(0.12, Math.min(1.45, view3d.el + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const endDrag = () => { drag = null; };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    view3d.dist = Math.max(0.3, Math.min(4, view3d.dist * (e.deltaY > 0 ? 1.1 : 1 / 1.1)));
+  }, { passive: false });
+  $('camFollow').onclick = () => {
+    view3d.follow = !view3d.follow;
+    $('camFollow').textContent = view3d.follow ? 'Caméra : suit le robot' : 'Caméra : fixe';
+  };
+
+  new ResizeObserver(() => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }).observe(el);
+
+  /* état affiché (lissé) */
+  const d = { x: 0, y: 0, th: 0, dl: 0, dr: 0, tx: 0, tz: 0 };
+  let trailLen = -1, trailFirst = null;
+
+  function draw(dt, nowMs, live) {
+    const k = Math.min(1, dt * 10);
+    d.x += (odo.x - d.x) * k;
+    d.y += (odo.y - d.y) * k;
+    d.th += Math.atan2(Math.sin(odo.th - d.th), Math.cos(odo.th - d.th)) * k;
+    d.dl += (odo.dl - d.dl) * k;
+    d.dr += (odo.dr - d.dr) * k;
+
+    /* position et cap (odométrie : y vers le haut de la carte = -z en 3D) */
+    robot.position.set(d.x, 0, -d.y);
+    robot.rotation.y = d.th;
+
+    /* inclinaison : angle positif = penché vers l'avant */
+    body.rotation.z = -(Math.max(-90, Math.min(90, disp.angle)) * Math.PI) / 180;
+
+    /* rotation des roues */
+    wheelL.rotation.z = -(d.dl / 1000) / wheelR_m;
+    wheelR.rotation.z = -(d.dr / 1000) / wheelR_m;
+
+    /* yeux et LED */
+    const fallen = T.state === 2 || T.state === 3;
+    M.eye.color.set(!live ? C['robot-stroke'] : fallen ? C.critical : C['robot-eye']);
+    const blink = nowMs < blinkUntil || !live ? 0.15 : 1;
+    eyes.forEach((e) => { e.scale.y = blink; });
+    const st = STATES[T.state];
+    M.led.color.set(!live ? C.muted : st && st.s ? C[st.s] : Math.floor(nowMs / 500) % 2 ? C.good : C.muted);
+
+    /* trace au sol */
+    if (odo.trail.length !== trailLen || odo.trail[0] !== trailFirst || live) {
+      const pos = trailGeo.attributes.position.array;
+      let n = 0;
+      for (const [px, py] of odo.trail) { pos[n++] = px; pos[n++] = 0; pos[n++] = -py; }
+      pos[n++] = odo.x; pos[n++] = 0; pos[n++] = -odo.y;
+      trailGeo.setDrawRange(0, n / 3);
+      trailGeo.attributes.position.needsUpdate = true;
+      trailLen = odo.trail.length; trailFirst = odo.trail[0];
+    }
+
+    /* quadrillage recentré sous le robot (par pas de 1 m) */
+    if (grid) grid.position.set(Math.round(d.x), 0.001, Math.round(-d.y));
+
+    /* caméra de 3/4, qui suit le robot */
+    d.tx += (d.x - d.tx) * Math.min(1, dt * 5);
+    d.tz += (-d.y - d.tz) * Math.min(1, dt * 5);
+    const az = view3d.az - (view3d.follow ? d.th : 0);
+    const h = 0.12;
+    camera.position.set(
+      d.tx + view3d.dist * Math.cos(view3d.el) * Math.cos(az),
+      h + view3d.dist * Math.sin(view3d.el),
+      d.tz + view3d.dist * Math.cos(view3d.el) * Math.sin(az));
+    camera.lookAt(d.tx, h, d.tz);
+    sun.position.set(d.x + 1.2, 3, -d.y + 0.8);
+    sun.target.position.set(d.x, 0, -d.y);
+
+    renderer.render(scene, camera);
+  }
+
+  Object.assign(view3d, { ok: true, build, applyColors, draw });
+  build();
+  applyColors();
+}
+
+try { init3D(); } catch (e) { console.error(e); }
+
+/* choix de la vue : 3D ou côté */
+let view = '3d';
+try { view = localStorage.getItem('lg-view') || '3d'; } catch (e) {}
+function setView(v) {
+  if (v === '3d' && !view3d.ok) {
+    v = 'side';
+    log('warn', 'Vue 3D indisponible (pas d\'Internet pour charger Three.js, ou WebGL désactivé).');
+  }
+  view = v;
+  $('view3d').hidden = v !== '3d';
+  $('robotSvg').style.display = v === '3d' ? 'none' : '';
+  document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  try { localStorage.setItem('lg-view', v); } catch (e) {}
+}
+document.querySelectorAll('#viewSeg button').forEach((b) => { b.onclick = () => setView(b.dataset.v); });
+
+/* =========================================================================
+ *  Boucle d'affichage
+ * ========================================================================= */
+let prev = performance.now();
+function frame(nowMs) {
+  const dt = Math.min(0.1, (nowMs - prev) / 1000);
+  prev = nowMs;
+  const nowS = nowMs / 1000;
+  const live = mode === 'ble' || mode === 'demo';
+  const chartNow = live ? nowS : (stats.lastT || nowS);   /* fige les courbes hors connexion */
+
+  drawRobot(dt, nowMs);
+  if (view === '3d' && view3d.ok) view3d.draw(dt, nowMs, live);
+  charts.forEach((c) => c.draw(chartNow));
+  drawMap();
+  if (textDirty || nowMs - lastText > 250) {
+    if (nowMs - lastText > 100) { updateText(nowS); textDirty = false; lastText = nowMs; }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================================
+ *  Démarrage
+ * ========================================================================= */
+resetSession();
+applyTheme();
+setMode('off');
+setView(view);
+log('info', 'Bienvenue ! Connecte Le-Guily ou lance le mode démo.');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
