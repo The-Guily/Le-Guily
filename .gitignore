@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Fichiers verrou Office
+~$*
+
+# KiCad : préférences perso, sauvegardes, historique local
+*.kicad_prl
+*-backups/
+fp-info-cache
+.history/
+*.lck
+
+# Compilation Zephyr
+SW/build/
+SW/.cache/
+
+# Python
+.venv/
