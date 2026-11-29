@@ -1,3 +1,6 @@
 {
-    "cmake.sourceDirectory": "${workspaceFolder}/SW"
+    "cmake.sourceDirectory": "${workspaceFolder}/SW",
+    "cmake.configureOnOpen": false,
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/SW/build/compile_commands.json",
+    "C_Cpp.default.intelliSenseMode": "linux-gcc-arm"
 }
