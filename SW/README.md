@@ -228,3 +228,247 @@ Une défaillance d'un module ou du système d'extension ne doit pas empêcher la
 La boucle d'équilibrage reste active tant que le robot est sous tension.
 
 La perte d'un module peut entraîner l'annulation des consignes provenant de ce module ou la désactivation de la fonctionnalité correspondante, mais elle ne doit pas provoquer l'arrêt de la boucle d'équilibrage.
+
+---
+
+## Interface des modules d'extension
+
+### Pourquoi une passerelle ESP32
+
+- **Carte retenue** : ESP32-DevKitC-32E (voir la [BOM](../Project_management/BOM_Le-Guily.xlsx)).
+- **Une seule UART côté base** : le STM32WB55 n'en a qu'une de disponible.
+- **3 UART sur l'ESP32** : une vers la base, une pour le débogage USB, une de réserve (LiDAR, Raspberry Pi…).
+- **Beaucoup plus de mémoire et de puissance** qu'une Arduino Nano, qui est trop limitée pour gérer plusieurs options.
+- **Wi-Fi et Bluetooth intégrés.**
+- **Programmable avec l'IDE Arduino.**
+
+Une éventuelle Raspberry Pi dialogue avec l'ESP32, et non directement avec la base.
+
+Si une seule passerelle ne suffit plus, la liaison pourra évoluer vers un bus **RS-485**, sans modifier l'API de la librairie.
+
+### Principe
+
+Le robot est séparé en deux parties :
+
+- **La base** : STM32WB55 + Zephyr RTOS, développée en C. Elle gère l'équilibre, les moteurs, les capteurs essentiels, la sécurité, le BLE et la télémétrie.
+- **Les modules** : capteurs, actionneurs, communications ou unités de calcul supplémentaires, gérés par la passerelle ESP32 et développés indépendamment grâce à la librairie **LeGuily-Module**.
+
+Toutes les extensions passent par la librairie Arduino **LeGuily-Module**, exécutée sur la passerelle ESP32.
+
+La passerelle communique avec la base uniquement via un **protocole série documenté**.
+
+```text
+┌──────────────────────────────┐              ┌───────────────────────────┐
+│        BASE LE-GUILY         │              │     PASSERELLE ESP32      │
+│   STM32WB55 + ZEPHYR (C)     │              │      (IDE Arduino)        │
+│                              │              │                           │
+│  CONTROL / SAFETY            │              │  Sketchs des options      │
+│        ▲                     │              │        │                  │
+│        │ validation          │   LPUART1    │        ▼                  │
+│  MODULE MANAGER  ◄───────────┼─────────────►┼─ Librairie LeGuily-Module │
+│  (décodage des trames)       │              │  (encodage des trames)    │
+└──────────────────────────────┘              └───────────────────────────┘
+```
+
+**Règle fondamentale : le module demande, la base décide.**
+
+La base vérifie, borne ou refuse chaque commande reçue.
+
+Un module défaillant, déconnecté ou mal programmé ne doit jamais compromettre l'équilibre du robot.
+
+### Classes d'impact
+
+La base ne connaît pas les modules un par un : elle connaît des **classes d'impact**. À sa connexion, chaque module se présente avec sa classe, et la base applique la règle de cette classe. Ajouter un nouveau module ne demande donc **aucune modification du firmware de la base**.
+
+| Classe | Exemples | Règle appliquée par la base |
+|--------|----------|-----------------------------|
+| **0 — Capteur** | Distance, température, caméra | Toujours autorisé : envoi de mesures uniquement |
+| **1 — Actionneur léger** | LED, buzzer, petit servo de tourelle | Autorisé si le robot est stable |
+| **2 — Masse mobile** | Bras, pince chargée | Autorisé seulement si le robot est très stable et presque à l'arrêt, avec vitesse limitée |
+| **3 — Mouvement du robot** | Module « cerveau » : suivi de ligne, évitement | Consignes de vitesse toujours bornées par la base |
+
+Les seuils (inclinaison, vitesse) sont des **paramètres réglables**, sans modification du code.
+
+### Autorisation des actions
+
+Les modules des classes 1 et 2 (actionneurs) demandent une autorisation avant d'agir. La base accorde une autorisation **limitée dans le temps**, que le module doit renouveler :
+
+```text
+ESP32 (bras)                               STM32 (base)
+     │                                          │
+     │── ACTION_REQUEST ───────────────────────►│  robot stable ? batterie OK ?
+     │◄── ACTION_GRANT (500 ms, vitesse max) ───│
+     │   (bouge le bras)                        │
+     │── ACTION_REQUEST (renouvellement) ──────►│
+     │◄── ACTION_GRANT (500 ms) ────────────────│
+     │                                          │  le robot penche trop !
+     │◄── ACTION_REVOKE ────────────────────────│
+     │   (arrête le bras)                       │
+```
+
+Si la liaison est coupée, l'autorisation expire et le module **doit s'arrêter de lui-même**.
+
+### Communication
+
+#### Sens des échanges
+
+```text
+MODULE ──► BASE
+│
+├── présentation (identifiant, nom, classe d'impact)
+├── données capteur (distance, température, etc.)
+├── commandes de mouvement
+│   (module "cerveau" : suivi de ligne, évitement…)
+├── demandes d'autorisation d'action
+└── heartbeat (le module signale qu'il est vivant)
+
+BASE ──► MODULE
+│
+├── commandes actionneur
+├── autorisations, refus et révocations d'action
+├── état du robot (angle, vitesse, batterie)
+└── heartbeat
+```
+
+### Couche physique
+
+| Liaison | Statut | Justification |
+|---------|--------|---------------|
+| **UART** (LPUART1) | **Retenue** | Liaison point à point vers la passerelle ESP32 (PA2 / PA3 côté STM32, IO16 / IO17 côté ESP32, par le connecteur J5), qui porte toutes les options |
+| RS-485 | Évolution possible | Si plusieurs passerelles deviennent nécessaires ; transceiver RS-485 par carte |
+| CAN | Écartée | Le STM32WB55 n'a pas de périphérique CAN ; il faudrait un contrôleur externe |
+
+L'objectif est que l'API de la librairie **LeGuily-Module** reste identique quelle que soit la couche physique.
+
+### Format de trame proposé
+
+```text
+┌──────┬───────────┬──────┬────────┬─────────────┬──────┐
+│ SOF  │ ID MODULE │ TYPE │ LENGTH │   PAYLOAD   │ CRC8 │
+│ 0xAA │  1 octet  │ 1 o. │ 1 o.   │  0-32 o.    │ 1 o. │
+└──────┴───────────┴──────┴────────┴─────────────┴──────┘
+```
+
+| Champ | Description |
+|-------|-------------|
+| SOF | Début de trame, toujours `0xAA` |
+| ID MODULE | Identifiant unique du module (`0x00` réservé à la base) |
+| TYPE | Type de message |
+| LENGTH | Nombre d'octets du payload |
+| PAYLOAD | Données du message |
+| CRC8 | Contrôle d'intégrité ; toute trame invalide est ignorée |
+
+#### Types de messages proposés
+
+| Code | Nom | Sens | Description |
+|------|-----|------|-------------|
+| `0x01` | HEARTBEAT | ↔ | Signal de présence |
+| `0x02` | SENSOR_VALUE | module → base | Valeur d'un capteur (canal + valeur) |
+| `0x03` | MOTION_CMD | module → base | Consigne de mouvement (vitesse, rotation) |
+| `0x04` | ACTUATOR_CMD | base → module | Commande d'un actionneur |
+| `0x05` | ROBOT_STATE | base → module | État du robot (angle, vitesse, batterie) |
+| `0x06` | ERROR | ↔ | Signalement d'erreur |
+| `0x07` | ACTION_REQUEST | module → base | Demande de lancer une action |
+| `0x08` | ACTION_GRANT | base → module | Autorisation, avec sa durée et ses limites (vitesse max) |
+| `0x09` | ACTION_DENY | base → module | Refus, avec la raison (robot instable, batterie faible…) |
+| `0x0A` | ACTION_REVOKE | base → module | Arrêt immédiat de l'action en cours |
+| `0x0B` | MODULE_INFO | module → base | Présentation à la connexion : identifiant, nom, classe d'impact |
+
+### Règles de sécurité côté base
+
+- Toute consigne de mouvement est **bornée** (vitesse et rotation maximales).
+- Chaque module est traité selon sa **classe d'impact**, jamais selon son identité.
+- Les autorisations d'action sont **limitées dans le temps** et peuvent être révoquées à tout moment.
+- Un module qui n'envoie plus de heartbeat pendant un délai défini est considéré comme **déconnecté**.
+- Les consignes provenant d'un module déconnecté sont annulées.
+- La déconnexion ou la défaillance d'un module **n'arrête pas la boucle d'équilibrage**.
+- La boucle d'équilibrage reste active tant que le robot est sous tension.
+- Les trames invalides (CRC faux, ID inconnu, longueur incohérente) sont **ignorées**.
+- Le traitement des modules s'exécute dans un thread de priorité inférieure à CONTROL et SAFETY.
+- Le système d'extension ne doit jamais pouvoir bloquer CONTROL ou SAFETY.
+- En dernier recours, SAFETY **coupe les alimentations des extensions** (MOSFET commandés par PB0).
+
+---
+
+## Librairie Arduino LeGuily-Module
+
+La librairie masque le protocole de communication. Elle s'exécute sur la passerelle ESP32.
+
+L'étudiant manipule uniquement des fonctions simples sans avoir à modifier le firmware principal du STM32.
+
+### Structure
+
+```text
+LeGuilyModule/
+├── library.properties
+├── src/
+│   ├── LeGuilyModule.h
+│   └── LeGuilyModule.cpp
+└── examples/
+    ├── BasicSensor/
+    ├── BasicActuator/
+    └── MovingMass/
+```
+
+### API proposée
+
+```cpp
+void begin(uint8_t moduleId, uint8_t impactClass);             // initialisation + présentation à la base
+void sendValue(uint8_t channel, float value);                  // envoi d'une donnée capteur
+void sendMotion(float speed, float rotation);                  // consigne de mouvement
+bool requestAction();                                          // demande (ou renouvelle) l'autorisation d'agir
+void onCommand(void (*callback)(uint8_t cmd, float value));    // réception d'une commande
+void update();                                                 // à appeler dans loop()
+```
+
+Classes d'impact : `CLASS_SENSOR`, `CLASS_LIGHT_ACTUATOR`, `CLASS_MOVING_MASS`, `CLASS_MOTION`.
+
+### Exemples
+
+Capteur :
+
+```cpp
+#include <LeGuilyModule.h>
+
+LeGuilyModule robot;
+
+void setup() {
+  robot.begin(0x21, CLASS_SENSOR);
+}
+
+void loop() {
+  robot.sendValue(0, analogRead(A0));
+  robot.update();
+}
+```
+
+Masse mobile (bras) :
+
+```cpp
+#include <LeGuilyModule.h>
+
+LeGuilyModule robot;
+
+void setup() {
+  robot.begin(0x30, CLASS_MOVING_MASS);
+}
+
+void loop() {
+  if (robot.requestAction()) {   // la base applique la règle de la classe 2
+    bougerLeBras();
+  } else {
+    arreterLeBras();
+  }
+  robot.update();
+}
+```
+
+### Règle importante : ne jamais bloquer
+
+La passerelle gère plusieurs options dans le même programme. **`delay()` est interdit** : il fige toute la passerelle, y compris le heartbeat, et la base considérerait la passerelle comme déconnectée. Les options doivent s'exécuter par petites étapes dans `loop()`, en mesurant le temps avec `millis()`.
+
+### Installation
+
+Arduino IDE → **Croquis → Inclure une bibliothèque → Ajouter la bibliothèque .ZIP**, puis sélectionner l'archive de la librairie.
+
+Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyModule**.
