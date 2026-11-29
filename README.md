@@ -769,10 +769,102 @@ Les exemples sont ensuite disponibles dans **Fichier → Exemples → LeGuilyMod
 
 ## Git workflow
 
-La branche `main` représente la version stable du projet.
+### Organisation des branches
 
-- Aucun développement directement sur `main`.
-- Chaque modification doit être réalisée sur une branche dédiée.
-- Toute intégration dans `main` doit passer par une Pull Request.
-- Toute Pull Request doit être relue et approuvée par le responsable du repository avant fusion.
-- Les force-push sur `main` sont interdits.
+```text
+main                         ← version stable du projet
+└── dev                      ← intégration de tous les domaines
+    ├── dev_hardware         ← électronique : KiCad, BOM, brochage, datasheets (HW/)
+    │   └── dev_hardware_<tâche>
+    ├── dev_software         ← firmware Zephyr (SW/)
+    │   └── dev_software_<tâche>
+    ├── dev_meca             ← mécanique et modèles 3D (Meca/)
+    │   └── dev_meca_<tâche>
+    └── dev_gestion          ← comptes rendus, BOM, présentations (Project_management/)
+        └── dev_gestion_<tâche>
+```
+
+- `main`, `dev` et les quatre branches de domaine ne reçoivent **jamais** de commit direct.
+- On travaille **uniquement** sur une branche de tâche, nommée `dev_<domaine>_<tâche>`.
+  Exemples : `dev_hardware_alimentation`, `dev_software_pid`, `dev_meca_chassis`.
+- Une branche de tâche part toujours de **sa** branche de domaine.
+
+### Circuit des Pull Requests
+
+Les modifications remontent **toujours** dans cet ordre, par Pull Request (PR) :
+
+```text
+dev_<domaine>_<tâche>  ──PR──►  dev_<domaine>  ──PR──►  dev  ──PR──►  main
+```
+
+| Destination      | Sources autorisées                                         |
+|------------------|------------------------------------------------------------|
+| `main`           | `dev` uniquement                                           |
+| `dev`            | `dev_hardware`, `dev_software`, `dev_meca`, `dev_gestion`  |
+| `dev_<domaine>`  | les branches `dev_<domaine>_<tâche>` uniquement            |
+
+- Toute PR vers `dev` ou `main` doit être relue et approuvée par le responsable du dépôt avant fusion.
+- Les force-push sont interdits sur toutes les branches partagées.
+
+### Travailler sur une tâche
+
+```bash
+# 1. Se mettre à jour
+git switch main
+git pull
+
+# 2. Créer sa branche de tâche à partir de son domaine (exemple : hardware)
+git switch -c dev_hardware_alimentation origin/dev_hardware
+
+# 3. Travailler, puis enregistrer
+git add HW
+git commit -m "HW : ajout du fusible sur l'alimentation 3,3 V"
+
+# 4. Envoyer sur GitHub
+git push -u origin dev_hardware_alimentation
+```
+
+Ouvrir ensuite la PR sur GitHub vers la branche de domaine (`base: dev_hardware`).
+
+Règles :
+- Une branche de tâche = un sujet. On ne mélange pas HW et SW dans la même branche.
+- Message de commit : `<DOMAINE> : <ce qui a été fait>` (`HW :`, `SW :`, `Meca :`, `Gestion :`).
+- Une fois la PR fusionnée, la branche de tâche est supprimée.
+
+### Modifier un fichier depuis le site GitHub
+
+Ne jamais enregistrer directement dans `main` ou `dev`.
+Au moment de valider la modification, choisir :
+**« Create a new branch for this commit and start a pull request »**,
+et nommer la branche `dev_<domaine>_<tâche>`.
+
+### Robot de vérification
+
+Le fichier `.github/workflows/verif-branches.yml` contrôle automatiquement le dépôt :
+
+- **Pull Request hors circuit** (par exemple `dev_software` → `main`) : la PR est **fermée automatiquement** avec un commentaire.
+- **Push direct sur `main` ou `dev`** : la branche est **remise dans son état précédent** et une issue est ouverte. Les commits ne sont pas perdus : ils restent sur l'ordinateur de leur auteur, il suffit de les mettre sur une branche de tâche et d'ouvrir une PR.
+- Le robot ne peut pas annuler une modification des fichiers `.github/workflows/` : ces fichiers ne se modifient que par PR.
+
+### Après une fusion dans `main` (responsable du dépôt)
+
+Le responsable réaligne toutes les branches de développement sur `main` :
+
+```bash
+git switch main
+git pull
+git push origin main:dev main:dev_meca main:dev_hardware main:dev_software main:dev_gestion
+```
+
+Sans cette étape, une branche de domaine travaillerait sur une version dépassée du projet.
+
+### Fichiers KiCad, Excel, PowerPoint, SolidWorks
+
+Git ne sait pas fusionner deux modifications d'un même fichier binaire ou KiCad.
+**Une seule personne à la fois** travaille sur un même schéma, PCB, tableur ou présentation : prévenir l'équipe avant de commencer.
+
+### Fichiers à ne pas envoyer
+
+Le fichier `.gitignore` exclut automatiquement :
+`.DS_Store`, fichiers verrou Office (`~$…`), préférences et sauvegardes KiCad (`*.kicad_prl`, `*-backups/`, `.history/`), dossiers de compilation (`SW/build/`, `SW/.cache/`).
+Ne pas forcer leur ajout.
