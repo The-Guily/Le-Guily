@@ -144,7 +144,7 @@ Le schéma détaillé, le brochage, les connecteurs, le choix des composants et 
 
 ## Architecture Software
 
-Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55 (carte Zephyr : `weact_stm32wb55_core`).
+Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55.
 
 L'architecture logicielle est divisée en plusieurs couches.
 
@@ -180,7 +180,7 @@ L'architecture logicielle est divisée en plusieurs couches.
                            │
      ┌─────────┬───────────┼───────────┬───────────┐
      ▼         ▼           ▼           ▼           ▼
-    I²C       PWM         TIMERS       ADC         BLE
+    SPI       PWM         TIMERS       ADC         BLE
      │
      ├── UART (LPUART1)
      ├── USB (console)
@@ -190,83 +190,7 @@ L'architecture logicielle est divisée en plusieurs couches.
                        STM32WB55
 ```
 
-Le BLE fait partie intégrante du système de base. Il n'est donc pas considéré comme un module d'extension.
-
-La console de débogage passe par l'**USB** de la carte (USART1 n'est pas disponible avec le brochage retenu).
-
----
-
-### Threads Zephyr
-
-Le logiciel est organisé autour de plusieurs tâches ayant des niveaux de priorité différents.
-
-```text
-ZEPHYR
-│
-├── CONTROL THREAD                     priorité TRÈS HAUTE
-│   │
-│   ├── périodique ~200-500 Hz, cadencé par l'interruption de l'IMU
-│   ├── lecture IMU
-│   ├── lecture encodeurs
-│   ├── estimation de l'état
-│   ├── PID / LQR
-│   └── commande moteurs
-│
-├── SAFETY                              priorité HAUTE
-│   │
-│   ├── angle maximum
-│   ├── surveillance batterie
-│   ├── watchdog
-│   ├── erreurs capteurs
-│   ├── détection de moteur bloqué (commande forte, encodeur immobile)
-│   ├── coupure des moteurs (sorties PWM coupées → roue libre)
-│   └── coupure matérielle des actionneurs (MOSFET)
-│
-├── MODULE MANAGER                      priorité MOYENNE
-│   │
-│   ├── système d'extension
-│   ├── décodage des trames
-│   ├── autorisation des actions selon la classe d'impact
-│   └── modules optionnels
-│
-└── TELEMETRY                           priorité BASSE
-    │
-    ├── BLE
-    ├── commandes smartphone
-    ├── télémétrie
-    └── logging / debug / mesures (console USB)
-```
-
----
-
-### Principe de fonctionnement temps réel
-
-La boucle de contrôle de l'équilibre constitue la fonction critique du système.
-
-```text
-          CONTROL LOOP
-           200-500 Hz
-                │
-                ▼
-        ÉQUILIBRE DU ROBOT
-                │
-                │
-       NE DÉPEND JAMAIS DU
-                │
-                ▼
-       SYSTÈME D'EXTENSION
-                │
-    ┌───────────┼───────────┐
-    │           │           │
-    ▼           ▼           ▼
-  Wi-Fi        Bras       LiDAR
-```
-
-Une défaillance d'un module ou du système d'extension ne doit pas empêcher la boucle de contrôle de fonctionner.
-
-La boucle d'équilibrage reste active tant que le robot est sous tension.
-
-La perte d'un module peut entraîner l'annulation des consignes provenant de ce module ou la désactivation de la fonctionnalité correspondante, mais elle ne doit pas provoquer l'arrêt de la boucle d'équilibrage.
+Le détail du firmware (organisation du code, threads Zephyr, fonctionnement temps réel) et son installation sont décrits dans le [README software](SW/README.md).
 
 ---
 
