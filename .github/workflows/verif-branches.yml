@@ -1,17 +1,23 @@
-name: Vérification des branches
+name: Protection des branches
 
 on:
   pull_request_target:
     types: [opened, reopened, edited, synchronize]
+  push:
+    branches: [main, dev]
 
 permissions:
+  contents: write
   pull-requests: write
+  issues: write
 
 jobs:
-  verif:
+  # 1) Les PR doivent suivre le circuit tâche -> domaine -> dev -> main
+  circuit-pr:
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
-      - name: Vérifier que la PR suit le circuit tâche → domaine → dev → main
+      - name: Vérifier la branche source de la PR
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.ref }}
@@ -40,3 +46,48 @@ jobs:
             exit 1
           fi
           echo "✅ $HEAD → $BASE autorisé"
+
+  # 2) Pas de push direct sur main et dev : uniquement des fusions de PR
+  push-direct:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Annuler un push direct sur main ou dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          ZERO=0000000000000000000000000000000000000000
+          # Création ou suppression de la branche : on ne traite pas ce cas
+          if [ "$BEFORE" = "$ZERO" ] || [ "$AFTER" = "$ZERO" ]; then exit 0; fi
+
+          # Cas autorisé n°1 : le nouveau commit est la fusion d'une PR
+          if gh pr list --repo "$REPO" --state merged --base "$BRANCH" --limit 50 \
+               --json mergeCommit --jq '.[].mergeCommit.oid' | grep -qx "$AFTER"; then
+            echo "✅ Fusion d'une Pull Request"
+            exit 0
+          fi
+
+          # Cas autorisé n°2 : dev est réaligné exactement sur main
+          MAIN=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$BRANCH" = "dev" ] && [ "$AFTER" = "$MAIN" ]; then
+            echo "✅ Réalignement de dev sur main"
+            exit 0
+          fi
+
+          # Sinon : push direct -> on remet la branche dans son état précédent
+          if gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH" \
+               -f sha="$BEFORE" -F force=true >/dev/null; then
+            ETAT="annulé automatiquement"
+          else
+            ETAT="⚠️ n'a PAS pu être annulé automatiquement, à corriger à la main"
+          fi
+
+          gh issue create --repo "$REPO" \
+            --title "Push direct sur $BRANCH par $ACTOR" \
+            --body "Un push direct sur **$BRANCH** a été $ETAT (ancien commit : $BEFORE, commit refusé : $AFTER). Rappel : $BRANCH ne se modifie que par une Pull Request. Les commits ne sont pas perdus : ils sont toujours sur l'ordinateur de $ACTOR. Il suffit de les mettre sur une branche de tâche et d'ouvrir une PR."
+          exit 1
