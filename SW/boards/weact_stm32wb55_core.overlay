@@ -79,8 +79,15 @@
 
 / {
 	chosen {
-		zephyr,console = &lpuart1;
+		zephyr,console = &cdc_acm_uart0;   /* printk sur l'USB (PA11/PA12) */
 		zephyr,shell-uart = &lpuart1;
+	};
+};
+
+/* port série virtuel sur l'USB */
+&zephyr_udc0 {
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
 	};
 };
 
