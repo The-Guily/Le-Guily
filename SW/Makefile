@@ -113,3 +113,8 @@ control_robot:
 	@echo "Tableau de bord : http://localhost:$(PORT)/le_guily.html (Ctrl+C pour arrêter)"
 	@(sleep 1; open http://localhost:$(PORT)/le_guily.html 2>/dev/null || xdg-open http://localhost:$(PORT)/le_guily.html) &
 	@python3 -m http.server $(PORT) --bind 127.0.0.1
+
+flash_usb:
+	@command -v dfu-util >/dev/null || { echo "❌ dfu-util manquant : brew install dfu-util"; exit 1; }
+	@echo "Carte en bootloader ? (BOOT0 enfoncé -> NRST -> relâcher BOOT0)"
+	-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D $(BUILD_DIR)/zephyr/zephyr.bin
