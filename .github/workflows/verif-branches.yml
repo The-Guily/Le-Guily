@@ -1,0 +1,42 @@
+name: Vérification des branches
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier que la PR suit le circuit tâche → domaine → dev → main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          ok=true
+          case "$BASE" in
+            main)
+              [ "$HEAD" = "dev" ] || ok=false ;;
+            dev)
+              case "$HEAD" in
+                dev_meca|dev_hardware|dev_software|dev_gestion) ;;
+                *) ok=false ;;
+              esac ;;
+            dev_meca|dev_hardware|dev_software|dev_gestion)
+              case "$HEAD" in
+                "$BASE"_*) ;;
+                *) ok=false ;;
+              esac ;;
+          esac
+
+          if [ "$ok" = false ]; then
+            gh pr close "$PR" --repo "$REPO" --comment "❌ PR fermée automatiquement : on ne peut pas fusionner **$HEAD** dans **$BASE**. Circuit autorisé : dev_<domaine>_<tâche> → dev_<domaine> → dev → main."
+            exit 1
+          fi
+          echo "✅ $HEAD → $BASE autorisé"
