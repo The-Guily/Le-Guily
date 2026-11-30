@@ -1,0 +1,16 @@
+# Style du code C de Le-Guily (lu par clang-format et par VS Code)
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 150
+BreakBeforeBraces: Attach
+SpaceBeforeParens: ControlStatements
+IndentCaseLabels: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: true
+SortIncludes: Never
+InsertBraces: true
+InsertNewlineAtEOF: true

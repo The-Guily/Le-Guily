@@ -103,60 +103,6 @@ h1 span{color:var(--acc)}
 .scroll a{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--faint);text-decoration:none;text-transform:uppercase;display:grid;justify-items:center;gap:10px}
 .scroll a::after{content:"";width:1px;height:36px;background:linear-gradient(var(--faint),transparent)}
 
-/* ---------- principe ---------- */
-.principe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-@media (max-width:920px){.principe{grid-template-columns:1fr}}
-.pendule{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
-.pendule svg{width:100%;height:auto;display:block}
-.pendule p{margin:8px 4px 2px;color:var(--faint);font-size:14px}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.steps li i{font:700 26px/1 var(--head);font-style:normal;color:var(--acc)}
-.steps b{display:block;font:600 19px/1.3 var(--head);margin-bottom:4px}
-.steps span{color:var(--mute);font-size:16px}
-
-/* ---------- chiffres ---------- */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.stat{padding:22px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.stat strong{display:block;font:700 clamp(34px,4vw,46px)/1 var(--head);letter-spacing:-.01em;white-space:nowrap}
-.stat strong em{font-style:normal;font-size:.5em;color:var(--mute);margin-left:4px;letter-spacing:0}
-.stat .lbl{display:block;color:var(--mute);font-size:15px;margin-top:10px}
-.stat strong.dims{font-size:clamp(26px,2.6vw,34px);padding-top:6px}
-
-/* ---------- architecture ---------- */
-.archi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-@media (max-width:920px){.archi{grid-template-columns:1fr}}
-.stack{display:grid;gap:8px}
-.layer{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
-.layer small{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
-.layer .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.layer .row span{font:500 13.5px/1 var(--mono);padding:8px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line)}
-.layer.app .row span:first-child{background:var(--acc-soft);border-color:rgba(255,90,31,.45);color:#ffc4ab}
-.layer.core{background:linear-gradient(135deg,rgba(255,90,31,.16),rgba(255,90,31,.04));border-color:rgba(255,90,31,.35)}
-.layer.core b{font:600 17px/1.3 var(--head);display:block;margin-top:8px}
-.arrow{justify-self:center;color:var(--faint);font:500 12px/1 var(--mono)}
-.points{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
-.points li{padding-left:22px;position:relative;color:var(--mute)}
-.points li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--acc)}
-.points li b{color:var(--ink);font-weight:600}
-.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
-@media (max-width:520px){.classes{grid-template-columns:1fr}}
-.classe{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
-.classe small{font:500 12px/1 var(--mono);color:var(--acc)}
-.classe b{display:block;margin:6px 0 2px;font-weight:600}
-.classe span{color:var(--mute);font-size:14.5px}
-.rule{margin-top:18px;padding:16px 18px;border-radius:16px;border:1px dashed rgba(255,90,31,.5);color:#ffd0bd;font:600 18px/1.35 var(--head)}
-
-/* ---------- explorer ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:transform .18s,border-color .18s,background .18s;min-height:210px}
-.card:hover{transform:translateY(-3px);border-color:rgba(255,90,31,.55);background:var(--card2)}
-.card .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
-.card .ico svg{width:22px;height:22px}
-.card b{font:600 21px/1.2 var(--head)}
-.card span{color:var(--mute);font-size:15.5px}
-.card em{margin-top:auto;font:500 13px/1 var(--mono);font-style:normal;color:var(--acc)}
-
 /* ---------- équipe ---------- */
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
 .member{padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;gap:4px;justify-items:start;align-content:start}
@@ -188,13 +134,6 @@ footer a{color:var(--mute)}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#">Le<b>-</b>Guily</a>
-    <nav aria-label="Navigation principale">
-      <a href="#principe">Principe</a>
-      <a href="#architecture">Architecture</a>
-      <a href="#explorer">Explorer</a>
-      <a href="#equipe">Équipe</a>
-      <a class="cta" href="tableau-de-bord/">Tableau de bord</a>
-    </nav>
   </div>
 </header>
 
@@ -214,9 +153,6 @@ footer a{color:var(--mute)}
         <a class="btn" href="doc/">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
           Documentation</a>
-        <a class="btn" href="https://github.com/The-Guily/Le-Guily">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>
-          Code source</a>
       </div>
       <div class="meta">
         <span><b>Équipe</b> · Axel, Joseph, Julien, Lucas</span>
@@ -236,139 +172,11 @@ footer a{color:var(--mute)}
       </div>
     </div>
   </div>
-  <div class="scroll"><a href="#principe">Comment ça marche</a></div>
-</section>
-
-<!-- ======================= PRINCIPE ======================= -->
-<section id="principe">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Le principe</span>
-      <h2>Un pendule inversé, rattrapé 200 fois par seconde</h2>
-      <p class="lede">Essayez de tenir un balai en équilibre sur la paume de la main : dès qu'il penche vers l'avant, vous avancez la main pour passer sous lui. Le-Guily fait exactement la même chose avec ses roues, mais toutes les 5 millisecondes.</p>
-    </div>
-    <div class="principe">
-      <figure class="pendule reveal" style="margin:0">
-        <svg viewBox="0 0 520 300" role="img" aria-label="Schéma animé : un chariot avance sous un bâton qui penche pour le rattraper">
-          <defs>
-            <linearGradient id="gSol" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          </defs>
-          <line x1="20" y1="262" x2="500" y2="262" stroke="url(#gSol)" stroke-width="2"/>
-          <line x1="260" y1="40" x2="260" y2="250" stroke="#6b7486" stroke-dasharray="4 7" stroke-width="1.5"/>
-          <g id="pCart">
-            <line id="pStick" x1="0" y1="0" x2="0" y2="-170" stroke="#eef1f6" stroke-width="7" stroke-linecap="round" transform="translate(0 216)"/>
-            <circle id="pMass" cx="0" cy="46" r="15" fill="#ff5a1f"/>
-            <rect x="-46" y="200" width="92" height="34" rx="10" fill="#1d2330" stroke="#3a4354" stroke-width="2"/>
-            <circle id="pW1" cx="-26" cy="244" r="17" fill="#141518" stroke="#3a4354" stroke-width="2"/>
-            <circle id="pW2" cx="26" cy="244" r="17" fill="#141518" stroke="#3a4354" stroke-width="2"/>
-            <line id="pS1" x1="-26" y1="232" x2="-26" y2="256" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"/>
-            <line id="pS2" x1="26" y1="232" x2="26" y2="256" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"/>
-          </g>
-          <text id="pTxt" x="20" y="34" fill="#9aa4b5" font-family="IBM Plex Mono, monospace" font-size="15">θ = +0,0°</text>
-        </svg>
-        <p>Quand le bâton penche, le chariot roule de son côté pour repasser sous le centre de gravité.</p>
-      </figure>
-      <ol class="steps">
-        <li class="reveal"><i>01</i><div><b>Mesurer</b><span>La centrale inertielle (IMU, un gyroscope et un accéléromètre) mesure l'inclinaison du robot. Les encodeurs comptent les tours de chaque roue.</span></div></li>
-        <li class="reveal"><i>02</i><div><b>Calculer</b><span>Toutes les 5 ms, le microcontrôleur STM32WB55, sous Zephyr RTOS, estime l'état du robot et calcule la correction avec un régulateur PID ou LQR.</span></div></li>
-        <li class="reveal"><i>03</i><div><b>Corriger</b><span>Deux drivers DRV8871 envoient la puissance aux moteurs : les roues roulent sous le centre de gravité et le robot se redresse.</span></div></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= CHIFFRES ======================= -->
-<section aria-labelledby="titreChiffres" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">En chiffres</span>
-      <h2 id="titreChiffres">Petit, mais exigeant</h2>
-    </div>
-    <div class="stats">
-      <div class="stat reveal"><strong><span data-n="200">200</span><em>Hz</em></strong><span class="lbl">fréquence de la boucle d'équilibre</span></div>
-      <div class="stat reveal"><strong><span data-n="2">2</span><em>kg</em></strong><span class="lbl">masse maximale, options comprises, en restant stable</span></div>
-      <div class="stat reveal"><strong><span data-n="15">15</span><em>°</em></strong><span class="lbl">inclinaison à rattraper (hypothèse de dimensionnement)</span></div>
-      <div class="stat reveal"><strong><span data-n="4">4</span><em>tâches</em></strong><span class="lbl">temps réel, classées par priorité sous Zephyr</span></div>
-      <div class="stat reveal"><strong><span data-n="200">200</span><em>€</em></strong><span class="lbl">de budget pour tout le robot</span></div>
-      <div class="stat reveal"><strong class="dims">15×10×22<em>cm</em></strong><span class="lbl">encombrement de la caisse, sans les roues</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= ARCHITECTURE ======================= -->
-<section id="architecture" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Sous le capot</span>
-      <h2>Une base qui équilibre, une passerelle pour les options</h2>
-      <p class="lede">Tout ce qui est vital (équilibre, sécurité, Bluetooth) tourne sur la base temps réel. Tout le reste passe par un système d'extensions, qui ne peut jamais bloquer l'équilibre.</p>
-    </div>
-    <div class="archi">
-      <div class="stack reveal" aria-label="Architecture logicielle en couches">
-        <div class="layer app"><small>Application · 4 tâches</small>
-          <div class="row"><span>CONTROL</span><span>SAFETY</span><span>MODULE MANAGER</span><span>TELEMETRY</span></div></div>
-        <div class="arrow">▼</div>
-        <div class="layer"><small>Services</small>
-          <div class="row"><span>MOTION</span><span>POWER</span></div></div>
-        <div class="arrow">▼</div>
-        <div class="layer"><small>Drivers</small>
-          <div class="row"><span>IMU</span><span>Moteurs</span><span>Encodeurs</span><span>Batterie</span><span>BLE</span></div></div>
-        <div class="arrow">▼</div>
-        <div class="layer core"><small>Noyau temps réel</small><b>Zephyr RTOS sur STM32WB55</b></div>
-      </div>
-      <div class="reveal">
-        <ul class="points">
-          <li><b>CONTROL</b>, la tâche la plus prioritaire, tient l'équilibre : elle passe avant toutes les autres.</li>
-          <li><b>SAFETY</b> surveille l'angle, la batterie et les moteurs, et peut couper l'alimentation des extensions.</li>
-          <li><b>Bluetooth Low Energy</b> : le tableau de bord web affiche l'inclinaison, les moteurs et la batterie en direct, et pilote le robot.</li>
-          <li><b>Passerelle ESP32</b>, reliée en liaison série : on y branche capteurs, bras, Wi-Fi… sans modifier le firmware de la base.</li>
-        </ul>
-        <div class="rule">« Le module demande, la base décide. »</div>
-        <div class="classes">
-          <div class="classe"><small>Classe 0</small><b>Capteur</b><span>Distance, température : toujours autorisé.</span></div>
-          <div class="classe"><small>Classe 1</small><b>Actionneur léger</b><span>LED, buzzer, petit servo : si le robot est stable.</span></div>
-          <div class="classe"><small>Classe 2</small><b>Masse mobile</b><span>Bras, pince chargée : robot très stable, presque à l'arrêt.</span></div>
-          <div class="classe"><small>Classe 3</small><b>Mouvement</b><span>Suivi de ligne, évitement : consignes de vitesse toujours bornées.</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= EXPLORER ======================= -->
-<section id="explorer" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Explorer le projet</span>
-      <h2>Tout est ouvert et documenté</h2>
-    </div>
-    <div class="cards">
-      <a class="card reveal" href="tableau-de-bord/">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-6m5 6V8"/></svg></span>
-        <b>Tableau de bord</b>
-        <span>Connexion Bluetooth au robot, courbes en direct, vue 3D et pilotage au clavier. Un mode démo marche sans robot.</span>
-        <em>Chrome ou Edge →</em></a>
-      <a class="card reveal" href="doc/">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
-        <b>Documentation du firmware</b>
-        <span>Chaque module, fonction et structure du code C, générée avec Doxygen à chaque mise à jour.</span>
-        <em>Lire la doc →</em></a>
-      <a class="card reveal" href="maquette/">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
-        <b>Maquette 3D détaillée</b>
-        <span>Ouvrir la coque, plier le bras, toucher chaque pièce pour connaître son rôle et ses dimensions.</span>
-        <em>Manipuler →</em></a>
-      <a class="card reveal" href="https://github.com/The-Guily/Le-Guily">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span>
-        <b>Dépôt GitHub</b>
-        <span>Firmware Zephyr, schémas KiCad, pièces 3D, nomenclature et gestion de projet.</span>
-        <em>The-Guily/Le-Guily →</em></a>
-    </div>
-  </div>
+  <div class="scroll"><a href="#equipe">L'équipe</a></div>
 </section>
 
 <!-- ======================= ÉQUIPE ======================= -->
-<section id="equipe" style="padding-top:0">
+<section id="equipe" style="padding-top:clamp(32px,5vw,56px)">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="kicker">L'équipe</span>
@@ -403,7 +211,7 @@ const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* =========================================================================
- *  Mouvement d'équilibre simulé (partagé par la 3D, le HUD et le schéma)
+ *  Mouvement d'équilibre simulé (partagé par la 3D et le HUD)
  *  - petites oscillations permanentes, comme un vrai robot qui se corrige
  *  - toutes les 11 s, une « poussée » : grosse inclinaison puis rattrapage
  *  Renvoie l'angle (degrés, + = penché vers l'avant) et la position (mm).
@@ -437,23 +245,6 @@ function hud(t, s) {
   const r = s.push > 2.5;
   hState.textContent = r ? 'Rattrapage' : 'Équilibre';
   hState.className = r ? 'warn' : 'ok';
-}
-
-/* ---------- schéma du pendule (SVG) ---------- */
-const pCart = $('pCart'), pStick = $('pStick'), pMass = $('pMass'), pTxt = $('pTxt');
-const pS = [$('pS1'), $('pS2')];
-function pendule(s) {
-  const cx = 260 + s.x * 1.2;                            /* 1 mm du robot = 1,2 px */
-  pCart.setAttribute('transform', `translate(${cx.toFixed(1)} 0)`);
-  const ang = s.a * 2.2;                                 /* angle exagéré pour qu'on le voie */
-  pStick.setAttribute('transform', `translate(0 216) rotate(${ang.toFixed(2)})`);
-  const r = ang * Math.PI / 180;
-  pMass.setAttribute('cx', (170 * Math.sin(r)).toFixed(1));
-  pMass.setAttribute('cy', (216 - 170 * Math.cos(r)).toFixed(1));
-  const rot = (s.x * 1.2 / 17) * 180 / Math.PI;          /* les roues tournent quand le chariot roule */
-  pS[0].setAttribute('transform', `rotate(${rot.toFixed(1)} -26 244)`);
-  pS[1].setAttribute('transform', `rotate(${rot.toFixed(1)} 26 244)`);
-  pTxt.textContent = 'θ = ' + fr(s.a, 1) + '°';
 }
 
 /* ---------- apparition des sections au défilement ---------- */
@@ -542,26 +333,29 @@ function init3D() {
   const arcBand = (sg, rO, rI) => { const p = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * PI / 2; p.push([sg * (18 + rO * Math.cos(a)), 175 + rO * Math.sin(a)]); } p.push([0, 175 + rO], [0, 175 + rI]); for (let i = 16; i >= 0; i--) { const a = i / 16 * PI / 2; p.push([sg * (18 + rI * Math.cos(a)), 175 + rI * Math.sin(a)]); } return poly(p); };
 
   /* ---- hiérarchie : robot (roule) > pivot (penche autour de l'axe des roues) > corps ---- */
+  /* moteurs JGB37-520 et roues Ø65 mm : axe des roues à 32,5 mm du sol ; étage 1 remonté de 6 mm */
+  const R_ROUE = 32.5, AXE = R_ROUE, DY1 = 6;
   const robot = new T.Group(); scene.add(robot);
-  const pivot = new T.Group(); pivot.position.y = 35; robot.add(pivot);
-  const corps = new T.Group(); corps.position.y = -35; pivot.add(corps);
+  const pivot = new T.Group(); pivot.position.y = AXE; robot.add(pivot);
+  const corps = new T.Group(); corps.position.y = -AXE; pivot.add(corps);
   const yeux = [];
 
   /* joues, moteurs, pare-chocs */
   for (const s of [1, -1]) {
     const sh = new T.Shape(); sh.moveTo(-28, 12); sh.lineTo(28, 12); sh.lineTo(48, 28); sh.lineTo(48, 175); sh.absarc(18, 175, 30, 0, PI / 2, false); sh.lineTo(-18, 205); sh.absarc(-18, 175, 30, PI / 2, PI, false); sh.lineTo(-48, 28); sh.closePath();
-    hC(sh, 0, 35, 4.5); hC(sh, 8.5, 35, 1.6); hC(sh, -8.5, 35, 1.6); if (s > 0) hC(sh, -10, 189, 7);
+    hC(sh, 0, AXE, 6.5); hC(sh, 15.5, AXE, 1.6); hC(sh, -15.5, AXE, 1.6); if (s > 0) hC(sh, -10, 189, 7);
     side(sh, 4, s > 0 ? 75 : -71, M.shell, corps);
-    for (const y of [49, 92, 135, 173]) box(5, 3, 72, M.shell, s * 68.5, y, 0, corps);
+    for (const y of [49 + DY1, 92, 135, 173]) box(5, 3, 72, M.shell, s * 68.5, y, 0, corps);
     const ys = s > 0 ? range(90, 150, 10) : range(90, 170, 10);
     for (const y of ys) for (const z of range(-30, 30, 10)) cyl('x', 1.8, .6, M.dark, s * 75.3, y, z, corps, 10);
-    cyl('x', 12.5, 21, M.alu, s * 60.5, 35, 0, corps);
-    cyl('x', 12.2, 30, M.steel, s * 35, 35, 0, corps);
-    cyl('x', 13, 1.6, M.green, s * 20.3, 35, 0, corps);
-    cyl('x', 12.5, 8, M.dark, s * 15.5, 35, 0, corps);
-    cyl('x', 2, 20, M.steel, s * 81, 35, 0, corps, 16);
-    const an = new T.Shape(); an.absarc(0, 0, 14.5, 0, PI * 2, false); hC(an, 0, 0, 12.3); const ag = ext(an, 10); ag.rotateY(PI / 2); put(ag, M.shell, s * 35 - 5, 35, 0, corps);
-    box(10, 4.5, 14, M.shell, s * 35, 48.25, 0, corps);
+    cyl('x', 18.5, 22, M.alu, s * 60, AXE, 0, corps);
+    cyl('x', 17, 31, M.steel, s * 33.5, AXE, 0, corps);
+    cyl('x', 17.2, 1.6, M.green, s * 17.2, AXE, 0, corps);
+    cyl('x', 16, 11.4, M.dark, s * 10.7, AXE, 0, corps);
+    cyl('x', 6, 4, M.alu, s * 73, AXE, 0, corps, 24);
+    cyl('x', 3, 20, M.steel, s * 81, AXE, 0, corps, 16);
+    const an = new T.Shape(); an.absarc(0, 0, 19.7, 0, PI * 2, false); hC(an, 0, 0, 17.2); const ag = ext(an, 10); ag.rotateY(PI / 2); put(ag, M.shell, s * 33.5 - 5, AXE, 0, corps);
+    box(10, 4.6, 14, M.shell, s * 33.5, 54.2, 0, corps);
     side(poly([[50, 56], [50, 27], [30, 10.5], [14, 10.5], [14, 16], [28, 16], [44, 29], [44, 56]].map(([u, v]) => [s * u, v])), 142, 71, M.tpuD, corps);
   }
   {
@@ -572,15 +366,15 @@ function init3D() {
 
   /* étages : plateaux, PCB, breadboard + ESP32, batterie */
   const railScrews = (y, zs) => { for (const x of [68, -68]) for (const z of zs) cyl('y', 2.8, 1.6, M.steel, x, y, z, corps, 16); };
-  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [41, -41]) for (const z of [26, -26]) hC(s, x, -z, 1.4); for (const x of [50, -50]) hRR(s, x, 0, 6, 24, 3); for (const x of [60, -60]) for (const z of [18, -18]) hH(s, x, -z, 5); plate(s, 3, M.deck, 52, corps); railScrews(54.3, [-30, 0, 30]); }
-  for (const x of [41, -41]) for (const z of [26, -26]) cyl('y', 2.5, 8, M.nylon, x, 57.5, z, corps, 6);
+  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [41, -41]) for (const z of [26, -26]) hC(s, x, -z, 1.4); for (const x of [50, -50]) hRR(s, x, 0, 6, 24, 3); for (const x of [60, -60]) for (const z of [18, -18]) hH(s, x, -z, 5); plate(s, 3, M.deck, 52 + DY1, corps); railScrews(54.3 + DY1, [-30, 0, 30]); }
+  for (const x of [41, -41]) for (const z of [26, -26]) cyl('y', 2.5, 8, M.nylon, x, 57.5 + DY1, z, corps, 6);
   const pcbT = tex(900, 600, (g, w, h) => {
     g.fillStyle = '#121519'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1e2c27'; g.lineWidth = 6;
     for (let i = 0; i < 13; i++) { const y = 60 + i * 38, k = (i * 97) % 260; g.beginPath(); g.moveTo(70, y); g.lineTo(300 + k, y); g.lineTo(330 + k, y + 28); g.lineTo(830, y + 28); g.stroke(); }
     g.strokeStyle = '#c8a048'; g.lineWidth = 3; g.strokeRect(10, 10, w - 20, h - 20);
   });
-  { const pm = M.pcb, pt = mat(0xffffff, .5, 0, { map: pcbT }); const o = new T.Mesh(new T.BoxGeometry(90, 1.6, 60), [pm, pm, pt, pm, pm, pm]); o.position.set(0, 62.3, 0); reg(o); corps.add(o); }
-  const y0 = 63.1;
+  { const pm = M.pcb, pt = mat(0xffffff, .5, 0, { map: pcbT }); const o = new T.Mesh(new T.BoxGeometry(90, 1.6, 60), [pm, pm, pt, pm, pm, pm]); o.position.set(0, 62.3 + DY1, 0); reg(o); corps.add(o); }
+  const y0 = 63.1 + DY1;
   for (const x of [-25, 0, 25]) box(20, 9, 9, M.dark, x, y0 + 4.5, 22.5, corps);
   for (const z of [11.7, -8.7]) box(48, 8.5, 2.5, M.dark, -10, y0 + 4.25, z, corps);
   box(55, 1.6, 23, M.blue, -10, y0 + 9.3, 1.5, corps); box(7, 1, 7, M.dark, -6, y0 + 10.6, 1.5, corps);
@@ -590,7 +384,7 @@ function init3D() {
   { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [54, -54]) hRR(s, x, 0, 8, 36, 4); plate(s, 3, M.deck, 95, corps); railScrews(97.3, [-30, 30]); }
   box(82, 8.5, 55, M.white, 0, 100.75, 0, corps);
   box(55, 1.6, 28, M.pcb, 5, 108.3, 0, corps); box(25.5, 3.2, 18, M.alu, 19.75, 110.7, 0, corps);
-  [[M.wY, 0], [M.wG, 1.8], [M.wB, 3.6], [M.wK, 5.4]].forEach(([m, o]) => tube([[21 + o, y0 + 9.5, 22], [38 + o * .3, 76, 26], [52, 84, 10 - o], [54, 95, -o], [54, 100, -6 - o], [44, 105, -10], [30 - o, 105.6, -11.4]], .8, m, corps));
+  [[M.wY, 0], [M.wG, 1.8], [M.wB, 3.6], [M.wK, 5.4]].forEach(([m, o]) => tube([[21 + o, y0 + 9.5, 22], [38 + o * .3, 80, 26], [52, 84, 10 - o], [54, 95, -o], [54, 100, -6 - o], [44, 105, -10], [30 - o, 105.6, -11.4]], .8, m, corps));
   { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); hRR(s, -56, 0, 6, 20, 3); plate(s, 3, M.deck, 138, corps); railScrews(140.3, [-30, 30]); }
   const batT = tex(1050, 340, (g, w, h) => { g.fillStyle = '#1f2633'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a1f'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillStyle = '#e9ecf1'; g.font = '700 64px "Chakra Petch",sans-serif'; g.fillText('LiPo 3S', 60, 150); });
   { const bm = mat(0x1f2633, .55), lm = mat(0xffffff, .55, 0, { map: batT }); const o = new T.Mesh(new T.BoxGeometry(105, 25, 34), [bm, bm, lm, bm, lm, lm]); o.position.set(0, 154, 0); reg(o); corps.add(o); }
@@ -640,11 +434,11 @@ function init3D() {
   /* roues : en dehors du corps pour ne pas pencher avec lui */
   const roues = [];
   for (const s of [1, -1]) {
-    const wg = new T.Group(); wg.position.set(s * 90, 35, 0); robot.add(wg);
-    const prof = [[25, -13], [31, -13], [33.6, -12], [35, -9], [35, 9], [33.6, 12], [31, 13], [25, 13]].map((p) => new T.Vector2(p[0], p[1]));
+    const wg = new T.Group(); wg.position.set(s * 90, AXE, 0); robot.add(wg);
+    const prof = [[23.2, -13], [28.8, -13], [31.2, -12], [32.5, -9], [32.5, 9], [31.2, 12], [28.8, 13], [23.2, 13]].map((p) => new T.Vector2(p[0], p[1]));
     const tg = new T.LatheGeometry(prof, 64); tg.rotateZ(PI / 2); put(tg, M.tire, 0, 0, 0, wg);
-    const rs = new T.Shape(); rs.absarc(0, 0, 25, 0, PI * 2, false); hC(rs, 0, 0, 20.5); const rg = ext(rs, 22); rg.rotateY(PI / 2); rg.translate(-11, 0, 0); put(rg, M.shell, 0, 0, 0, wg);
-    for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5 + .3; const sp = box(4, 14, 5, M.shell, s * 6, 13 * Math.cos(a), 13 * Math.sin(a), wg); sp.rotation.x = a; }
+    const rs = new T.Shape(); rs.absarc(0, 0, 23.2, 0, PI * 2, false); hC(rs, 0, 0, 19); const rg = ext(rs, 22); rg.rotateY(PI / 2); rg.translate(-11, 0, 0); put(rg, M.shell, 0, 0, 0, wg);
+    for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5 + .3; const sp = box(4, 14, 5, M.shell, s * 6, 12 * Math.cos(a), 12 * Math.sin(a), wg); sp.rotation.x = a; }
     cyl('x', 7, 16, M.acc, s * 2, 0, 0, wg, 24);
     roues.push(wg);
   }
@@ -676,7 +470,7 @@ function init3D() {
   scene3d = { draw(t, s) {
     pivot.rotation.x = s.a * PI / 180;                     /* penche autour de l'axe des roues */
     robot.position.z = s.x;                                /* roule pour se rattraper */
-    for (const r of roues) r.rotation.x = s.x / 35;        /* roue de rayon 35 mm */
+    for (const r of roues) r.rotation.x = s.x / 32.5;      /* roue de rayon 32,5 mm */
     /* le bras fait coucou toutes les 22 s */
     const cyc = t % 22, voulu = !reduce && cyc > 15 && cyc < 19.5 ? 1 : 0;
     bras += (voulu - bras) * 0.05;
@@ -712,22 +506,10 @@ function frame(now) {
   const t = (now - start) / 1000;
   const s = equilibre(t);
   hud(t, s);
-  pendule(s);
   if (scene3d) scene3d.draw(t, s);
 }
 requestAnimationFrame(frame);
 
-/* ---------- compteurs qui défilent dans « En chiffres » ---------- */
-const cio = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return;
-  cio.unobserve(e.target);
-  const el = e.target, to = +el.dataset.n;
-  if (reduce || to < 5) return;
-  const t0 = performance.now();
-  const step = (n) => { const k = Math.min(1, (n - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}), { threshold: 0.6 });
-document.querySelectorAll('[data-n]').forEach((el) => cio.observe(el));
 })();
 </script>
 </body>

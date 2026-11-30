@@ -235,7 +235,7 @@ La perte d'un module peut entraîner l'annulation des consignes provenant de ce 
 
 ### Pourquoi une passerelle ESP32
 
-- **Carte retenue** : ESP32-DevKitC-32E (voir la [BOM](../Project_management/BOM_Le-Guily.xlsx)).
+- **Carte retenue** : ESP32-DevKitC-32E (voir la [BOM](../Project_management/BOM/BOM_Le-Guily.xlsx)).
 - **Une seule UART côté base** : le STM32WB55 n'en a qu'une de disponible.
 - **3 UART sur l'ESP32** : une vers la base, une pour le débogage USB, une de réserve (LiDAR, Raspberry Pi…).
 - **Beaucoup plus de mémoire et de puissance** qu'une Arduino Nano, qui est trop limitée pour gérer plusieurs options.
