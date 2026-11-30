@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le-Guily · Robot auto-équilibré · CESI A4 Projet SPI</title>
+<meta name="description" content="Le-Guily, plateforme pédagogique de robot pendulaire modulaire : un robot à deux roues qui tient debout tout seul. Projet SPI, CESI A4, 2026–2027.">
+<meta property="og:title" content="Le-Guily · le robot qui tient debout tout seul">
+<meta property="og:description" content="Robot auto-équilibré à deux roues, modulaire et documenté. Projet SPI, CESI A4.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  ============================================================================
+   Le-Guily - Page de présentation du projet (GitHub Pages)
+   CESI A4 - Projet SPI
+
+   Publiée automatiquement par .github/workflows/site.yml à chaque fusion
+   dans main. La maquette 3D reprend le modèle de Meca/Le-Guily en 3D.html.
+  ============================================================================
+-->
+<style>
+:root{
+  --night:#0b0e14; --ink:#eef1f6; --mute:#9aa4b5; --faint:#6b7486;
+  --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --acc:#ff5a1f; --acc-soft:rgba(255,90,31,.14); --blue:#7fc8ff;
+  --head:"Chakra Petch","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;
+  background:
+    radial-gradient(1100px 700px at 78% 8%,rgba(255,90,31,.17),transparent 62%),
+    radial-gradient(900px 640px at 6% 0%,rgba(70,120,255,.13),transparent 60%),
+    var(--night);
+}
+/* grille "plan d'atelier" très discrète en fond */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;opacity:.35;
+  -webkit-mask-image:radial-gradient(ellipse at 60% 20%,#000 10%,transparent 70%);
+          mask-image:radial-gradient(ellipse at 60% 20%,#000 10%,transparent 70%);
+}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,18px)}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+@media (max-width:520px){.kicker{font-size:11px;letter-spacing:.08em}}
+.lede{color:var(--mute);font-size:clamp(17px,1.5vw,19px);max-width:60ch;margin:18px 0 0}
+section{padding:clamp(64px,9vw,120px) 0}
+.sec-head{display:grid;gap:14px;margin-bottom:clamp(32px,4vw,52px);max-width:760px}
+
+/* ---------- barre du haut ---------- */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(11,14,20,.62);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font:700 20px/1 var(--head);text-decoration:none;letter-spacing:.01em}
+.brand b{color:var(--acc)}
+.top nav{display:flex;gap:4px;align-items:center}
+.top nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:8px 12px;border-radius:10px}
+.top nav a:hover{color:var(--ink);background:var(--card2)}
+.top nav a.cta{color:#1a0a03;background:var(--acc);font-weight:600}
+@media (max-width:820px){.top nav a:not(.cta){display:none}}
+
+/* ---------- boutons ---------- */
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--line);background:var(--card2);transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.22)}
+.btn.primary{background:var(--acc);color:#1a0a03;border-color:var(--acc);box-shadow:0 10px 30px -10px rgba(255,90,31,.7)}
+.btn.primary:hover{background:#ff7038}
+.btn svg{width:18px;height:18px;flex:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
+
+/* ---------- héros ---------- */
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(40px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:clamp(16px,3vw,48px);align-items:center}
+@media (max-width:920px){.hero .wrap{grid-template-columns:1fr}}
+h1{font-size:clamp(58px,7.4vw,124px);font-weight:700;letter-spacing:-.02em;margin-top:22px;white-space:nowrap}
+h1 span{color:var(--acc)}
+.tagline{font:600 clamp(22px,2.4vw,30px)/1.2 var(--head);margin-top:14px;color:#dfe4ec}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:var(--faint);font-size:14px}
+.meta b{color:var(--mute);font-weight:500}
+
+.stage{position:relative;height:clamp(420px,74vh,720px);border-radius:28px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,rgba(255,90,31,.16),transparent 55%),radial-gradient(ellipse at 50% 30%,rgba(127,200,255,.08),transparent 60%);
+  border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.stage canvas:active{cursor:grabbing}
+.hint{position:absolute;right:16px;top:14px;font:500 12px/1 var(--mono);color:var(--faint);letter-spacing:.06em;pointer-events:none}
+.hud{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.chip{background:rgba(11,14,20,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:118px}
+.chip small{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.chip span{display:block;font:500 17px/1.3 var(--mono);margin-top:5px;font-variant-numeric:tabular-nums}
+.chip .ok{color:#6fe3a1}.chip .warn{color:var(--acc)}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px}
+.scroll{display:flex;justify-content:center;margin-top:28px}
+.scroll a{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--faint);text-decoration:none;text-transform:uppercase;display:grid;justify-items:center;gap:10px}
+.scroll a::after{content:"";width:1px;height:36px;background:linear-gradient(var(--faint),transparent)}
+
+/* ---------- principe ---------- */
+.principe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media (max-width:920px){.principe{grid-template-columns:1fr}}
+.pendule{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.pendule svg{width:100%;height:auto;display:block}
+.pendule p{margin:8px 4px 2px;color:var(--faint);font-size:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.steps li i{font:700 26px/1 var(--head);font-style:normal;color:var(--acc)}
+.steps b{display:block;font:600 19px/1.3 var(--head);margin-bottom:4px}
+.steps span{color:var(--mute);font-size:16px}
+
+/* ---------- chiffres ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.stat{padding:22px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.stat strong{display:block;font:700 clamp(34px,4vw,46px)/1 var(--head);letter-spacing:-.01em;white-space:nowrap}
+.stat strong em{font-style:normal;font-size:.5em;color:var(--mute);margin-left:4px;letter-spacing:0}
+.stat .lbl{display:block;color:var(--mute);font-size:15px;margin-top:10px}
+.stat strong.dims{font-size:clamp(26px,2.6vw,34px);padding-top:6px}
+
+/* ---------- architecture ---------- */
+.archi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:920px){.archi{grid-template-columns:1fr}}
+.stack{display:grid;gap:8px}
+.layer{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.layer small{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.layer .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layer .row span{font:500 13.5px/1 var(--mono);padding:8px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line)}
+.layer.app .row span:first-child{background:var(--acc-soft);border-color:rgba(255,90,31,.45);color:#ffc4ab}
+.layer.core{background:linear-gradient(135deg,rgba(255,90,31,.16),rgba(255,90,31,.04));border-color:rgba(255,90,31,.35)}
+.layer.core b{font:600 17px/1.3 var(--head);display:block;margin-top:8px}
+.arrow{justify-self:center;color:var(--faint);font:500 12px/1 var(--mono)}
+.points{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.points li{padding-left:22px;position:relative;color:var(--mute)}
+.points li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--acc)}
+.points li b{color:var(--ink);font-weight:600}
+.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+@media (max-width:520px){.classes{grid-template-columns:1fr}}
+.classe{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.classe small{font:500 12px/1 var(--mono);color:var(--acc)}
+.classe b{display:block;margin:6px 0 2px;font-weight:600}
+.classe span{color:var(--mute);font-size:14.5px}
+.rule{margin-top:18px;padding:16px 18px;border-radius:16px;border:1px dashed rgba(255,90,31,.5);color:#ffd0bd;font:600 18px/1.35 var(--head)}
+
+/* ---------- explorer ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:transform .18s,border-color .18s,background .18s;min-height:210px}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,90,31,.55);background:var(--card2)}
+.card .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
+.card .ico svg{width:22px;height:22px}
+.card b{font:600 21px/1.2 var(--head)}
+.card span{color:var(--mute);font-size:15.5px}
+.card em{margin-top:auto;font:500 13px/1 var(--mono);font-style:normal;color:var(--acc)}
+
+/* ---------- équipe ---------- */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.member{padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;gap:4px;justify-items:start;align-content:start}
+.member .avatar,.tutor .avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 var(--head);color:#fff;margin-bottom:12px;background:var(--g);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.member b{font:600 20px/1.2 var(--head)}
+.member span{color:var(--mute);font-size:15px}
+.member code{font:500 12.5px/1 var(--mono);color:var(--faint);margin-top:8px}
+.tutor{margin-top:14px;padding:22px 24px;border-radius:22px;border:1px solid rgba(255,90,31,.45);background:linear-gradient(120deg,rgba(255,90,31,.14),rgba(255,90,31,.02) 60%);display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.tutor .who{display:flex;gap:16px;align-items:center}
+.tutor .avatar{margin:0;--g:linear-gradient(135deg,#ff5a1f,#ff9a6b)}
+.member .role{color:var(--mute);font-size:15px}
+.tutor b{font:600 21px/1.2 var(--head);display:block}
+.tutor span{color:var(--mute)}
+.school{color:var(--mute);font-size:15px;text-align:right}
+@media (max-width:620px){.school{text-align:left}}
+
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
+footer a{color:var(--mute)}
+
+/* apparition douce au défilement */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Le<b>-</b>Guily</a>
+    <nav aria-label="Navigation principale">
+      <a href="#principe">Principe</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#equipe">Équipe</a>
+      <a class="cta" href="tableau-de-bord/">Tableau de bord</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ======================= HÉROS ======================= -->
+<section class="hero" aria-labelledby="titre">
+  <div class="wrap">
+    <div>
+      <span class="kicker">CESI · Cycle ingénieur A4 · Projet SPI</span>
+      <h1 id="titre">Le<span>-</span>Guily</h1>
+      <p class="tagline">Le robot qui tient debout tout seul.</p>
+      <p class="lede">Deux roues, un microcontrôleur temps réel et 200 corrections par seconde. Le-Guily est une plateforme pédagogique de robot pendulaire, pensée pour qu'on puisse lui greffer capteurs, bras ou nouvelles idées sans jamais toucher à son équilibre.</p>
+      <div class="btns">
+        <a class="btn primary" href="tableau-de-bord/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-6m5 6V8"/></svg>
+          Piloter le robot</a>
+        <a class="btn" href="doc/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+          Documentation</a>
+        <a class="btn" href="https://github.com/The-Guily/Le-Guily">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>
+          Code source</a>
+      </div>
+      <div class="meta">
+        <span><b>Équipe</b> · Axel, Joseph, Julien, Lucas</span>
+        <span><b>Tuteur</b> · Thibaud Lasguignes</span>
+        <span><b>Année</b> · 2026–2027</span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Le robot Le-Guily en 3D, en train de s'équilibrer"></canvas>
+      <div class="hint">GLISSER POUR TOURNER</div>
+      <div class="hud" aria-hidden="true">
+        <div class="chip"><small>Inclinaison</small><span id="hAngle">+0,0°</span></div>
+        <div class="chip"><small>Vitesse</small><span id="hSpeed">0,00 m/s</span></div>
+        <div class="chip"><small>Boucle</small><span>200 Hz</span></div>
+        <div class="chip"><small>État</small><span id="hState" class="ok">Équilibre</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll"><a href="#principe">Comment ça marche</a></div>
+</section>
+
+<!-- ======================= PRINCIPE ======================= -->
+<section id="principe">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Le principe</span>
+      <h2>Un pendule inversé, rattrapé 200 fois par seconde</h2>
+      <p class="lede">Essayez de tenir un balai en équilibre sur la paume de la main : dès qu'il penche vers l'avant, vous avancez la main pour passer sous lui. Le-Guily fait exactement la même chose avec ses roues, mais toutes les 5 millisecondes.</p>
+    </div>
+    <div class="principe">
+      <figure class="pendule reveal" style="margin:0">
+        <svg viewBox="0 0 520 300" role="img" aria-label="Schéma animé : un chariot avance sous un bâton qui penche pour le rattraper">
+          <defs>
+            <linearGradient id="gSol" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <line x1="20" y1="262" x2="500" y2="262" stroke="url(#gSol)" stroke-width="2"/>
+          <line x1="260" y1="40" x2="260" y2="250" stroke="#6b7486" stroke-dasharray="4 7" stroke-width="1.5"/>
+          <g id="pCart">
+            <line id="pStick" x1="0" y1="0" x2="0" y2="-170" stroke="#eef1f6" stroke-width="7" stroke-linecap="round" transform="translate(0 216)"/>
+            <circle id="pMass" cx="0" cy="46" r="15" fill="#ff5a1f"/>
+            <rect x="-46" y="200" width="92" height="34" rx="10" fill="#1d2330" stroke="#3a4354" stroke-width="2"/>
+            <circle id="pW1" cx="-26" cy="244" r="17" fill="#141518" stroke="#3a4354" stroke-width="2"/>
+            <circle id="pW2" cx="26" cy="244" r="17" fill="#141518" stroke="#3a4354" stroke-width="2"/>
+            <line id="pS1" x1="-26" y1="232" x2="-26" y2="256" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"/>
+            <line id="pS2" x1="26" y1="232" x2="26" y2="256" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <text id="pTxt" x="20" y="34" fill="#9aa4b5" font-family="IBM Plex Mono, monospace" font-size="15">θ = +0,0°</text>
+        </svg>
+        <p>Quand le bâton penche, le chariot roule de son côté pour repasser sous le centre de gravité.</p>
+      </figure>
+      <ol class="steps">
+        <li class="reveal"><i>01</i><div><b>Mesurer</b><span>La centrale inertielle (IMU, un gyroscope et un accéléromètre) mesure l'inclinaison du robot. Les encodeurs comptent les tours de chaque roue.</span></div></li>
+        <li class="reveal"><i>02</i><div><b>Calculer</b><span>Toutes les 5 ms, le microcontrôleur STM32WB55, sous Zephyr RTOS, estime l'état du robot et calcule la correction avec un régulateur PID ou LQR.</span></div></li>
+        <li class="reveal"><i>03</i><div><b>Corriger</b><span>Deux drivers DRV8871 envoient la puissance aux moteurs : les roues roulent sous le centre de gravité et le robot se redresse.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CHIFFRES ======================= -->
+<section aria-labelledby="titreChiffres" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">En chiffres</span>
+      <h2 id="titreChiffres">Petit, mais exigeant</h2>
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><strong><span data-n="200">200</span><em>Hz</em></strong><span class="lbl">fréquence de la boucle d'équilibre</span></div>
+      <div class="stat reveal"><strong><span data-n="2">2</span><em>kg</em></strong><span class="lbl">masse maximale, options comprises, en restant stable</span></div>
+      <div class="stat reveal"><strong><span data-n="15">15</span><em>°</em></strong><span class="lbl">inclinaison à rattraper (hypothèse de dimensionnement)</span></div>
+      <div class="stat reveal"><strong><span data-n="4">4</span><em>tâches</em></strong><span class="lbl">temps réel, classées par priorité sous Zephyr</span></div>
+      <div class="stat reveal"><strong><span data-n="200">200</span><em>€</em></strong><span class="lbl">de budget pour tout le robot</span></div>
+      <div class="stat reveal"><strong class="dims">15×10×22<em>cm</em></strong><span class="lbl">encombrement de la caisse, sans les roues</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ARCHITECTURE ======================= -->
+<section id="architecture" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Sous le capot</span>
+      <h2>Une base qui équilibre, une passerelle pour les options</h2>
+      <p class="lede">Tout ce qui est vital (équilibre, sécurité, Bluetooth) tourne sur la base temps réel. Tout le reste passe par un système d'extensions, qui ne peut jamais bloquer l'équilibre.</p>
+    </div>
+    <div class="archi">
+      <div class="stack reveal" aria-label="Architecture logicielle en couches">
+        <div class="layer app"><small>Application · 4 tâches</small>
+          <div class="row"><span>CONTROL</span><span>SAFETY</span><span>MODULE MANAGER</span><span>TELEMETRY</span></div></div>
+        <div class="arrow">▼</div>
+        <div class="layer"><small>Services</small>
+          <div class="row"><span>MOTION</span><span>POWER</span></div></div>
+        <div class="arrow">▼</div>
+        <div class="layer"><small>Drivers</small>
+          <div class="row"><span>IMU</span><span>Moteurs</span><span>Encodeurs</span><span>Batterie</span><span>BLE</span></div></div>
+        <div class="arrow">▼</div>
+        <div class="layer core"><small>Noyau temps réel</small><b>Zephyr RTOS sur STM32WB55</b></div>
+      </div>
+      <div class="reveal">
+        <ul class="points">
+          <li><b>CONTROL</b>, la tâche la plus prioritaire, tient l'équilibre : elle passe avant toutes les autres.</li>
+          <li><b>SAFETY</b> surveille l'angle, la batterie et les moteurs, et peut couper l'alimentation des extensions.</li>
+          <li><b>Bluetooth Low Energy</b> : le tableau de bord web affiche l'inclinaison, les moteurs et la batterie en direct, et pilote le robot.</li>
+          <li><b>Passerelle ESP32</b>, reliée en liaison série : on y branche capteurs, bras, Wi-Fi… sans modifier le firmware de la base.</li>
+        </ul>
+        <div class="rule">« Le module demande, la base décide. »</div>
+        <div class="classes">
+          <div class="classe"><small>Classe 0</small><b>Capteur</b><span>Distance, température : toujours autorisé.</span></div>
+          <div class="classe"><small>Classe 1</small><b>Actionneur léger</b><span>LED, buzzer, petit servo : si le robot est stable.</span></div>
+          <div class="classe"><small>Classe 2</small><b>Masse mobile</b><span>Bras, pince chargée : robot très stable, presque à l'arrêt.</span></div>
+          <div class="classe"><small>Classe 3</small><b>Mouvement</b><span>Suivi de ligne, évitement : consignes de vitesse toujours bornées.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= EXPLORER ======================= -->
+<section id="explorer" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Explorer le projet</span>
+      <h2>Tout est ouvert et documenté</h2>
+    </div>
+    <div class="cards">
+      <a class="card reveal" href="tableau-de-bord/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-6m5 6V8"/></svg></span>
+        <b>Tableau de bord</b>
+        <span>Connexion Bluetooth au robot, courbes en direct, vue 3D et pilotage au clavier. Un mode démo marche sans robot.</span>
+        <em>Chrome ou Edge →</em></a>
+      <a class="card reveal" href="doc/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
+        <b>Documentation du firmware</b>
+        <span>Chaque module, fonction et structure du code C, générée avec Doxygen à chaque mise à jour.</span>
+        <em>Lire la doc →</em></a>
+      <a class="card reveal" href="maquette/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+        <b>Maquette 3D détaillée</b>
+        <span>Ouvrir la coque, plier le bras, toucher chaque pièce pour connaître son rôle et ses dimensions.</span>
+        <em>Manipuler →</em></a>
+      <a class="card reveal" href="https://github.com/The-Guily/Le-Guily">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span>
+        <b>Dépôt GitHub</b>
+        <span>Firmware Zephyr, schémas KiCad, pièces 3D, nomenclature et gestion de projet.</span>
+        <em>The-Guily/Le-Guily →</em></a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ÉQUIPE ======================= -->
+<section id="equipe" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">L'équipe</span>
+      <h2>Quatre élèves ingénieurs, un robot</h2>
+    </div>
+    <div class="team">
+      <div class="member reveal"><span class="avatar" style="--g:linear-gradient(135deg,#ff5a1f,#ffb347)">LO</span><b>Lucas Olivet</b><span>Logiciel embarqué : firmware Zephyr, Bluetooth, tableau de bord</span><code>SW/</code></div>
+      <div class="member reveal"><span class="avatar" style="--g:linear-gradient(135deg,#3a7bff,#7fc8ff)">AG</span><b>Axel Guilly</b><span>Électronique : carte porteuse, alimentation, choix des composants</span><code>HW/</code></div>
+      <div class="member reveal"><span class="avatar" style="--g:linear-gradient(135deg,#7b5cff,#c08bff)">JG</span><b>Joseph Griois</b><span>Électronique : carte porteuse, alimentation, choix des composants</span><code>HW/</code></div>
+      <div class="member reveal"><span class="avatar" style="--g:linear-gradient(135deg,#19a974,#6fe3a1)">JU</span><b>Julien Ung</b><span>Mécanique : châssis, coque, modélisation 3D</span><code>Meca/</code></div>
+    </div>
+    <div class="tutor reveal">
+      <div class="who"><span class="avatar">TL</span><div><b>Thibaud Lasguignes</b><span>Tuteur du projet</span></div></div>
+      <div class="school">CESI École d'ingénieurs · Toulouse<br>Cycle ingénieur, 4<sup>e</sup> année · Projet SPI · 2026–2027</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Le-Guily · Projet SPI · CESI A4 · 2026–2027</span>
+    <span>Site publié automatiquement depuis <a href="https://github.com/The-Guily/Le-Guily">le dépôt GitHub</a> à chaque mise à jour.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================================
+ *  Mouvement d'équilibre simulé (partagé par la 3D, le HUD et le schéma)
+ *  - petites oscillations permanentes, comme un vrai robot qui se corrige
+ *  - toutes les 11 s, une « poussée » : grosse inclinaison puis rattrapage
+ *  Renvoie l'angle (degrés, + = penché vers l'avant) et la position (mm).
+ * ========================================================================= */
+const PERIODE_POUSSEE = 11;
+function equilibre(t) {
+  const amp = reduce ? 0.3 : 1;
+  let a = 1.5 * Math.sin(1.7 * t) + 0.6 * Math.sin(3.3 * t + 0.8);
+  let x = 16 * Math.sin(1.7 * t - 0.9) + 5 * Math.sin(3.3 * t - 0.2);
+  const dt = (t + 4) % PERIODE_POUSSEE;                 /* temps depuis la dernière poussée */
+  let push = 0;
+  if (!reduce && dt < 6) {
+    const e = Math.exp(-1.05 * dt);
+    push = 12 * e * Math.sin(3.4 * dt);
+    a += push;
+    x += 70 * Math.exp(-0.8 * dt) * Math.sin(3.4 * Math.max(0, dt - 0.2));   /* démarre à 0 : pas de saut */
+  }
+  return { a: a * amp, x: x * amp, push: Math.abs(push) };
+}
+const fr = (v, d) => { const r = +v.toFixed(d) || 0; return (r >= 0 ? '+' : '−') + Math.abs(r).toFixed(d).replace('.', ','); };
+
+/* ---------- HUD ---------- */
+const hAngle = $('hAngle'), hSpeed = $('hSpeed'), hState = $('hState');
+let lastHud = 0, lastX = 0, lastT = 0;
+function hud(t, s) {
+  if (t - lastHud < 0.1) return;
+  const v = lastT ? (s.x - lastX) / 1000 / (t - lastT) : 0;
+  lastX = s.x; lastT = t; lastHud = t;
+  hAngle.textContent = fr(s.a, 1) + '°';
+  hSpeed.textContent = fr(v, 2) + ' m/s';
+  const r = s.push > 2.5;
+  hState.textContent = r ? 'Rattrapage' : 'Équilibre';
+  hState.className = r ? 'warn' : 'ok';
+}
+
+/* ---------- schéma du pendule (SVG) ---------- */
+const pCart = $('pCart'), pStick = $('pStick'), pMass = $('pMass'), pTxt = $('pTxt');
+const pS = [$('pS1'), $('pS2')];
+function pendule(s) {
+  const cx = 260 + s.x * 1.2;                            /* 1 mm du robot = 1,2 px */
+  pCart.setAttribute('transform', `translate(${cx.toFixed(1)} 0)`);
+  const ang = s.a * 2.2;                                 /* angle exagéré pour qu'on le voie */
+  pStick.setAttribute('transform', `translate(0 216) rotate(${ang.toFixed(2)})`);
+  const r = ang * Math.PI / 180;
+  pMass.setAttribute('cx', (170 * Math.sin(r)).toFixed(1));
+  pMass.setAttribute('cy', (216 - 170 * Math.cos(r)).toFixed(1));
+  const rot = (s.x * 1.2 / 17) * 180 / Math.PI;          /* les roues tournent quand le chariot roule */
+  pS[0].setAttribute('transform', `rotate(${rot.toFixed(1)} -26 244)`);
+  pS[1].setAttribute('transform', `rotate(${rot.toFixed(1)} 26 244)`);
+  pTxt.textContent = 'θ = ' + fr(s.a, 1) + '°';
+}
+
+/* ---------- apparition des sections au défilement ---------- */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+/* =========================================================================
+ *  Maquette 3D (Three.js) — reprise de Meca/Le-Guily en 3D.html
+ *  Unités : millimètres. Repère : +z = avant, +y = haut, x = axe des roues.
+ * ========================================================================= */
+let scene3d = null;
+function init3D() {
+  const T = THREE, PI = Math.PI, stage = $('stage'), cv = $('cv');
+  const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(32, 1, 1, 6000);
+
+  /* lumières : clé blanche, contre-jour orange, appoint bleu */
+  scene.add(new T.HemisphereLight(0xbfd4ff, 0x1a1d24, 0.75));
+  const key = new T.DirectionalLight(0xffffff, 1.05);
+  key.position.set(260, 460, 320);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 1600 });
+  key.shadow.bias = -0.0006;
+  scene.add(key);
+  const rim = new T.DirectionalLight(0xff7a3d, 1.1); rim.position.set(-160, 260, -420); scene.add(rim);
+  const fill = new T.DirectionalLight(0x6f8cff, 0.45); fill.position.set(-380, 160, 160); scene.add(fill);
+
+  /* sol : ombre + quadrillage qui s'efface en cercle + halo orange */
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; };
+  const sol = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.ShadowMaterial({ opacity: 0.38 }));
+  sol.rotation.x = -PI / 2; sol.receiveShadow = true; scene.add(sol);
+  const gridTex = tex(1024, 1024, (g, w, h) => {
+    const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,0.22)'); grd.addColorStop(0.55, 'rgba(255,255,255,0.08)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.strokeStyle = grd; g.lineWidth = 2;
+    for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  });
+  const grid = new T.Mesh(new T.PlaneGeometry(1000, 1000), new T.MeshBasicMaterial({ map: gridTex, transparent: true, depthWrite: false }));
+  grid.rotation.x = -PI / 2; grid.position.y = 0.3; scene.add(grid);
+  const haloTex = tex(256, 256, (g, w) => {
+    const grd = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    grd.addColorStop(0, 'rgba(255,90,31,0.45)'); grd.addColorStop(1, 'rgba(255,90,31,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, w, w);
+  });
+  const halo = new T.Mesh(new T.PlaneGeometry(420, 420), new T.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  halo.rotation.x = -PI / 2; halo.position.y = 0.5; scene.add(halo);
+
+  /* ---- matériaux ---- */
+  const mat = (c, r = .6, m = 0, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, o));
+  const M = {
+    shell: mat(0xe9ebee, .42), shellD: mat(0xe9ebee, .42, 0, { side: T.DoubleSide }), hatch: mat(0xd3d8de, .5),
+    deck: mat(0x2a2f37, .65), acc: mat(0xff5a1f, .35, .35), alu: mat(0xb2b8c0, .35, .55), steel: mat(0x9097a0, .3, .65),
+    dark: mat(0x1c1f24, .7), tire: mat(0x141518, .92), tpu: mat(0x2b2f36, .85), tpuD: mat(0x2b2f36, .85, 0, { side: T.DoubleSide }),
+    pcb: mat(0x14171b, .5), blue: mat(0x1d3f7a, .5), white: mat(0xf1f0ea, .7), nylon: mat(0xe6e0cf, .6),
+    led: mat(0xff5a1f, .4, 0, { emissive: 0xff5a1f, emissiveIntensity: 1 }),
+    ledD: mat(0xff5a1f, .4, 0, { emissive: 0xff5a1f, emissiveIntensity: 1, side: T.DoubleSide }),
+    red: mat(0xc8312b, .55, 0, { emissive: 0xff2a10, emissiveIntensity: .8 }), green: mat(0x1f8a4c, .6),
+    yel: mat(0xf2c230, .5), sblue: mat(0x2f6fd6, .5),
+    wY: mat(0xf2c230, .6), wG: mat(0x2fae5c, .6), wB: mat(0x2f6fd6, .6), wR: mat(0xd6332b, .6), wK: mat(0x1a1a1a, .6),
+    glass: mat(0x0b0f14, .08, .3, { transparent: true, opacity: .5 }),
+    eye: mat(0x0d1a2a, .3, 0, { emissive: 0x7fc8ff, emissiveIntensity: .9 }),
+    status: mat(0xff5a1f, .4, 0, { emissive: 0xff5a1f, emissiveIntensity: 1 }),
+  };
+
+  /* ---- petites fonctions de construction ---- */
+  const reg = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
+  const put = (geo, m, x, y, z, g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); reg(o); g.add(o); return o; };
+  const box = (w, h, d, m, x, y, z, g) => put(new T.BoxGeometry(w, h, d), m, x, y, z, g);
+  const cyl = (ax, r, l, m, x, y, z, g, seg = 32) => { const geo = new T.CylinderGeometry(r, r, l, seg); if (ax === 'x') geo.rotateZ(PI / 2); if (ax === 'z') geo.rotateX(PI / 2); return put(geo, m, x, y, z, g); };
+  const tube = (pts, r, m, g) => put(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 48, r, 8), m, 0, 0, 0, g);
+  const ext = (s, t) => new T.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 14 });
+  const poly = (pts) => { const s = new T.Shape(); pts.forEach(([u, v], i) => (i ? s.lineTo(u, v) : s.moveTo(u, v))); s.closePath(); return s; };
+  const rr = (p, x, y, w, h, r) => { const a = x - w / 2, b = y - h / 2, c = x + w / 2, d = y + h / 2; p.moveTo(a + r, b); p.lineTo(c - r, b); p.absarc(c - r, b + r, r, -PI / 2, 0, false); p.lineTo(c, d - r); p.absarc(c - r, d - r, r, 0, PI / 2, false); p.lineTo(a + r, d); p.absarc(a + r, d - r, r, PI / 2, PI, false); p.lineTo(a, b + r); p.absarc(a + r, b + r, r, PI, PI * 1.5, false); return p; };
+  const hC = (s, x, y, r) => { const p = new T.Path(); p.absarc(x, y, r, 0, PI * 2, true); s.holes.push(p); };
+  const hRR = (s, x, y, w, h, r) => s.holes.push(rr(new T.Path(), x, y, w, h, r));
+  const hH = (s, x, y, r) => { const p = new T.Path(); for (let i = 0; i < 6; i++) { const a = PI / 6 + i * PI / 3; i ? p.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : p.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); } p.closePath(); s.holes.push(p); };
+  const cham = (w, d, c) => { const a = w / 2, b = d / 2; return poly([[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]); };
+  const plate = (s, t, m, y, g) => { const geo = ext(s, t); geo.rotateX(-PI / 2); geo.translate(0, -t / 2, 0); return put(geo, m, 0, y, 0, g); };
+  const side = (s, d, x0, m, g) => { const geo = ext(s, d); geo.rotateY(-PI / 2); return put(geo, m, x0, 0, 0, g); };
+  const range = (a, b, st) => { const r = []; for (let v = a; v <= b + 1e-6; v += st) r.push(v); return r; };
+  const arcBand = (sg, rO, rI) => { const p = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * PI / 2; p.push([sg * (18 + rO * Math.cos(a)), 175 + rO * Math.sin(a)]); } p.push([0, 175 + rO], [0, 175 + rI]); for (let i = 16; i >= 0; i--) { const a = i / 16 * PI / 2; p.push([sg * (18 + rI * Math.cos(a)), 175 + rI * Math.sin(a)]); } return poly(p); };
+
+  /* ---- hiérarchie : robot (roule) > pivot (penche autour de l'axe des roues) > corps ---- */
+  const robot = new T.Group(); scene.add(robot);
+  const pivot = new T.Group(); pivot.position.y = 35; robot.add(pivot);
+  const corps = new T.Group(); corps.position.y = -35; pivot.add(corps);
+  const yeux = [];
+
+  /* joues, moteurs, pare-chocs */
+  for (const s of [1, -1]) {
+    const sh = new T.Shape(); sh.moveTo(-28, 12); sh.lineTo(28, 12); sh.lineTo(48, 28); sh.lineTo(48, 175); sh.absarc(18, 175, 30, 0, PI / 2, false); sh.lineTo(-18, 205); sh.absarc(-18, 175, 30, PI / 2, PI, false); sh.lineTo(-48, 28); sh.closePath();
+    hC(sh, 0, 35, 4.5); hC(sh, 8.5, 35, 1.6); hC(sh, -8.5, 35, 1.6); if (s > 0) hC(sh, -10, 189, 7);
+    side(sh, 4, s > 0 ? 75 : -71, M.shell, corps);
+    for (const y of [49, 92, 135, 173]) box(5, 3, 72, M.shell, s * 68.5, y, 0, corps);
+    const ys = s > 0 ? range(90, 150, 10) : range(90, 170, 10);
+    for (const y of ys) for (const z of range(-30, 30, 10)) cyl('x', 1.8, .6, M.dark, s * 75.3, y, z, corps, 10);
+    cyl('x', 12.5, 21, M.alu, s * 60.5, 35, 0, corps);
+    cyl('x', 12.2, 30, M.steel, s * 35, 35, 0, corps);
+    cyl('x', 13, 1.6, M.green, s * 20.3, 35, 0, corps);
+    cyl('x', 12.5, 8, M.dark, s * 15.5, 35, 0, corps);
+    cyl('x', 2, 20, M.steel, s * 81, 35, 0, corps, 16);
+    const an = new T.Shape(); an.absarc(0, 0, 14.5, 0, PI * 2, false); hC(an, 0, 0, 12.3); const ag = ext(an, 10); ag.rotateY(PI / 2); put(ag, M.shell, s * 35 - 5, 35, 0, corps);
+    box(10, 4.5, 14, M.shell, s * 35, 48.25, 0, corps);
+    side(poly([[50, 56], [50, 27], [30, 10.5], [14, 10.5], [14, 16], [28, 16], [44, 29], [44, 56]].map(([u, v]) => [s * u, v])), 142, 71, M.tpuD, corps);
+  }
+  {
+    const lt = tex(640, 100, (g) => { g.fillStyle = '#2a2f37'; g.font = '700 78px "Chakra Petch",sans-serif'; g.textBaseline = 'middle'; g.fillText('LE-GUILY', 8, 52); g.fillStyle = '#ff5a1f'; g.fillRect(450, 40, 180, 22); });
+    const lg = new T.PlaneGeometry(64, 10); lg.rotateY(-PI / 2);
+    const lm = new T.Mesh(lg, new T.MeshBasicMaterial({ map: lt, transparent: true })); lm.position.set(-75.35, 182, 0); corps.add(lm);
+  }
+
+  /* étages : plateaux, PCB, breadboard + ESP32, batterie */
+  const railScrews = (y, zs) => { for (const x of [68, -68]) for (const z of zs) cyl('y', 2.8, 1.6, M.steel, x, y, z, corps, 16); };
+  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [41, -41]) for (const z of [26, -26]) hC(s, x, -z, 1.4); for (const x of [50, -50]) hRR(s, x, 0, 6, 24, 3); for (const x of [60, -60]) for (const z of [18, -18]) hH(s, x, -z, 5); plate(s, 3, M.deck, 52, corps); railScrews(54.3, [-30, 0, 30]); }
+  for (const x of [41, -41]) for (const z of [26, -26]) cyl('y', 2.5, 8, M.nylon, x, 57.5, z, corps, 6);
+  const pcbT = tex(900, 600, (g, w, h) => {
+    g.fillStyle = '#121519'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1e2c27'; g.lineWidth = 6;
+    for (let i = 0; i < 13; i++) { const y = 60 + i * 38, k = (i * 97) % 260; g.beginPath(); g.moveTo(70, y); g.lineTo(300 + k, y); g.lineTo(330 + k, y + 28); g.lineTo(830, y + 28); g.stroke(); }
+    g.strokeStyle = '#c8a048'; g.lineWidth = 3; g.strokeRect(10, 10, w - 20, h - 20);
+  });
+  { const pm = M.pcb, pt = mat(0xffffff, .5, 0, { map: pcbT }); const o = new T.Mesh(new T.BoxGeometry(90, 1.6, 60), [pm, pm, pt, pm, pm, pm]); o.position.set(0, 62.3, 0); reg(o); corps.add(o); }
+  const y0 = 63.1;
+  for (const x of [-25, 0, 25]) box(20, 9, 9, M.dark, x, y0 + 4.5, 22.5, corps);
+  for (const z of [11.7, -8.7]) box(48, 8.5, 2.5, M.dark, -10, y0 + 4.25, z, corps);
+  box(55, 1.6, 23, M.blue, -10, y0 + 9.3, 1.5, corps); box(7, 1, 7, M.dark, -6, y0 + 10.6, 1.5, corps);
+  box(25.4, 1.6, 17.8, M.blue, 31, y0 + 3.8, 1.5, corps);
+  for (const x of [3.5, 30.5]) { box(25, 1.6, 20, M.blue, x, y0 + 3.8, -20, corps); for (const o of [-6, 6]) box(10, 8, 7, M.green, x + o, y0 + 8.6, -26, corps); }
+  box(22, 1.6, 17, M.blue, -23, y0 + 3.8, -20, corps); box(8, 6, 14, M.dark, -40, y0 + 3, -20, corps); box(4, 5, 10, M.wR, -40, y0 + 8.5, -20, corps);
+  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [54, -54]) hRR(s, x, 0, 8, 36, 4); plate(s, 3, M.deck, 95, corps); railScrews(97.3, [-30, 30]); }
+  box(82, 8.5, 55, M.white, 0, 100.75, 0, corps);
+  box(55, 1.6, 28, M.pcb, 5, 108.3, 0, corps); box(25.5, 3.2, 18, M.alu, 19.75, 110.7, 0, corps);
+  [[M.wY, 0], [M.wG, 1.8], [M.wB, 3.6], [M.wK, 5.4]].forEach(([m, o]) => tube([[21 + o, y0 + 9.5, 22], [38 + o * .3, 76, 26], [52, 84, 10 - o], [54, 95, -o], [54, 100, -6 - o], [44, 105, -10], [30 - o, 105.6, -11.4]], .8, m, corps));
+  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); hRR(s, -56, 0, 6, 20, 3); plate(s, 3, M.deck, 138, corps); railScrews(140.3, [-30, 30]); }
+  const batT = tex(1050, 340, (g, w, h) => { g.fillStyle = '#1f2633'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a1f'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillStyle = '#e9ecf1'; g.font = '700 64px "Chakra Petch",sans-serif'; g.fillText('LiPo 3S', 60, 150); });
+  { const bm = mat(0x1f2633, .55), lm = mat(0xffffff, .55, 0, { map: batT }); const o = new T.Mesh(new T.BoxGeometry(105, 25, 34), [bm, bm, lm, bm, lm, lm]); o.position.set(0, 154, 0); reg(o); corps.add(o); }
+  box(8, 8, 16, M.yel, -40, 147, -30, corps);
+  { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [-36, -30, -20, -10, 0, 10, 20, 30, 36]) hC(s, x, -z, 1.7); plate(s, 3, M.deck, 176, corps); railScrews(178.3, [-30, 30]); }
+  cyl('y', 4, 25, M.shell, -48, 190, 0, corps, 16);
+
+  /* bras d'épaule (servo caché sous le dessus, articulations S = épaule, F = coude) */
+  box(37, 19.7, 40.7, M.dark, 52.5, 189, 0, corps); box(8, 3.6, 8, M.shell, 48, 200.7, 0, corps);
+  cyl('x', 3, 6, M.steel, 74, 189, -10, corps, 16);
+  const S = new T.Group(); S.position.set(0, 189, -10); corps.add(S);
+  const stadium = (L, r, slot) => {
+    const s = new T.Shape(); s.moveTo(0, -r); s.lineTo(L, -r); s.absarc(L, 0, r, -PI / 2, PI / 2, false); s.lineTo(0, r); s.absarc(0, 0, r, PI / 2, PI * 1.5, false);
+    if (slot) { const p = new T.Path(); p.moveTo(slot[0], -slot[2]); p.lineTo(slot[1], -slot[2]); p.absarc(slot[1], 0, slot[2], -PI / 2, PI / 2, false); p.lineTo(slot[0], slot[2]); p.absarc(slot[0], 0, slot[2], PI / 2, PI * 1.5, false); s.holes.push(p); }
+    return s;
+  };
+  const link = (L, r, t, x1, m, g, slot) => { const geo = ext(stadium(L, r, slot), t); geo.rotateY(-PI / 2); return put(geo, m, x1 + t, 0, 0, g); };
+  cyl('x', 10, 2.5, M.alu, 77.75, 0, 0, S);
+  link(72, 11, 6, 79, M.shell, S, [20, 52, 4]);
+  cyl('x', 13, 3, M.acc, 86.5, 0, 0, S, 40);
+  box(14, 18, 30, M.shell, 92, 0, 72, S); cyl('x', 9.5, 1, M.acc, 99.3, 0, 72, S, 32);
+  const F = new T.Group(); F.position.set(0, 0, 72); S.add(F);
+  link(55, 8, 5, 99, M.shell, F, [16, 38, 3]);
+  cyl('x', 7, 2, M.acc, 105, 0, 0, F, 24);
+  box(12, 16, 14, M.shell, 98, 0, 59, F);
+  for (const o of [-6, 6]) { box(4, 3, 22, M.acc, 98, o, 76, F); box(4.4, 3.4, 6, M.dark, 98, o, 85, F); }
+
+  /* coques, vitre, yeux, LED, trappe, poignée */
+  { const s = poly([[-69.5, 56], [69.5, 56], [69.5, 175], [-69.5, 175]]); hRR(s, 0, 104, 104, 72, 8); for (const x of [13, -13]) hC(s, x, 156, 8.4); hC(s, 0, 156, 2); hC(s, 0, 168, 3); put(ext(s, 2.5), M.shell, 0, 0, 45.5, corps); }
+  side(arcBand(1, 30, 27.5), 139, 69.5, M.shellD, corps);
+  { const g = new T.Mesh(new T.BoxGeometry(108, 76, 2), M.glass); g.position.set(0, 104, 44.5); corps.add(g); }
+  for (const x of [13, -13]) { const t = new T.Mesh(new T.TorusGeometry(9.6, 1.1, 10, 40), M.acc); t.position.set(x, 156, 48.2); reg(t); corps.add(t); }
+  const led = cyl('z', 1.8, .6, M.status, 0, 156, 47.6, corps, 12);
+  for (const s of [1, -1]) {
+    box(1.5, 119, 2.5, M.led, s * 70.25, 115.5, 46.75, corps); side(arcBand(1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.ledD, corps);
+    box(1.5, 119, 2.5, M.tpu, s * 70.25, 115.5, -46.75, corps); side(arcBand(-1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.tpuD, corps);
+  }
+  { const s = poly([[-69.5, 56], [69.5, 56], [69.5, 175], [-69.5, 175]]); hRR(s, 0, 149, 114, 42, 6); for (let i = 0; i < 5; i++) hRR(s, 0, 72 + i * 7, 70, 3, 1.5); hRR(s, 0, 116, 80, 3, 1.5); put(ext(s, 2.5), M.shell, 0, 0, -48, corps); }
+  side(arcBand(-1, 30, 27.5), 139, 69.5, M.shellD, corps);
+  box(78, 2.4, 1, M.red, 0, 116, -45, corps);
+  put(ext(rr(new T.Shape(), 0, 149, 113, 41, 5), 2.5), M.hatch, 0, 0, -48.2, corps);
+  box(45, 20, 1.6, M.blue, 0, 156, 43.4, corps);
+  for (const x of [13, -13]) { cyl('z', 8, 3.8, M.alu, x, 156, 46.1, corps); yeux.push(cyl('z', 7.4, .4, M.eye, x, 156, 48.05, corps)); }
+  { const s = rr(new T.Shape(), 0, 212.5, 116, 15, 7); hRR(s, 0, 212, 76, 6, 3); put(ext(s, 18), M.tpu, 0, 0, -9, corps); }
+  for (const x of [48, -48]) cyl('y', 5.5, 4, M.acc, x, 222, 0, corps, 14);
+
+  /* roues : en dehors du corps pour ne pas pencher avec lui */
+  const roues = [];
+  for (const s of [1, -1]) {
+    const wg = new T.Group(); wg.position.set(s * 90, 35, 0); robot.add(wg);
+    const prof = [[25, -13], [31, -13], [33.6, -12], [35, -9], [35, 9], [33.6, 12], [31, 13], [25, 13]].map((p) => new T.Vector2(p[0], p[1]));
+    const tg = new T.LatheGeometry(prof, 64); tg.rotateZ(PI / 2); put(tg, M.tire, 0, 0, 0, wg);
+    const rs = new T.Shape(); rs.absarc(0, 0, 25, 0, PI * 2, false); hC(rs, 0, 0, 20.5); const rg = ext(rs, 22); rg.rotateY(PI / 2); rg.translate(-11, 0, 0); put(rg, M.shell, 0, 0, 0, wg);
+    for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5 + .3; const sp = box(4, 14, 5, M.shell, s * 6, 13 * Math.cos(a), 13 * Math.sin(a), wg); sp.rotation.x = a; }
+    cyl('x', 7, 16, M.acc, s * 2, 0, 0, wg, 24);
+    roues.push(wg);
+  }
+
+  /* ---- caméra : orbite lente + glisser pour tourner ---- */
+  const tgt = new T.Vector3(0, 108, 0);
+  let th = 0.7, ph = 1.2, rad = 640, vth = 0, auto = !reduce;
+  const size = () => {
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    rad = Math.max(560, 175 / (Math.tan(16 * PI / 180) * camera.aspect));   /* le robot tient toujours dans le cadre */
+  };
+  new ResizeObserver(size).observe(stage); size();
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; vth = 0; auto = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+    vth = -dx * 0.008; th += vth; ph = Math.min(1.5, Math.max(0.55, ph - dy * 0.006));
+  });
+  const end = () => { if (drag) { drag = null; setTimeout(() => { if (!drag) auto = !reduce; }, 2500); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  /* ---- animation ---- */
+  let visible = true;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+  let bras = 0;
+  const t0 = performance.now();
+  scene3d = { draw(t, s) {
+    pivot.rotation.x = s.a * PI / 180;                     /* penche autour de l'axe des roues */
+    robot.position.z = s.x;                                /* roule pour se rattraper */
+    for (const r of roues) r.rotation.x = s.x / 35;        /* roue de rayon 35 mm */
+    /* le bras fait coucou toutes les 22 s */
+    const cyc = t % 22, voulu = !reduce && cyc > 15 && cyc < 19.5 ? 1 : 0;
+    bras += (voulu - bras) * 0.05;
+    S.rotation.x = PI / 2 + (0.3 - PI / 2) * bras;
+    F.rotation.x = (-PI + 0.15) + (-0.55 + PI - 0.15) * bras + (bras > 0.8 ? 0.3 * Math.sin(t * 9) : 0);
+    /* clignement des yeux, battement de la LED */
+    const blink = (t % 4.3) < 0.13 ? 0.12 : 1;
+    yeux.forEach((y) => { y.scale.y = blink; });
+    M.status.emissiveIntensity = 0.5 + 0.5 * Math.abs(Math.sin(t * 2.4));
+    /* caméra */
+    if (!drag) { th += vth; vth *= 0.94; if (auto) th += 0.0025; }
+    camera.position.set(tgt.x + rad * Math.sin(ph) * Math.sin(th), tgt.y + rad * Math.cos(ph), tgt.z + rad * Math.sin(ph) * Math.cos(th));
+    camera.lookAt(tgt);
+    if (visible) renderer.render(scene, camera);
+  } };
+  return t0;
+}
+
+/* ---------- boucle commune ---------- */
+let ok3d = false;
+if (window.THREE) {
+  try { init3D(); ok3d = true; } catch (err) { console.error(err); }
+}
+if (!ok3d) {
+  const f = document.createElement('div');
+  f.className = 'fallback';
+  f.textContent = 'La maquette 3D n\'a pas pu se charger (pas d\'Internet ou WebGL désactivé). Le reste de la page fonctionne normalement.';
+  $('stage').appendChild(f);
+}
+const start = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = (now - start) / 1000;
+  const s = equilibre(t);
+  hud(t, s);
+  pendule(s);
+  if (scene3d) scene3d.draw(t, s);
+}
+requestAnimationFrame(frame);
+
+/* ---------- compteurs qui défilent dans « En chiffres » ---------- */
+const cio = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  cio.unobserve(e.target);
+  const el = e.target, to = +el.dataset.n;
+  if (reduce || to < 5) return;
+  const t0 = performance.now();
+  const step = (n) => { const k = Math.min(1, (n - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}), { threshold: 0.6 });
+document.querySelectorAll('[data-n]').forEach((el) => cio.observe(el));
+})();
+</script>
+</body>
+</html>
