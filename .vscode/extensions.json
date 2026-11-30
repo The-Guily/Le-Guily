@@ -2,6 +2,7 @@
   "recommendations": [
     "ms-vscode.cpptools",
     "plorefice.devicetree",
-    "trond-snekvik.kconfig-lang"
+    "trond-snekvik.kconfig-lang",
+    "cschlosser.doxdocgen"
   ]
 }
