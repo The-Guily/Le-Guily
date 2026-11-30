@@ -24,7 +24,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Installer Doxygen
         run: sudo apt-get update && sudo apt-get install -y doxygen
@@ -41,9 +41,9 @@ jobs:
           cp "Meca/Le-Guily en 3D.html" _site/maquette/index.html
           cp -r SW/doc/html _site/doc
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

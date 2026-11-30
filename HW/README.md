@@ -2,7 +2,7 @@
 
 Ce dossier contient toute la partie électronique du robot : la carte porteuse, le brochage du microcontrôleur et la documentation des composants.
 
-La liste complète des composants, leurs références et leur coût se trouvent dans la [BOM](../Project_management/BOM_Le-Guily.xlsx).
+La liste complète des composants, leurs références et leur coût se trouvent dans la [BOM](../Project_management/BOM/BOM_Le-Guily.xlsx).
 
 ---
 
@@ -175,7 +175,7 @@ Pleine échelle de l'ADC 3,3 V  ↔  V_batterie ≈ 15,5 V
 
 ## Choix matériel
 
-Le détail des références, fournisseurs et prix se trouve dans la [BOM](../Project_management/BOM_Le-Guily.xlsx).
+Le détail des références, fournisseurs et prix se trouve dans la [BOM](../Project_management/BOM/BOM_Le-Guily.xlsx).
 
 | Fonction | Composant retenu | Fournisseur | Remarque |
 |----------|------------------|-------------|----------|
