@@ -1,4 +1,11 @@
-name: Site (tableau de bord + documentation)
+name: Site (présentation + tableau de bord + documentation)
+
+# Publie sur GitHub Pages, à chaque fusion dans main :
+#   https://the-guily.github.io/Le-Guily/                  page de présentation (Site/index.html)
+#   https://the-guily.github.io/Le-Guily/tableau-de-bord/  tableau de bord Bluetooth (SW/le_guily.html)
+#   https://the-guily.github.io/Le-Guily/doc/              documentation Doxygen du firmware (make doc)
+#   https://the-guily.github.io/Le-Guily/maquette/         maquette 3D détaillée (Meca/Le-Guily en 3D.html)
+# Ne pas renommer ces dossiers : les liens du README et de la page de présentation en dépendent.
 
 on:
   push:
@@ -28,13 +35,15 @@ jobs:
 
       - name: Assembler le site
         run: |
-          mkdir -p site
-          cp SW/le_guily.html site/index.html
-          cp -r SW/doc/html site/doc
+          mkdir -p _site/tableau-de-bord _site/maquette
+          cp Site/index.html _site/index.html
+          cp SW/le_guily.html _site/tableau-de-bord/index.html
+          cp "Meca/Le-Guily en 3D.html" _site/maquette/index.html
+          cp -r SW/doc/html _site/doc
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: _site
 
       - id: deploiement
         uses: actions/deploy-pages@v4
