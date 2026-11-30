@@ -1,0 +1,40 @@
+name: Site (tableau de bord + documentation)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Générer la doc (make doc)
+        working-directory: SW
+        run: make doc
+
+      - name: Assembler le site
+        run: |
+          mkdir -p site
+          cp SW/le_guily.html site/index.html
+          cp -r SW/doc/html site/doc
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deploiement
+        uses: actions/deploy-pages@v4
