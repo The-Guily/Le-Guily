@@ -1,7 +1,7 @@
 name: Site (présentation + tableau de bord + documentation)
 
 # Publie sur GitHub Pages, à chaque fusion dans main :
-#   https://the-guily.github.io/Le-Guily/                  page de présentation (Site/index.html)
+#   https://the-guily.github.io/Le-Guily/                  page de présentation (Website/index.html)
 #   https://the-guily.github.io/Le-Guily/tableau-de-bord/  tableau de bord Bluetooth (SW/le_guily.html)
 #   https://the-guily.github.io/Le-Guily/doc/              documentation Doxygen du firmware (make doc)
 #   https://the-guily.github.io/Le-Guily/maquette/         maquette 3D détaillée (Meca/Le-Guily en 3D.html)
@@ -36,7 +36,7 @@ jobs:
       - name: Assembler le site
         run: |
           mkdir -p _site/tableau-de-bord _site/maquette
-          cp Site/index.html _site/index.html
+          cp Website/index.html _site/index.html
           cp SW/le_guily.html _site/tableau-de-bord/index.html
           cp "Meca/Le-Guily en 3D.html" _site/maquette/index.html
           cp -r SW/doc/html _site/doc
