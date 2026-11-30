@@ -1,15 +1,12 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Driver Bluetooth Low Energy
+ * 
+ * annonce du robot et envoi de la télémétrie.
  *
- *  Fichier : ble.h
- *  Rôle    : Bluetooth
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 

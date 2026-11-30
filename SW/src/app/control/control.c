@@ -1,15 +1,13 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Thread CONTROL
+ * 
+ * boucle à 200 Hz cadencée par un timer qui simule l'interruption de l'IMU ; 
+ * met à jour l'état des roues et mesure la période réelle.
  *
- *  Fichier : control.c
- *  Rôle    : Thread de controle de priorité 0
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 
