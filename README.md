@@ -8,8 +8,6 @@ L'architecture du robot est pensée pour être **modulaire et évolutive**. Le r
 
 ---
 
-[![Site](https://github.com/The-Guily/Le-Guily/actions/workflows/site.yml/badge.svg)](https://github.com/The-Guily/Le-Guily/actions/workflows/site.yml)
-
 ## Liens utiles
 
 | | Lien |
