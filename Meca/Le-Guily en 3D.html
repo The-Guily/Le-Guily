@@ -76,7 +76,7 @@ pre,.scroll{overflow-x:auto}
 
 <section class="band top"><div class="wrap">
   <h1>Le-Guily, en 3D</h1>
-  <p class="lede">Coque fermée qui s’ouvre sans outil, pare-chocs souples, bras d’épaule sur le flanc. <b>150 × 100 × 220 mm</b>, <b>~1,0 kg</b> sans le bras. Fais glisser pour tourner, pince pour zoomer, touche une pièce pour l’identifier.</p>
+  <p class="lede">Coque fermée qui s’ouvre sans outil, pare-chocs souples, bras d’épaule sur le flanc. <b>150 × 100 × 220 mm</b>, <b>~1,2 kg</b> sans le bras. Fais glisser pour tourner, pince pour zoomer, touche une pièce pour l’identifier.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -149,9 +149,9 @@ pre,.scroll{overflow-x:auto}
       <tbody>
         <tr><td>Caisse (L × P × H)</td><td class="n">150 × 100 × 220 mm</td><td><span class="ok">✓ 150 × 100 × 300</span></td></tr>
         <tr><td>Largeur avec roues</td><td class="n">206 mm</td><td>bras replié : ~209 mm</td></tr>
-        <tr><td>Roues</td><td class="n">Ø70 × 26 mm</td><td>axe à 35 mm du sol</td></tr>
-        <tr><td>Moteur + encodeur</td><td class="n">Ø25 × ~60 mm</td><td>selon réduction</td></tr>
-        <tr><td>Étages (plateaux)</td><td class="n">50 / 94 / 137 / 175 mm</td><td>du sol au plateau</td></tr>
+        <tr><td>Roues</td><td class="n">Ø65 × 26 mm</td><td>axe à 32,5 mm du sol</td></tr>
+        <tr><td>Motoréducteur JGB37-520</td><td class="n">Ø37 × ~66 mm</td><td>avec encodeur, à mesurer</td></tr>
+        <tr><td>Étages (plateaux)</td><td class="n">56 / 94 / 137 / 175 mm</td><td>du sol au plateau</td></tr>
         <tr><td>PCB principal</td><td class="n">90 × 60 mm</td><td>hypothèse</td></tr>
         <tr><td>Batterie LiPo 3S</td><td class="n">105 × 34 × 25 mm</td><td>proposition</td></tr>
         <tr><td>Épaisseurs</td><td class="n">joues 4 · plateaux 3 · coques 2,5 mm</td><td>PETG</td></tr>
@@ -162,7 +162,7 @@ pre,.scroll{overflow-x:auto}
   <div>
     <h2>Masse estimée</h2>
     <div class="bars" id="bars"></div>
-    <p class="note">La coque fermée coûte environ 270 g de plus qu’un châssis ouvert. Ça reste deux fois sous les 2 kg visés.</p>
+    <p class="note">La coque fermée coûte environ 270 g de plus qu’un châssis ouvert. Ça reste nettement sous les 2 kg visés.</p>
   </div>
 </div></section>
 
@@ -171,7 +171,7 @@ pre,.scroll{overflow-x:auto}
     <h2>À vérifier avant d’imprimer</h2>
     <ul class="plain">
       <li>Taille réelle du PCB (ici 90 × 60 mm) et position de ses trous.</li>
-      <li>Longueur de vos JGA25-370 (de 55 à 75 mm avec l’encodeur, selon la réduction) et entraxe des trous de la face du réducteur.</li>
+      <li>Longueur réelle de vos JGB37-520 avec l’encodeur (ici ~66 mm), et position des trous de fixation de la face du réducteur (ici M3 sur un cercle de Ø31 mm).</li>
       <li>Dimensions du WeAct, de l’ESP32 et de la batterie choisie.</li>
       <li>Chaleur : coque fermée, les drivers et le régulateur chauffent. Les fentes arrière sont au niveau du PCB ; à vérifier après 10 min de fonctionnement.</li>
       <li>Imprimer d’abord une coque d’essai en brouillon (2 périmètres) pour régler les crochets et les aimants.</li>
@@ -203,8 +203,8 @@ const $=s=>document.querySelector(s);
 const INFO={
 joue:['Joue latérale (×2)','Plaque de 4 mm en PETG, 96 × 193 mm, la pièce maîtresse : elle porte le moteur, les 4 plateaux (sur des rails intérieurs) et le bras. Grille d’inserts M3 au pas de 10 mm à l’extérieur.'],
 collier:['Collier moteur (×2)','Bague imprimée vissée sous le plateau 1 : elle tient l’arrière du moteur.'],
-moteur:['Moteur JGA25-370 + encodeur (×2)','Ø25 mm, ~60 mm avec l’encodeur, arbre Ø4 mm, 12 V. Vissé par la face de son réducteur dans la joue (2 vis M3).'],
-roue:['Roue Ø70 × 26 mm (×2)','Jante imprimée à 5 branches, pneu caoutchouc, moyeu à vis de pression sur l’arbre Ø4 mm.'],
+moteur:['Motoréducteur JGB37-520 + encodeur (×2)','Réducteur Ø37 mm, ~66 mm de long avec l’encodeur, arbre Ø6 mm, 12 V. Vissé par la face de son réducteur dans la joue (vis M3). Cotes à vérifier sur le vrai moteur.'],
+roue:['Roue Ø65 × 26 mm (×2)','Roue Ø65 mm, fixée sur l’arbre Ø6 mm du moteur par un accouplement hexagonal de 6 mm.'],
 parechoc:['Pare-chocs TPU (avant + arrière)','Profil de 6 mm d’épaisseur qui dépasse de 2 mm : premier point de contact quand le robot tombe (~30°). Il reçoit aussi les crochets du bas des coques.'],
 plateau1:['Étage 1 — plateau PCB','142 × 84 × 3 mm, posé sur les rails des joues et vissé (6 vis M3). Lumières pour les câbles moteurs.'],
 pcb:['PCB principal (carte porteuse)','Hypothèse 90 × 60 mm sur 4 entretoises nylon de 8 mm. Les modules s’y enfichent.'],
@@ -233,18 +233,21 @@ mg:['Servo MG996R — épaule','40,7 × 19,7 × 37 mm, ~55 g, couché sur le pla
 bras:['Bras d’épaule 2 axes + pince','Bras 72 mm, avant-bras 55 mm, coude SG90, pince SG90, ~125 g au total. Se replie le long de la joue droite.']
 };
 const TIERS={
-base:[['joue','moteur','roue','collier','parechoc'],'Base motrice','Deux joues de 4 mm tiennent les moteurs dos à dos. Roues Ø70 mm, axe à 35 mm du sol, pare-chocs TPU devant et derrière.'],
-e1:[['plateau1','pcb','weact','imu','drv','buck','fuse','ext','jst'],'Étage 1 — électronique principale','Plateau à 50 mm du sol, PCB 90 × 60 mm. Derrière la vitre : tu vois les LED de la carte sans ouvrir.'],
+base:[['joue','moteur','roue','collier','parechoc'],'Base motrice','Deux joues de 4 mm tiennent les moteurs dos à dos. Roues Ø65 mm, axe à 32,5 mm du sol, pare-chocs TPU devant et derrière.'],
+e1:[['plateau1','pcb','weact','imu','drv','buck','fuse','ext','jst'],'Étage 1 — électronique principale','Plateau à 56 mm du sol, PCB 90 × 60 mm. Derrière la vitre : tu vois les LED de la carte sans ouvrir.'],
 e2:[['plateau2','breadboard','esp'],'Étage 2 — breadboard + ESP32','Plateau à 94 mm, 37 mm libres au-dessus de la breadboard pour les fils.'],
 e3:[['plateau3','batterie','xt60'],'Étage 3 — batterie','Plateau à 137 mm. Le tiroir sort par la trappe arrière aimantée.'],
 coque:[['coqueAV','coqueAR','trappe','poignee','led','parechoc'],'Coque','Non structurelle et flottante : 2 coques PETG + vitre, poignée TPU à molettes, pare-chocs TPU. Démontage sans outil.'],
 bras:[['mg','bras'],'Bras d’épaule','MG996R caché sous le dessus, axe à travers la joue droite. Replié, il reste dans la largeur des roues.']
 };
-const MASS=[['Moteurs + encodeurs (×2)',190,0],['Batterie LiPo 3S 2200 mAh',180,0],['Joues (×2)',120,0],['Coques, trappe, vitre',112,0],['Plateaux (×4)',100,0],['Pare-chocs + poignée TPU',70,0],['Breadboard + ESP32 + fils',65,0],['Petites pièces (colliers, jantes, tiroir…)',50,0],['PCB + modules',45,0],['Pneus (×2)',40,0],['Vis, inserts, aimants + HC-SR04',40,0],['Option bras (MG996R + 2 SG90 + pièces)',125,1]];
+const MASS=[['Motoréducteurs JGB37-520 (×2)',360,0],['Batterie LiPo 3S 2200 mAh',180,0],['Joues (×2)',120,0],['Coques, trappe, vitre',112,0],['Plateaux (×4)',100,0],['Pare-chocs + poignée TPU',70,0],['Breadboard + ESP32 + fils',65,0],['Petites pièces (colliers, jantes, tiroir…)',50,0],['PCB + modules',45,0],['Pneus (×2)',40,0],['Vis, inserts, aimants + HC-SR04',40,0],['Option bras (MG996R + 2 SG90 + pièces)',125,1]];
 const base=MASS.filter(m=>!m[2]).reduce((a,m)=>a+m[1],0),all=MASS.reduce((a,m)=>a+m[1],0),mx=Math.max(...MASS.map(m=>m[1]));
 $('#bars').innerHTML=MASS.map(m=>`<div class="bar"><span>${m[0]}</span><em>${m[1]} g</em><i style="--w:${(m[1]/mx*100).toFixed(1)}%;--c:${m[2]?'var(--acc)':'var(--ink)'}"></i></div>`).join('')+`<div class="total"><span>Sans le bras</span><span>~${base} g</span></div><div class="total" style="border-top-width:1px"><span>Avec le bras</span><span>~${all} g</span></div>`;
 
 const info=(t,p)=>{$('#iT').textContent=t;$('#iP').textContent=p};
+/* Moteur JGB37-520 et roues Ø65 mm. AXE = hauteur de l'axe des roues = rayon de roue.
+   Cotes moteur typiques du JGB37-520 : à vérifier sur le vrai moteur. */
+const R_ROUE=32.5,AXE=R_ROUE,DY1=6;  /* DY1 : l'étage 1 remonte de 6 mm pour laisser passer le moteur Ø37 */
 const init=()=>{
 const T=THREE,cv=$('#cv'),stage=$('#stage'),PI=Math.PI;
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -289,25 +292,26 @@ scene.add(base_,inner,front,rear,topG,arm,wires);
 /* ---------- JOUES, MOTEURS, ROUES ---------- */
 for(const s of[1,-1]){
   const sh=new T.Shape();sh.moveTo(-28,12);sh.lineTo(28,12);sh.lineTo(48,28);sh.lineTo(48,175);sh.absarc(18,175,30,0,PI/2,false);sh.lineTo(-18,205);sh.absarc(-18,175,30,PI/2,PI,false);sh.lineTo(-48,28);sh.closePath();
-  hC(sh,0,35,4.5);hC(sh,8.5,35,1.6);hC(sh,-8.5,35,1.6);if(s>0)hC(sh,-10,189,7);
+  hC(sh,0,AXE,6.5);hC(sh,15.5,AXE,1.6);hC(sh,-15.5,AXE,1.6);if(s>0)hC(sh,-10,189,7);
   side(sh,4,s>0?75:-71,M.shell,'joue',base_);
-  for(const y of[49,92,135,173])box(5,3,72,M.shell,s*68.5,y,0,'joue',base_);
+  for(const y of[49+DY1,92,135,173])box(5,3,72,M.shell,s*68.5,y,0,'joue',base_);
   const ys=s>0?range(90,150,10):range(90,170,10);
   for(const y of ys)for(const z of range(-30,30,10))cyl('x',1.8,.6,M.dark,s*75.3,y,z,'joue',base_,10);
-  cyl('x',12.5,21,M.alu,s*60.5,35,0,'moteur',base_);
-  cyl('x',12.2,30,M.steel,s*35,35,0,'moteur',base_);
-  cyl('x',13,1.6,M.green,s*20.3,35,0,'moteur',base_);
-  cyl('x',12.5,8,M.dark,s*15.5,35,0,'moteur',base_);
-  box(4,3,8,M.wR,s*10.5,38,3,'moteur',base_);
-  cyl('x',2,20,M.steel,s*81,35,0,'moteur',base_,16);
-  const an=new T.Shape();an.absarc(0,0,14.5,0,PI*2,false);hC(an,0,0,12.3);const ag=ext(an,10);ag.rotateY(PI/2);put(ag,M.shell,s*35-5,35,0,'collier',base_);
-  box(10,4.5,14,M.shell,s*35,48.25,0,'collier',base_);
-  const wg=new T.Group();wg.position.set(s*90,35,0);base_.add(wg);
-  const prof=[[25,-13],[31,-13],[33.6,-12],[35,-9],[35,9],[33.6,12],[31,13],[25,13]].map(p=>new T.Vector2(p[0],p[1]));
+  cyl('x',18.5,22,M.alu,s*60,AXE,0,'moteur',base_);
+  cyl('x',17,31,M.steel,s*33.5,AXE,0,'moteur',base_);
+  cyl('x',17.2,1.6,M.green,s*17.2,AXE,0,'moteur',base_);
+  cyl('x',16,11.4,M.dark,s*10.7,AXE,0,'moteur',base_);
+  box(4,3,8,M.wR,s*7,AXE+10,3,'moteur',base_);
+  cyl('x',6,4,M.alu,s*73,AXE,0,'moteur',base_,24);
+  cyl('x',3,20,M.steel,s*81,AXE,0,'moteur',base_,16);
+  const an=new T.Shape();an.absarc(0,0,19.7,0,PI*2,false);hC(an,0,0,17.2);const ag=ext(an,10);ag.rotateY(PI/2);put(ag,M.shell,s*33.5-5,AXE,0,'collier',base_);
+  box(10,4.6,14,M.shell,s*33.5,54.2,0,'collier',base_);
+  const wg=new T.Group();wg.position.set(s*90,AXE,0);base_.add(wg);
+  const prof=[[23.2,-13],[28.8,-13],[31.2,-12],[32.5,-9],[32.5,9],[31.2,12],[28.8,13],[23.2,13]].map(p=>new T.Vector2(p[0],p[1]));
   const tg=new T.LatheGeometry(prof,64);tg.rotateZ(PI/2);put(tg,M.tire,0,0,0,'roue',wg);
-  for(const o of[-5,5]){const tor=new T.TorusGeometry(35.05,.7,6,72);tor.rotateY(PI/2);put(tor,M.dark,o,0,0,'roue',wg)}
-  const rs=new T.Shape();rs.absarc(0,0,25,0,PI*2,false);hC(rs,0,0,20.5);const rg=ext(rs,22);rg.rotateY(PI/2);rg.translate(-11,0,0);put(rg,M.shell,0,0,0,'roue',wg);
-  for(let i=0;i<5;i++){const a=i*PI*2/5+.3;const sp=box(4,14,5,M.shell,s*6,13*Math.cos(a),13*Math.sin(a),'roue',wg);sp.rotation.x=a}
+  for(const o of[-5,5]){const tor=new T.TorusGeometry(R_ROUE+.05,.7,6,72);tor.rotateY(PI/2);put(tor,M.dark,o,0,0,'roue',wg)}
+  const rs=new T.Shape();rs.absarc(0,0,23.2,0,PI*2,false);hC(rs,0,0,19);const rg=ext(rs,22);rg.rotateY(PI/2);rg.translate(-11,0,0);put(rg,M.shell,0,0,0,'roue',wg);
+  for(let i=0;i<5;i++){const a=i*PI*2/5+.3;const sp=box(4,14,5,M.shell,s*6,12*Math.cos(a),12*Math.sin(a),'roue',wg);sp.rotation.x=a}
   cyl('x',7,16,M.acc,s*2,0,0,'roue',wg,24);cyl('x',4,2,M.dark,s*10.5,0,0,'roue',wg,6);
   // pare-chocs TPU
   side(poly([[50,56],[50,27],[30,10.5],[14,10.5],[14,16],[28,16],[44,29],[44,56]].map(([u,v])=>[s*u,v])),142,71,M.tpuD,'parechoc',base_);
@@ -322,14 +326,14 @@ const railScrews=(y,zs)=>{for(const x of[68,-68])for(const z of zs)cyl('y',2.8,1
  for(const x of[41,-41])for(const z of[26,-26])hC(s,x,-z,1.4);
  for(const x of[68,-68])for(const z of[-30,0,30])hC(s,x,-z,1.7);
  for(const x of[35,-35])hC(s,x,0,1.7);for(const x of[50,-50])hRR(s,x,0,6,24,3);for(const x of[60,-60])for(const z of[18,-18])hH(s,x,-z,5);
- plate(s,3,M.deck,52,'plateau1',inner);railScrews(54.3,[-30,0,30])}
-for(const x of[41,-41])for(const z of[26,-26])cyl('y',2.5,8,M.nylon,x,57.5,z,'pcb',inner,6);
+ plate(s,3,M.deck,52+DY1,'plateau1',inner);railScrews(54.3+DY1,[-30,0,30])}
+for(const x of[41,-41])for(const z of[26,-26])cyl('y',2.5,8,M.nylon,x,57.5+DY1,z,'pcb',inner,6);
 const pcbT=tex(900,600,(g,w,h)=>{g.fillStyle='#121519';g.fillRect(0,0,w,h);g.strokeStyle='#1e2c27';g.lineWidth=6;
  for(let i=0;i<13;i++){const y=60+i*38,k=(i*97)%260;g.beginPath();g.moveTo(70,y);g.lineTo(300+k,y);g.lineTo(330+k,y+28);g.lineTo(830,y+28);g.stroke()}
  g.strokeStyle='#c8a048';g.lineWidth=3;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#c8a048';for(const[a,b]of[[40,40],[860,40],[40,560],[860,560]]){g.beginPath();g.arc(a,b,22,0,7);g.fill()}
  g.fillStyle='#e9e6dc';g.font='600 22px "IBM Plex Sans",sans-serif';g.fillText('LE-GUILY · CARTE PORTEUSE v1',300,590)});
-{const pm=M.pcb,pt=mat(0xffffff,.5,0,{map:pcbT});const o=new T.Mesh(new T.BoxGeometry(90,1.6,60),[pm,pm,pt,pm,pm,pm]);o.position.set(0,62.3,0);reg(o,'pcb');inner.add(o)}
-const y0=63.1;
+{const pm=M.pcb,pt=mat(0xffffff,.5,0,{map:pcbT});const o=new T.Mesh(new T.BoxGeometry(90,1.6,60),[pm,pm,pt,pm,pm,pm]);o.position.set(0,62.3+DY1,0);reg(o,'pcb');inner.add(o)}
+const y0=63.1+DY1;
 for(const x of[-25,0,25]){box(20,9,9,M.dark,x,y0+4.5,22.5,'ext',inner);box(14,1,4,M.alu,x,y0+9.2,22.5,'ext',inner)}
 for(const z of[11.7,-8.7])box(48,8.5,2.5,M.dark,-10,y0+4.25,z,'weact',inner);
 box(55,1.6,23,M.blue,-10,y0+9.3,1.5,'weact',inner);box(7,1,7,M.dark,-6,y0+10.6,1.5,'weact',inner);box(7.5,3.2,9,M.alu,-35,y0+11.7,1.5,'weact',inner);
@@ -350,7 +354,7 @@ const bbT=tex(820,550,(g,w,h)=>{g.fillStyle='#f4f3ee';g.fillRect(0,0,w,h);g.fill
 for(const z of[11.43,-11.43])box(48,2.5,2.5,M.dark,5,106.25,z,'esp',inner);
 box(55,1.6,28,M.pcb,5,108.3,0,'esp',inner);box(25.5,3.2,18,M.alu,19.75,110.7,0,'esp',inner);box(6,3,8,M.alu,-20.5,110.6,0,'esp',inner);
 tube([[-28,105.2,16],[-26,110,16],[-22,105.2,16]],.8,M.wR,'fils',inner);tube([[-30,105.2,-16],[-25,111,-16],[-18,105.2,-16]],.8,M.wK,'fils',inner);tube([[34,105.2,-14],[36,111,-20],[38,105.2,-25]],.8,M.wG,'fils',inner);
-[[M.wY,0],[M.wG,1.8],[M.wB,3.6],[M.wK,5.4]].forEach(([m,o])=>tube([[21+o,y0+9.5,22],[38+o*.3,76,26],[52,84,10-o],[54,95,-o],[54,100,-6-o],[44,105,-10],[30-o,105.6,-11.4]],.8,m,'fils',wires));
+[[M.wY,0],[M.wG,1.8],[M.wB,3.6],[M.wK,5.4]].forEach(([m,o])=>tube([[21+o,y0+9.5,22],[38+o*.3,80,26],[52,84,10-o],[54,95,-o],[54,100,-6-o],[44,105,-10],[30-o,105.6,-11.4]],.8,m,'fils',wires));
 
 /* ---------- ÉTAGE 3 ---------- */
 {const s=cham(142,84,6);for(const x of range(-60,60,10))for(const z of[36,-36])hC(s,x,-z,1.7);for(const x of[68,-68])for(const z of[-30,30])hC(s,x,-z,1.7);hRR(s,-56,0,6,20,3);plate(s,3,M.deck,138,'plateau3',inner);railScrews(140.3,[-30,30])}
@@ -360,7 +364,7 @@ const batT=tex(1050,340,(g,w,h)=>{g.fillStyle='#1f2633';g.fillRect(0,0,w,h);g.fi
 {const bm=mat(0x1f2633,.55),lm=mat(0xffffff,.55,0,{map:batT});const o=new T.Mesh(new T.BoxGeometry(105,25,34),[bm,bm,lm,bm,lm,lm]);o.position.set(0,154,0);reg(o,'batterie');inner.add(o)}
 box(8,8,16,M.yel,-40,147,-30,'xt60',inner);
 tube([[-38,152,-17],[-38,151,-20],[-39,148,-22]],1.4,M.wR,'xt60',inner);tube([[-42,150,-17],[-42,149,-20],[-41,146,-22]],1.4,M.wK,'xt60',inner);
-tube([[-40,147,-38],[-52,144,-36],[-56,141,-8],[-56,130,0],[-55,96,0],[-53,80,-6],[-50,67,-14],[-44,y0+3,-20]],1.4,M.wR,'fils',wires);
+tube([[-40,147,-38],[-52,144,-36],[-56,141,-8],[-56,130,0],[-55,96,0],[-53,80,-6],[-50,76,-14],[-44,y0+3,-20]],1.4,M.wR,'fils',wires);
 
 /* ---------- PLATEAU MODULES + ÉPAULE ---------- */
 {const s=cham(142,84,6);for(const x of range(-60,60,10))for(const z of[-36,-30,-20,-10,0,10,20,30,36])hC(s,x,-z,1.7);plate(s,3,M.deck,176,'chapeau',inner);railScrews(178.3,[-30,30])}
