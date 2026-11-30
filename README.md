@@ -8,6 +8,19 @@ L'architecture du robot est pensée pour être **modulaire et évolutive**. Le r
 
 ---
 
+[![Site](https://github.com/The-Guily/Le-Guily/actions/workflows/site.yml/badge.svg)](https://github.com/The-Guily/Le-Guily/actions/workflows/site.yml)
+
+## Liens utiles
+
+| | Lien |
+|---|---|
+| **Tableau de bord du robot** (Bluetooth : Chrome ou Edge) | [the-guily.github.io/Le-Guily/tableau-de-bord](https://the-guily.github.io/Le-Guily/tableau-de-bord/) |
+| **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
+
+Ces pages sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
+
+---
+
 ## Équipe
 
 | Membre | Rôle | Dossier |
