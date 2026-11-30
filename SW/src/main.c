@@ -1,15 +1,13 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Point d'entrée du firmware.
  *
- *  Fichier : main.c
- *  Rôle    : Point d'entrée du firmware (Zephyr RTOS - STM32WB55)
+ * Initialise les drivers (batterie, encodeurs, BLE, IMU). Les threads
+ * démarrent ensuite tout seuls, sans être lancés depuis main().
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #include "include.h"

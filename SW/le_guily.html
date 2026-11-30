@@ -419,6 +419,7 @@ footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 1
           <div class="hint3d">
             <span>Glisse pour tourner · molette pour zoomer</span>
             <button class="btn" id="camFollow" style="padding:4px 10px;font-size:12px">Caméra : suit le robot</button>
+            <button class="btn" id="armToggle" style="padding:4px 10px;font-size:12px">Bras : replié</button>
           </div>
         </div>
         <svg id="robotSvg" viewBox="0 0 480 300" role="img" aria-label="Représentation du robot en temps réel">
@@ -1526,59 +1527,249 @@ function init3D() {
     return m;
   }
 
-  /* construit le robot avec les dimensions des réglages */
+  /* ======================================================================
+   *  Modèle 3D détaillé de Le-Guily
+   *  Repris de Meca/Le-Guily en 3D.html (même géométrie, mêmes couleurs).
+   *
+   *  Le modèle est dessiné en MILLIMÈTRES dans le repère de la page Meca :
+   *    +z = avant du robot, +y = haut, x = axe des roues,
+   *    axe des roues à 35 mm du sol, roues à ±90 mm du centre.
+   *  build() le convertit ensuite dans le repère de cette page
+   *  (MÈTRES, +x = avant, z = axe des roues).
+   * ====================================================================== */
+  const BRAS_DEPLOYE = false;   /* true : bras tendu vers l'avant ; false : replié le long du flanc */
+  let epaule = null, coude = null;          /* articulations du bras (remplies par build) */
+  let brasPos = BRAS_DEPLOYE ? 1 : 0;       /* position affichée : 0 = replié, 1 = déployé */
+  let brasCible = brasPos;                  /* position demandée par le bouton */
+  const AXE_MM = 35;            /* hauteur de l'axe des roues dans le modèle (mm) */
+  const DEMI_VOIE_MM = 90;      /* distance centre du robot -> milieu d'une roue (mm) */
+  const ROUE_MODELE_MM = 70;    /* diamètre des roues dessinées dans le modèle (mm) */
+
+  /* matOeil et matLed : matériaux de la page, recolorés à chaque image par draw() */
+  function modeleLeGuily(matOeil, matLed) {
+    const T = THREE, PI = Math.PI;   /* T local : ne touche pas à l'objet T des mesures */
+
+    /* ---- matériaux ---- */
+    const mat = (c, r = .6, m = 0, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, o));
+    const M = {
+      shell: mat(0xe9ebee, .42), shellD: mat(0xe9ebee, .42, 0, { side: T.DoubleSide }), hatch: mat(0xd3d8de, .5),
+      deck: mat(0x2a2f37, .65), acc: mat(0xff5a1f, .35, .35), alu: mat(0xb2b8c0, .35, .55), steel: mat(0x9097a0, .3, .65),
+      dark: mat(0x1c1f24, .7), tire: mat(0x141518, .92), tpu: mat(0x2b2f36, .85), tpuD: mat(0x2b2f36, .85, 0, { side: T.DoubleSide }),
+      pcb: mat(0x14171b, .5), blue: mat(0x1d3f7a, .5), white: mat(0xf1f0ea, .7), nylon: mat(0xe6e0cf, .6),
+      led: mat(0xff5a1f, .4, 0, { emissive: 0xff5a1f, emissiveIntensity: 1 }),
+      ledD: mat(0xff5a1f, .4, 0, { emissive: 0xff5a1f, emissiveIntensity: 1, side: T.DoubleSide }),
+      red: mat(0xc8312b, .55, 0, { emissive: 0xff2a10, emissiveIntensity: .8 }), green: mat(0x1f8a4c, .6),
+      yel: mat(0xf2c230, .5), sblue: mat(0x2f6fd6, .5),
+      wY: mat(0xf2c230, .6), wG: mat(0x2fae5c, .6), wB: mat(0x2f6fd6, .6), wR: mat(0xd6332b, .6), wK: mat(0x1a1a1a, .6),
+      glass: mat(0x0b0f14, .08, .3, { transparent: true, opacity: .5 }),
+    };
+    const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; };
+
+    /* ---- petites fonctions de construction (identiques à la page Meca) ---- */
+    const reg = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
+    const put = (geo, m, x, y, z, k, g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); reg(o); g.add(o); return o; };
+    const box = (w, h, d, m, x, y, z, k, g) => put(new T.BoxGeometry(w, h, d), m, x, y, z, k, g);
+    const cyl = (ax, r, l, m, x, y, z, k, g, seg = 32) => { const geo = new T.CylinderGeometry(r, r, l, seg); if (ax === 'x') geo.rotateZ(PI / 2); if (ax === 'z') geo.rotateX(PI / 2); return put(geo, m, x, y, z, k, g); };
+    const tube = (pts, r, m, k, g) => put(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 48, r, 8), m, 0, 0, 0, k, g);
+    const ext = (s, t) => new T.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 14 });
+    const poly = (pts) => { const s = new T.Shape(); pts.forEach(([u, v], i) => (i ? s.lineTo(u, v) : s.moveTo(u, v))); s.closePath(); return s; };
+    const rr = (p, x, y, w, h, r) => { const a = x - w / 2, b = y - h / 2, c = x + w / 2, d = y + h / 2; p.moveTo(a + r, b); p.lineTo(c - r, b); p.absarc(c - r, b + r, r, -PI / 2, 0, false); p.lineTo(c, d - r); p.absarc(c - r, d - r, r, 0, PI / 2, false); p.lineTo(a + r, d); p.absarc(a + r, d - r, r, PI / 2, PI, false); p.lineTo(a, b + r); p.absarc(a + r, b + r, r, PI, PI * 1.5, false); return p; };
+    const hC = (s, x, y, r) => { const p = new T.Path(); p.absarc(x, y, r, 0, PI * 2, true); s.holes.push(p); };
+    const hRR = (s, x, y, w, h, r) => s.holes.push(rr(new T.Path(), x, y, w, h, r));
+    const hH = (s, x, y, r) => { const p = new T.Path(); for (let i = 0; i < 6; i++) { const a = PI / 6 + i * PI / 3; i ? p.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : p.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); } p.closePath(); s.holes.push(p); };
+    const cham = (w, d, c) => { const a = w / 2, b = d / 2; return poly([[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]); };
+    const plate = (s, t, m, y, k, g) => { const geo = ext(s, t); geo.rotateX(-PI / 2); geo.translate(0, -t / 2, 0); return put(geo, m, 0, y, 0, k, g); };
+    const side = (s, d, x0, m, k, g) => { const geo = ext(s, d); geo.rotateY(-PI / 2); return put(geo, m, x0, 0, 0, k, g); };
+    const range = (a, b, st) => { const r = []; for (let v = a; v <= b + 1e-6; v += st) r.push(v); return r; };
+    const arcBand = (sg, rO, rI) => { const p = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * PI / 2; p.push([sg * (18 + rO * Math.cos(a)), 175 + rO * Math.sin(a)]); } p.push([0, 175 + rO], [0, 175 + rI]); for (let i = 16; i >= 0; i--) { const a = i / 16 * PI / 2; p.push([sg * (18 + rI * Math.cos(a)), 175 + rI * Math.sin(a)]); } return poly(p); };
+
+    /* ---- groupes : « corps » = tout ce qui penche avec le robot (tout sauf les roues) ---- */
+    const corps = new T.Group();
+    const base_ = new T.Group(), inner = new T.Group(), front = new T.Group(), rear = new T.Group(), topG = new T.Group(), arm = new T.Group(), wires = new T.Group();
+    corps.add(base_, inner, front, rear, topG, arm, wires);
+    const yeux = [];
+    let ledEtat = null;
+
+    /* ---------- JOUES, MOTEURS, PARE-CHOCS ---------- */
+    for (const s of [1, -1]) {
+      const sh = new T.Shape(); sh.moveTo(-28, 12); sh.lineTo(28, 12); sh.lineTo(48, 28); sh.lineTo(48, 175); sh.absarc(18, 175, 30, 0, PI / 2, false); sh.lineTo(-18, 205); sh.absarc(-18, 175, 30, PI / 2, PI, false); sh.lineTo(-48, 28); sh.closePath();
+      hC(sh, 0, 35, 4.5); hC(sh, 8.5, 35, 1.6); hC(sh, -8.5, 35, 1.6); if (s > 0) hC(sh, -10, 189, 7);
+      side(sh, 4, s > 0 ? 75 : -71, M.shell, 'joue', base_);
+      for (const y of [49, 92, 135, 173]) box(5, 3, 72, M.shell, s * 68.5, y, 0, 'joue', base_);
+      const ys = s > 0 ? range(90, 150, 10) : range(90, 170, 10);
+      for (const y of ys) for (const z of range(-30, 30, 10)) cyl('x', 1.8, .6, M.dark, s * 75.3, y, z, 'joue', base_, 10);
+      cyl('x', 12.5, 21, M.alu, s * 60.5, 35, 0, 'moteur', base_);
+      cyl('x', 12.2, 30, M.steel, s * 35, 35, 0, 'moteur', base_);
+      cyl('x', 13, 1.6, M.green, s * 20.3, 35, 0, 'moteur', base_);
+      cyl('x', 12.5, 8, M.dark, s * 15.5, 35, 0, 'moteur', base_);
+      box(4, 3, 8, M.wR, s * 10.5, 38, 3, 'moteur', base_);
+      cyl('x', 2, 20, M.steel, s * 81, 35, 0, 'moteur', base_, 16);
+      const an = new T.Shape(); an.absarc(0, 0, 14.5, 0, PI * 2, false); hC(an, 0, 0, 12.3); const ag = ext(an, 10); ag.rotateY(PI / 2); put(ag, M.shell, s * 35 - 5, 35, 0, 'collier', base_);
+      box(10, 4.5, 14, M.shell, s * 35, 48.25, 0, 'collier', base_);
+      side(poly([[50, 56], [50, 27], [30, 10.5], [14, 10.5], [14, 16], [28, 16], [44, 29], [44, 56]].map(([u, v]) => [s * u, v])), 142, 71, M.tpuD, 'parechoc', base_);
+    }
+    {
+      const lt = tex(640, 100, (g) => { g.fillStyle = '#2a2f37'; g.font = '700 78px "Chakra Petch",sans-serif'; g.textBaseline = 'middle'; g.fillText('LE-GUILY', 8, 52); g.fillStyle = '#ff5a1f'; g.fillRect(450, 40, 180, 22); });
+      const lg = new T.PlaneGeometry(64, 10); lg.rotateY(-PI / 2);
+      const lm = new T.Mesh(lg, new T.MeshBasicMaterial({ map: lt, transparent: true })); lm.position.set(-75.35, 182, 0); base_.add(lm);
+    }
+
+    /* ---------- ÉTAGE 1 : plateau + PCB ---------- */
+    const railScrews = (y, zs) => { for (const x of [68, -68]) for (const z of zs) cyl('y', 2.8, 1.6, M.steel, x, y, z, 'joue', inner, 16); };
+    {
+      const s = cham(142, 84, 6);
+      for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7);
+      for (const x of [41, -41]) for (const z of [26, -26]) hC(s, x, -z, 1.4);
+      for (const x of [68, -68]) for (const z of [-30, 0, 30]) hC(s, x, -z, 1.7);
+      for (const x of [35, -35]) hC(s, x, 0, 1.7); for (const x of [50, -50]) hRR(s, x, 0, 6, 24, 3); for (const x of [60, -60]) for (const z of [18, -18]) hH(s, x, -z, 5);
+      plate(s, 3, M.deck, 52, 'plateau1', inner); railScrews(54.3, [-30, 0, 30]);
+    }
+    for (const x of [41, -41]) for (const z of [26, -26]) cyl('y', 2.5, 8, M.nylon, x, 57.5, z, 'pcb', inner, 6);
+    const pcbT = tex(900, 600, (g, w, h) => {
+      g.fillStyle = '#121519'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1e2c27'; g.lineWidth = 6;
+      for (let i = 0; i < 13; i++) { const y = 60 + i * 38, k = (i * 97) % 260; g.beginPath(); g.moveTo(70, y); g.lineTo(300 + k, y); g.lineTo(330 + k, y + 28); g.lineTo(830, y + 28); g.stroke(); }
+      g.strokeStyle = '#c8a048'; g.lineWidth = 3; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#c8a048';
+      for (const [a, b] of [[40, 40], [860, 40], [40, 560], [860, 560]]) { g.beginPath(); g.arc(a, b, 22, 0, 7); g.fill(); }
+      g.fillStyle = '#e9e6dc'; g.font = '600 22px "IBM Plex Sans",sans-serif'; g.fillText('LE-GUILY · CARTE PORTEUSE v1', 300, 590);
+    });
+    { const pm = M.pcb, pt = mat(0xffffff, .5, 0, { map: pcbT }); const o = new T.Mesh(new T.BoxGeometry(90, 1.6, 60), [pm, pm, pt, pm, pm, pm]); o.position.set(0, 62.3, 0); reg(o); inner.add(o); }
+    const y0 = 63.1;
+    for (const x of [-25, 0, 25]) { box(20, 9, 9, M.dark, x, y0 + 4.5, 22.5, 'ext', inner); box(14, 1, 4, M.alu, x, y0 + 9.2, 22.5, 'ext', inner); }
+    for (const z of [11.7, -8.7]) box(48, 8.5, 2.5, M.dark, -10, y0 + 4.25, z, 'weact', inner);
+    box(55, 1.6, 23, M.blue, -10, y0 + 9.3, 1.5, 'weact', inner); box(7, 1, 7, M.dark, -6, y0 + 10.6, 1.5, 'weact', inner); box(7.5, 3.2, 9, M.alu, -35, y0 + 11.7, 1.5, 'weact', inner);
+    cyl('y', 1.2, .8, M.led, 8, y0 + 10.5, -6, 'weact', inner, 10);
+    box(25.4, 1.6, 17.8, M.blue, 31, y0 + 3.8, 1.5, 'imu', inner); box(3, 1, 2.5, M.dark, 31, y0 + 5.1, 1.5, 'imu', inner); for (const x of [21, 41]) box(4, 3, 6, M.white, x, y0 + 6, 1.5, 'imu', inner);
+    for (const x of [3.5, 30.5]) { box(25, 1.6, 20, M.blue, x, y0 + 3.8, -20, 'drv', inner); box(5, 1.2, 5, M.dark, x, y0 + 5.2, -17, 'drv', inner); for (const o of [-6, 6]) box(10, 8, 7, M.green, x + o, y0 + 8.6, -26, 'drv', inner); }
+    box(22, 1.6, 17, M.blue, -23, y0 + 3.8, -20, 'buck', inner); box(7, 4, 7, M.dark, -27, y0 + 6.6, -20, 'buck', inner); box(4, 3, 4, M.sblue, -16, y0 + 6.1, -16, 'buck', inner);
+    box(8, 6, 14, M.dark, -40, y0 + 3, -20, 'fuse', inner); box(4, 5, 10, M.wR, -40, y0 + 8.5, -20, 'fuse', inner);
+    for (const z of [-4, 8]) box(6, 7, 10, M.white, -42, y0 + 3.5, z, 'jst', inner);
+
+    /* ---------- ÉTAGE 2 : breadboard + ESP32 ---------- */
+    { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [68, -68]) for (const z of [-30, 30]) hC(s, x, -z, 1.7); for (const x of [54, -54]) hRR(s, x, 0, 8, 36, 4); plate(s, 3, M.deck, 95, 'plateau2', inner); railScrews(97.3, [-30, 30]); }
+    const bbT = tex(820, 550, (g, w) => {
+      g.fillStyle = '#f4f3ee'; g.fillRect(0, 0, w, 550); g.fillStyle = '#d7d5cc'; g.fillRect(0, 262, w, 26);
+      const x0 = (w - 29 * 25.4) / 2, rows = []; for (let k = 0; k < 5; k++) rows.push(275 - 38.1 - k * 25.4, 275 + 38.1 + k * 25.4);
+      g.fillStyle = '#3b3b3b'; for (let i = 0; i < 30; i++) { const x = x0 + i * 25.4; for (const y of rows) g.fillRect(x - 5, y - 5, 10, 10); if (i % 6 !== 5) for (const y of [40, 65.4, 485, 510.4]) g.fillRect(x - 5, y - 5, 10, 10); }
+      g.fillStyle = '#d6332b'; g.fillRect(20, 20, w - 40, 4); g.fillRect(20, 532, w - 40, 4); g.fillStyle = '#2f6fd6'; g.fillRect(20, 84, w - 40, 4); g.fillRect(20, 466, w - 40, 4);
+    });
+    { const wm = M.white, tm = mat(0xffffff, .7, 0, { map: bbT }); const o = new T.Mesh(new T.BoxGeometry(82, 8.5, 55), [wm, wm, tm, wm, wm, wm]); o.position.set(0, 100.75, 0); reg(o); inner.add(o); }
+    for (const z of [11.43, -11.43]) box(48, 2.5, 2.5, M.dark, 5, 106.25, z, 'esp', inner);
+    box(55, 1.6, 28, M.pcb, 5, 108.3, 0, 'esp', inner); box(25.5, 3.2, 18, M.alu, 19.75, 110.7, 0, 'esp', inner); box(6, 3, 8, M.alu, -20.5, 110.6, 0, 'esp', inner);
+    tube([[-28, 105.2, 16], [-26, 110, 16], [-22, 105.2, 16]], .8, M.wR, 'fils', inner); tube([[-30, 105.2, -16], [-25, 111, -16], [-18, 105.2, -16]], .8, M.wK, 'fils', inner); tube([[34, 105.2, -14], [36, 111, -20], [38, 105.2, -25]], .8, M.wG, 'fils', inner);
+    [[M.wY, 0], [M.wG, 1.8], [M.wB, 3.6], [M.wK, 5.4]].forEach(([m, o]) => tube([[21 + o, y0 + 9.5, 22], [38 + o * .3, 76, 26], [52, 84, 10 - o], [54, 95, -o], [54, 100, -6 - o], [44, 105, -10], [30 - o, 105.6, -11.4]], .8, m, 'fils', wires));
+
+    /* ---------- ÉTAGE 3 : batterie ---------- */
+    { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [68, -68]) for (const z of [-30, 30]) hC(s, x, -z, 1.7); hRR(s, -56, 0, 6, 20, 3); plate(s, 3, M.deck, 138, 'plateau3', inner); railScrews(140.3, [-30, 30]); }
+    box(111, 2, 42, M.tpu, 0, 140.5, 0, 'batterie', inner); for (const x of [56.5, -56.5]) box(3, 9, 42, M.tpu, x, 146, 0, 'batterie', inner); box(111, 9, 2, M.tpu, 0, 146, 21, 'batterie', inner);
+    const batT = tex(1050, 340, (g, w, h) => { g.fillStyle = '#1f2633'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a1f'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillStyle = '#e9ecf1'; g.font = '700 64px "Chakra Petch",sans-serif'; g.fillText('LiPo 3S', 60, 150); g.font = '500 40px "IBM Plex Sans",sans-serif'; g.fillText('11,1 V · 2200 mAh', 60, 230); });
+    { const bm = mat(0x1f2633, .55), lm = mat(0xffffff, .55, 0, { map: batT }); const o = new T.Mesh(new T.BoxGeometry(105, 25, 34), [bm, bm, lm, bm, lm, lm]); o.position.set(0, 154, 0); reg(o); inner.add(o); }
+    box(8, 8, 16, M.yel, -40, 147, -30, 'xt60', inner);
+    tube([[-38, 152, -17], [-38, 151, -20], [-39, 148, -22]], 1.4, M.wR, 'xt60', inner); tube([[-42, 150, -17], [-42, 149, -20], [-41, 146, -22]], 1.4, M.wK, 'xt60', inner);
+    tube([[-40, 147, -38], [-52, 144, -36], [-56, 141, -8], [-56, 130, 0], [-55, 96, 0], [-53, 80, -6], [-50, 67, -14], [-44, y0 + 3, -20]], 1.4, M.wR, 'fils', wires);
+
+    /* ---------- PLATEAU MODULES + BRAS D'ÉPAULE ---------- */
+    { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [-36, -30, -20, -10, 0, 10, 20, 30, 36]) hC(s, x, -z, 1.7); plate(s, 3, M.deck, 176, 'chapeau', inner); railScrews(178.3, [-30, 30]); }
+    cyl('y', 4, 25, M.shell, -48, 190, 0, 'poignee', inner, 16);
+    box(36, 1.6, 44, M.tpu, 52.5, 178.3, 0, 'mg', arm);
+    box(37, 19.7, 40.7, M.dark, 52.5, 189, 0, 'mg', arm); box(2.5, 19.7, 54, M.dark, 61, 189, 0, 'mg', arm);
+    box(8, 3.6, 8, M.shell, 48, 200.7, 0, 'poignee', arm);
+    cyl('x', 3, 6, M.steel, 74, 189, -10, 'mg', arm, 16);
+    const S = new T.Group(); S.position.set(0, 189, -10); arm.add(S);   /* épaule */
+    const stadium = (L, r, slot) => {
+      const s = new T.Shape(); s.moveTo(0, -r); s.lineTo(L, -r); s.absarc(L, 0, r, -PI / 2, PI / 2, false); s.lineTo(0, r); s.absarc(0, 0, r, PI / 2, PI * 1.5, false);
+      if (slot) { const p = new T.Path(); p.moveTo(slot[0], -slot[2]); p.lineTo(slot[1], -slot[2]); p.absarc(slot[1], 0, slot[2], -PI / 2, PI / 2, false); p.lineTo(slot[0], slot[2]); p.absarc(slot[0], 0, slot[2], PI / 2, PI * 1.5, false); s.holes.push(p); }
+      return s;
+    };
+    const link = (L, r, t, x1, m, g, slot) => { const geo = ext(stadium(L, r, slot), t); geo.rotateY(-PI / 2); return put(geo, m, x1 + t, 0, 0, 'bras', g); };
+    cyl('x', 10, 2.5, M.alu, 77.75, 0, 0, 'mg', S);
+    link(72, 11, 6, 79, M.shell, S, [20, 52, 4]);
+    cyl('x', 13, 3, M.acc, 86.5, 0, 0, 'bras', S, 40); cyl('x', 6, .8, M.dark, 88.3, 0, 0, 'bras', S, 24);
+    box(14, 18, 30, M.shell, 92, 0, 72, 'bras', S); cyl('x', 9.5, 1, M.acc, 99.3, 0, 72, 'bras', S, 32);
+    const F = new T.Group(); F.position.set(0, 0, 72); S.add(F);           /* coude */
+    link(55, 8, 5, 99, M.shell, F, [16, 38, 3]);
+    cyl('x', 7, 2, M.acc, 105, 0, 0, 'bras', F, 24);
+    box(12, 16, 14, M.shell, 98, 0, 59, 'bras', F);
+    for (const o of [-6, 6]) { box(4, 3, 22, M.acc, 98, o, 76, 'bras', F); box(4.4, 3.4, 6, M.dark, 98, o, 85, 'bras', F); }
+    S.rotation.x = BRAS_DEPLOYE ? 0.3 : PI / 2;
+    F.rotation.x = BRAS_DEPLOYE ? -0.55 : -PI + 0.15;
+
+    /* ---------- COQUES ---------- */
+    { const s = poly([[-69.5, 56], [69.5, 56], [69.5, 175], [-69.5, 175]]); hRR(s, 0, 104, 104, 72, 8); for (const x of [13, -13]) hC(s, x, 156, 8.4); hC(s, 0, 156, 2); hC(s, 0, 168, 3); put(ext(s, 2.5), M.shell, 0, 0, 45.5, 'coqueAV', front); }
+    side(arcBand(1, 30, 27.5), 139, 69.5, M.shellD, 'coqueAV', front);
+    { const g = new T.Mesh(new T.BoxGeometry(108, 76, 2), M.glass); g.position.set(0, 104, 44.5); front.add(g); }
+    for (const x of [13, -13]) { const t = new T.Mesh(new T.TorusGeometry(9.6, 1.1, 10, 40), M.acc); t.position.set(x, 156, 48.2); reg(t); front.add(t); }
+    ledEtat = cyl('z', 1.8, .6, matLed, 0, 156, 47.6, 'led', front, 12);   /* LED d'état (couleur pilotée par draw) */
+    for (const s of [1, -1]) {
+      box(1.5, 119, 2.5, M.led, s * 70.25, 115.5, 46.75, 'led', front); side(arcBand(1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.ledD, 'led', front);
+      box(1.5, 119, 2.5, M.tpu, s * 70.25, 115.5, -46.75, 'led', rear); side(arcBand(-1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.tpuD, 'led', rear);
+    }
+    { const s = poly([[-69.5, 56], [69.5, 56], [69.5, 175], [-69.5, 175]]); hRR(s, 0, 149, 114, 42, 6); for (let i = 0; i < 5; i++) hRR(s, 0, 72 + i * 7, 70, 3, 1.5); hRR(s, 0, 116, 80, 3, 1.5); put(ext(s, 2.5), M.shell, 0, 0, -48, 'coqueAR', rear); }
+    side(arcBand(-1, 30, 27.5), 139, 69.5, M.shellD, 'coqueAR', rear);
+    box(78, 2.4, 1, M.red, 0, 116, -45, 'led', rear);
+    put(ext(rr(new T.Shape(), 0, 149, 113, 41, 5), 2.5), M.hatch, 0, 0, -48.2, 'trappe', rear);
+    box(22, 3, 1, M.dark, 0, 165, -48.6, 'trappe', rear); for (const x of [-50, 50]) for (const y of [134, 164]) cyl('z', 3, .4, M.alu, x, y, -48.4, 'trappe', rear, 16);
+
+    /* HC-SR04 : ses deux cylindres sont les yeux (couleur + clignement pilotés par draw) */
+    box(45, 20, 1.6, M.blue, 0, 156, 43.4, 'hc', inner);
+    for (const x of [13, -13]) { cyl('z', 8, 3.8, M.alu, x, 156, 46.1, 'hc', inner); yeux.push(cyl('z', 7.4, .4, matOeil, x, 156, 48.05, 'hc', inner)); }
+
+    /* poignée */
+    { const s = rr(new T.Shape(), 0, 212.5, 116, 15, 7); hRR(s, 0, 212, 76, 6, 3); put(ext(s, 18), M.tpu, 0, 0, -9, 'poignee', topG); }
+    for (const x of [48, -48]) { cyl('y', 5.5, 4, M.acc, x, 222, 0, 'poignee', topG, 14); cyl('y', 2.2, 1, M.dark, x, 224.2, 0, 'poignee', topG, 6); }
+
+    /* ---------- ROUE (fabriquée à la demande, centrée sur son axe) ---------- */
+    function roue(s) {
+      const wg = new T.Group();
+      const prof = [[25, -13], [31, -13], [33.6, -12], [35, -9], [35, 9], [33.6, 12], [31, 13], [25, 13]].map((p) => new T.Vector2(p[0], p[1]));
+      const tg = new T.LatheGeometry(prof, 64); tg.rotateZ(PI / 2); put(tg, M.tire, 0, 0, 0, 'roue', wg);
+      for (const o of [-5, 5]) { const tor = new T.TorusGeometry(35.05, .7, 6, 72); tor.rotateY(PI / 2); put(tor, M.dark, o, 0, 0, 'roue', wg); }
+      const rs = new T.Shape(); rs.absarc(0, 0, 25, 0, PI * 2, false); hC(rs, 0, 0, 20.5); const rg = ext(rs, 22); rg.rotateY(PI / 2); rg.translate(-11, 0, 0); put(rg, M.shell, 0, 0, 0, 'roue', wg);
+      for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5 + .3; const sp = box(4, 14, 5, M.shell, s * 6, 13 * Math.cos(a), 13 * Math.sin(a), 'roue', wg); sp.rotation.x = a; }
+      cyl('x', 7, 16, M.acc, s * 2, 0, 0, 'roue', wg, 24); cyl('x', 4, 2, M.dark, s * 10.5, 0, 0, 'roue', wg, 6);
+      return wg;
+    }
+
+    return { corps, roue, yeux, led: ledEtat, epaule: S, coude: F };
+  }
+
+  /* construit le robot (modèle détaillé) avec le diamètre de roue des réglages */
   function build() {
     robot.clear();
-    eyes = [];
-    const r = settings.wheelDiam / 2000;
-    const B = settings.wheelbase / 1000;
-    const W = Math.max(0.04, B - 0.03);         /* largeur du châssis */
-    const D = 0.05, H = 0.2;                    /* profondeur, hauteur */
+    const r = settings.wheelDiam / 2000;            /* rayon de roue (m) */
     wheelR_m = r;
+    const kRoue = settings.wheelDiam / ROUE_MODELE_MM;
 
-    /* corps : pivote autour de l'axe des roues */
+    const mdl = modeleLeGuily(M.eye, M.led);
+    eyes = mdl.yeux;
+    led = mdl.led;
+    epaule = mdl.epaule;
+    coude = mdl.coude;
+
+    /* corps : pivote autour de l'axe des roues.
+       mm -> m (échelle 0.001) ; rotation d'1/4 de tour : l'avant du modèle (+z) devient +x ;
+       on descend de 35 mm pour que l'axe des roues du modèle tombe sur le pivot. */
     body = new THREE.Group();
     body.position.y = r;
     robot.add(body);
-    body.add(box(D, H, W, M.chassis, 0, H / 2 - 0.012, 0));
-    body.add(box(0.004, 0.06, W * 0.7, M.board, D / 2 + 0.002, 0.11, 0));
-    body.add(box(0.006, 0.018, 0.018, M.chip, D / 2 + 0.005, 0.11, 0));
-    body.add(box(0.02, 0.04, W * 0.6, M.pack, -D / 2 - 0.01, 0.05, 0));
-    led = new THREE.Mesh(new THREE.SphereGeometry(0.005, 12, 12), M.led);
-    led.position.set(D / 2 + 0.005, 0.135, W * 0.25);
-    body.add(led);
+    mdl.corps.scale.setScalar(0.001);
+    mdl.corps.rotation.y = Math.PI / 2;
+    mdl.corps.position.y = -AXE_MM / 1000;
+    body.add(mdl.corps);
 
-    /* tête + yeux (face avant = +x) */
-    const hw = Math.min(W * 0.95, 0.12), hd = 0.065, hh = 0.06;
-    body.add(box(hd, hh, hw, M.head, 0, H + hh / 2 - 0.008, 0));
-    for (const side of [-1, 1]) {
-      const e = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.022, 0.012), M.eye);
-      e.position.set(hd / 2 + 0.002, H + hh / 2 - 0.006, side * hw * 0.2);
-      body.add(e);
-      eyes.push(e);
-    }
-
-    /* roues */
-    const mkWheel = (z) => {
+    /* roues : hors du corps pour ne pas pencher avec lui.
+       Le côté +x du modèle devient -z ici, c'est-à-dire la gauche du robot. */
+    const mkWheel = (s) => {
       const g = new THREE.Group();
-      g.position.set(0, r, z);
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.026, 36), M.tire);
-      tire.rotation.x = Math.PI / 2;
-      tire.castShadow = true;
-      g.add(tire);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.66, r * 0.66, 0.028, 28), M.rim);
-      rim.rotation.x = Math.PI / 2;
-      g.add(rim);
-      for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) {   /* rayons : rendent la rotation visible */
-        const sp = new THREE.Mesh(new THREE.BoxGeometry(r * 1.25, 0.007, 0.03), M.tire);
-        sp.rotation.z = a;
-        g.add(sp);
-      }
+      g.position.set(0, r, -s * DEMI_VOIE_MM / 1000);
+      const w = mdl.roue(s);
+      w.scale.setScalar(0.001 * kRoue);
+      w.rotation.y = Math.PI / 2;
+      g.add(w);
       robot.add(g);
       return g;
     };
-    wheelL = mkWheel(-B / 2 - 0.013);   /* robot tourné vers +x : sa gauche est en -z */
-    wheelR = mkWheel(B / 2 + 0.013);
+    wheelL = mkWheel(1);
+    wheelR = mkWheel(-1);
   }
 
   function applyColors() {
@@ -1622,6 +1813,10 @@ function init3D() {
     view3d.follow = !view3d.follow;
     $('camFollow').textContent = view3d.follow ? 'Caméra : suit le robot' : 'Caméra : fixe';
   };
+  $('armToggle').onclick = () => {
+    brasCible = brasCible ? 0 : 1;
+    $('armToggle').textContent = brasCible ? 'Bras : déployé' : 'Bras : replié';
+  };
 
   new ResizeObserver(() => {
     const r = el.getBoundingClientRect();
@@ -1653,6 +1848,11 @@ function init3D() {
     /* rotation des roues */
     wheelL.rotation.z = -(d.dl / 1000) / wheelR_m;
     wheelR.rotation.z = -(d.dr / 1000) / wheelR_m;
+
+    /* bras : glisse doucement vers la position demandée */
+    brasPos += (brasCible - brasPos) * Math.min(1, dt * 4);
+    epaule.rotation.x = Math.PI / 2 + (0.3 - Math.PI / 2) * brasPos;
+    coude.rotation.x = (-Math.PI + 0.15) + (-0.55 + Math.PI - 0.15) * brasPos;
 
     /* yeux et LED */
     const fallen = T.state === 2 || T.state === 3;

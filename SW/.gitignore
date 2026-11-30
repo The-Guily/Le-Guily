@@ -2,3 +2,6 @@ build/
 build_*/
 .cache/
 .DS_Store
+
+# Documentation générée par Doxygen (make doc)
+/doc/

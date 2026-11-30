@@ -1,15 +1,10 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Priorités des threads Zephyr et taille de leur pile (plus le nombre est petit, plus le thread est prioritaire).
  *
- *  Fichier : priorities.h
- *  Rôle    : header de priorité
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #define PRIORITY_CONTROL         0
