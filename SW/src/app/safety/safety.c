@@ -1,15 +1,12 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Thread SAFETY
+ * 
+ * lit la tension de la batterie toutes les 500 ms et en calcule une moyenne glissante sur 10 mesures.
  *
- *  Fichier : safety.c
- *  Rôle    : Thread de sécurité de priorité 1
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #include <zephyr/kernel.h>

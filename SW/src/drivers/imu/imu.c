@@ -1,15 +1,12 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Driver IMU
+ * 
+ * vérifie que la centrale inertielle (sur bus SPI) est prête et lit ses 6 mesures.
  *
- *  Fichier : imu.c
- *  Rôle    : imu
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #include "imu.h"

@@ -38,7 +38,7 @@ TTY  = $(shell [ -t 0 ] && echo -it)
 EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
 
 .PHONY: help init up down check build rebuild flash clean menuconfig \
-        run_test shell control_robot ram_report rom_report
+        run_test shell control_robot ram_report rom_report doc
 
 help:
 	@echo "Le-Guily - commandes disponibles"
@@ -55,6 +55,7 @@ help:
 	@echo "  make clean          Supprimer les dossiers de build"
 	@echo "  make down           Arrêter et supprimer le conteneur"
 	@echo "  make control_robot  Ouvrir le tableau de bord Bluetooth"
+	@echo "  make doc            Générer la documentation Doxygen (SW/doc/html)"
 	@echo ""
 	@echo "Workspace Zephyr : $(WORKSPACE)"
 
@@ -93,6 +94,13 @@ flash:
 
 clean:
 	rm -rf $(BUILD_DIR) $(QEMU_BUILD_DIR)
+
+doc:
+	@command -v doxygen >/dev/null || { echo "❌ doxygen manquant : brew install doxygen"; exit 1; }
+	@rm -rf doc
+	@doxygen Doxyfile
+	@echo "Documentation : SW/doc/html/index.html"
+	@open doc/html/index.html 2>/dev/null || xdg-open doc/html/index.html 2>/dev/null || true
 
 menuconfig: check up
 	$(EXEC) west build -t menuconfig -d $(BUILD_DIR)

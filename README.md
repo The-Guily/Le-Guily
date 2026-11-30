@@ -8,6 +8,17 @@ L'architecture du robot est pensée pour être **modulaire et évolutive**. Le r
 
 ---
 
+## Équipe
+
+| Membre | Rôle | Dossier |
+|--------|------|---------|
+| Lucas | Software | `SW/` |
+| Joseph | Hardware | `HW/` |
+| Axel | Hardware | `HW/` |
+| Julien | Mécanique | `Meca/` |
+
+La **gestion de projet** (`Project_management/`) est assurée collectivement par l'ensemble du groupe.
+
 ## Projet
 
 **CESI A4 - SPI**
