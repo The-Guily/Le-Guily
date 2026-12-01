@@ -16,7 +16,7 @@
 
 int main(void) {
 
-    battery_init();
+    battery_init(); // batt
     encoder_init();
     ble_init();
     imu_init();
