@@ -14,8 +14,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
-int main(void)
-{
+int main(void) {
+
     battery_init();
     encoder_init();
     ble_init();
