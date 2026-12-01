@@ -1,16 +1,14 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Driver batterie
+ * 
+ * mesure de la tension par l'ADC.
  *
- *  Fichier : battery.h
- *  Rôle    : Mesure de la batterie
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
+#pragma once
 
 #include <stdint.h>
 

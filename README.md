@@ -4,9 +4,31 @@ Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI
 
 L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
 
-> Le détail du matériel (carte, alimentation, brochage, choix des composants) se trouve dans le [README hardware](HW/README.md). La liste des composants et leur coût sont dans la [BOM](Project_management/BOM_Le-Guily.xlsx).
+> Le détail du matériel (carte, alimentation, brochage, choix des composants) se trouve dans le [README hardware](HW/README.md). La liste des composants et leur coût sont dans la [BOM](Project_management/BOM/BOM_Le-Guily.xlsx).
 
 ---
+
+## Liens utiles
+
+| | Lien |
+|---|---|
+| **Tableau de bord du robot** (Bluetooth : Chrome ou Edge) | [the-guily.github.io/Le-Guily/tableau-de-bord](https://the-guily.github.io/Le-Guily/tableau-de-bord/) |
+| **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
+
+Ces pages sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
+
+---
+
+## Équipe
+
+| Membre | Rôle | Dossier |
+|--------|------|---------|
+| Lucas | Software | `SW/` |
+| Joseph | Hardware | `HW/` |
+| Axel | Hardware | `HW/` |
+| Julien | Mécanique | `Meca/` |
+
+La **gestion de projet** (`Project_management/`) est assurée collectivement par l'ensemble du groupe.
 
 ## Projet
 

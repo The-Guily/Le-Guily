@@ -1,15 +1,13 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Driver encodeurs
+ * 
+ * lit les deux décodeurs en quadrature (qdec0, qdec1) et 
+ * calcule la position et la vitesse filtrée des roues et du robot.
  *
- *  Fichier : encoder.c
- *  Rôle    : Encoder
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #include <zephyr/kernel.h>

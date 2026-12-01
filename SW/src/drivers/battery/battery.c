@@ -1,15 +1,13 @@
-/*
- * ============================================================================
- *  Le-Guily - Robot auto-équilibré à deux roues
- *  CESI A4 - Projet SPI
- * ============================================================================
+/**
+ * @file
+ * @brief  Driver batterie
+ * 
+ * configure le canal ADC défini dans le devicetree et convertit la mesure en millivolts, 
+ * avec le facteur du pont diviseur.
  *
- *  Fichier : battery.c
- *  Rôle    : Mesure de la batterie
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
- *  Auteurs : Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
- *
- * ============================================================================
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
 #define VOLTAGE_DIVIDER 1U

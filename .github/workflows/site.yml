@@ -1,0 +1,49 @@
+name: Site (présentation + tableau de bord + documentation)
+
+# Publie sur GitHub Pages, à chaque fusion dans main :
+#   https://the-guily.github.io/Le-Guily/                  page de présentation (Website/index.html)
+#   https://the-guily.github.io/Le-Guily/tableau-de-bord/  tableau de bord Bluetooth (SW/le_guily.html)
+#   https://the-guily.github.io/Le-Guily/doc/              documentation Doxygen du firmware (make doc)
+#   https://the-guily.github.io/Le-Guily/maquette/         maquette 3D détaillée (Meca/Le-Guily en 3D.html)
+# Ne pas renommer ces dossiers : les liens du README et de la page de présentation en dépendent.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Installer Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Générer la doc (make doc)
+        working-directory: SW
+        run: make doc
+
+      - name: Assembler le site
+        run: |
+          mkdir -p _site/tableau-de-bord _site/maquette
+          cp Website/index.html _site/index.html
+          cp SW/le_guily.html _site/tableau-de-bord/index.html
+          cp "Meca/Le-Guily en 3D.html" _site/maquette/index.html
+          cp -r SW/doc/html _site/doc
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploiement
+        uses: actions/deploy-pages@v5

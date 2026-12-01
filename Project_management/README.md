@@ -14,9 +14,9 @@ Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois.
 
 | Fichier / dossier | Contenu |
 |-------------------|---------|
-| [`BOM_Le-Guily.xlsx`](BOM_Le-Guily.xlsx) | Liste des composants (BOM) : références, fournisseurs, quantités, prix, simulation des commandes et suivi du budget |
-| [`Fiche_de_validation.pdf`](Fiche_de_validation.pdf) | Fiche de validation du projet |
-| [`Validation_tuteur.pptx`](Validation_tuteur.pptx) | Présentation du projet au tuteur pour validation |
+| [`BOM_Le-Guily.xlsx`](BOM/BOM_Le-Guily.xlsx) | Liste des composants (BOM) : références, fournisseurs, quantités, prix, simulation des commandes et suivi du budget |
+| [`Fiche_de_validation.pdf`](Analyse_fonctionnelle/Fiche_de_validation.pdf) | Fiche de validation du projet |
+| [`Validation_tuteur.pptx`](Presentation/Validation_tuteur.pptx) | Présentation du projet au tuteur pour validation |
 | [`Compte_rendu/`](Compte_rendu/) | Comptes rendus des séances et réunions SPI |
 
 > La BOM est aussi utilisée par le [README hardware](../HW/README.md) : si elle change de nom ou de place, mettre à jour ses liens.
@@ -45,14 +45,14 @@ Project_management/
 ├── BOM_Le-Guily.xlsx
 ├── Fiche_de_validation.pdf
 ├── Compte_rendu/                 comptes rendus de réunion
-├── Planning/                     diagrammes de Gantt                         (à créer)
+├── Planning/                     diagrammes de Gantt
 ├── Analyse_fonctionnelle/        bête à cornes, diagramme pieuvre,
-│                                 cahier des charges fonctionnel             (à créer)
-├── Organisation/                 matrices RACI, rôles de l'équipe            (à créer)
-└── Presentations/                présentations (tuteur, anglais…)            (à créer)
+│                                 cahier des charges fonctionnel
+├── Organisation/                 matrices RACI, rôles de l'équipe
+└── Presentation/                présentations (tuteur, anglais…)
 ```
 
-`Validation_tuteur.pptx` pourra être déplacé dans `Presentations/` quand ce dossier sera créé.
+`Validation_tuteur.pptx` pourra être déplacé dans `Presentation/` quand ce dossier sera créé.
 
 ---
 
