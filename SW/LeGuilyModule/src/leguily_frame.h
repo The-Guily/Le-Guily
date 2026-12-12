@@ -14,6 +14,7 @@
 
 #include "leguily_protocol.h"
 #include <stdint.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus /* vrai seulement quand un compilateur C++ lit ce fichier */
 extern "C" {
@@ -30,18 +31,25 @@ typedef enum leguily_frame_state {
 
 } leguily_frame_state_t;
 
+typedef enum leguily_frame_header {
+
+    LEGUILY_FRAME_POS_SOF,
+    LEGUILY_FRAME_POS_ID,
+    LEGUILY_FRAME_POS_TYPE,
+    LEGUILY_FRAME_POS_LENGTH
+
+} leguily_frame_header_t;
+
 typedef struct leguily_frame_memory {
 
     leguily_frame_state_t leguily_frame_state;
-    uint8_t leguily_frame_id;
-    uint8_t leguily_frame_type;
-    uint8_t leguily_frame_length_payload;
     uint8_t leguily_frame_received[LEGUILY_LENGTH_FRAME];
-    uint8_t leguily_payload[LEGUILY_MAX_LENGTH_PAYLOAD];
     uint8_t leguily_payload_cpt;
 
 } leguily_frame_memory_t;
 
+void leguily_init_frame(leguily_frame_memory_t *leguily_frame_init);
+bool leguily_received_byte(leguily_frame_memory_t *frame_memory, uint8_t byte_received);
 /**
  * @brief  Calcule le CRC-8 (polynôme 0x07, valeur de départ 0x00) d'une suite d'octets.
  *

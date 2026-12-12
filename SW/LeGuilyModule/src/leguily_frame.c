@@ -6,10 +6,10 @@
 
 #define LEGUILY_BITS_PER_BYTE 8U
 
-void leguily_init_frame(leguily_frame_memory_t leguily_frame_init) {
+void leguily_init_frame(leguily_frame_memory_t *leguily_frame_init) {
 
     leguily_frame_init->leguily_frame_state = LEGUILY_WAITING_SOF;
-    leguily_frameleguily_payload_cpt = 0;
+    leguily_frame_init->leguily_payload_cpt = 0;
 }
 
 uint8_t leguily_crc8(const uint8_t *octet, uint16_t number) {
@@ -42,40 +42,38 @@ bool leguily_received_byte(leguily_frame_memory_t *frame_memory, uint8_t byte_re
 
             if (byte_received == LEGUILY_START_OF_FRAME) {
 
-                frame_memory->leguily_frame_received[0] = byte_received;
+                frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_SOF] = byte_received;
                 frame_memory->leguily_frame_state = LEGUILY_WAITING_ID;
+                frame_memory->leguily_payload_cpt = 0;
             }
 
             break;
 
         case LEGUILY_WAITING_ID:
 
-            frame_memory->leguily_frame_id = byte_received;
-            frame_memory->leguily_frame_received[1] = byte_received;
+            frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_ID] = byte_received;
             frame_memory->leguily_frame_state = LEGUILY_WAITING_TYPE;
 
             break;
 
         case LEGUILY_WAITING_TYPE:
 
-            frame_memory->leguily_frame_type = byte_received;
-            frame_memory->leguily_frame_received[2] = byte_received;
+            frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_TYPE] = byte_received;
             frame_memory->leguily_frame_state = LEGUILY_WAITING_LENGTH;
 
             break;
 
         case LEGUILY_WAITING_LENGTH:
 
-            if (frame_memory->leguily_frame_length_payload > LEGUILY_MAX_LENGTH_PAYLOAD) {
+            frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_LENGTH] = byte_received;
+
+            if (frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_LENGTH] > LEGUILY_MAX_LENGTH_PAYLOAD) {
 
                 frame_memory->leguily_frame_state = LEGUILY_WAITING_SOF;
                 return false;
             }
 
-            frame_memory->leguily_frame_length_payload = byte_received;
-            frame_memory->leguily_frame_received[3] = byte_received;
-
-            if (frame_memory->leguily_frame_length_payload == 0) {
+            if (frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_LENGTH] == 0) {
 
                 frame_memory->leguily_frame_state = LEGUILY_WAITING_CRC;
 
@@ -88,11 +86,10 @@ bool leguily_received_byte(leguily_frame_memory_t *frame_memory, uint8_t byte_re
 
         case LEGUILY_WAITING_PAYLOAD:
 
-            frame_memory->leguily_payload[frame_memory->leguily_payload_cpt] = byte_received;
             frame_memory->leguily_frame_received[LEGUILY_HEADER_SIZE + frame_memory->leguily_payload_cpt] = byte_received;
             frame_memory->leguily_payload_cpt++;
 
-            if (frame_memory->leguily_payload_cpt >= frame_memory->leguily_frame_length_payload) {
+            if (frame_memory->leguily_payload_cpt >= frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_LENGTH]) {
 
                 frame_memory->leguily_frame_state = LEGUILY_WAITING_CRC;
                 frame_memory->leguily_payload_cpt = 0;
@@ -104,8 +101,8 @@ bool leguily_received_byte(leguily_frame_memory_t *frame_memory, uint8_t byte_re
 
             frame_memory->leguily_frame_state = LEGUILY_WAITING_SOF;
 
-            if (leguily_crc8(&frame_memory->leguily_frame_received[1], LEGUILY_HEADER_SIZE - 1 + frame_memory->leguily_frame_length_payload) ==
-                byte_received) {
+            if (leguily_crc8(&frame_memory->leguily_frame_received[1],
+                             LEGUILY_HEADER_SIZE - 1 + frame_memory->leguily_frame_received[LEGUILY_FRAME_POS_LENGTH]) == byte_received) {
 
                 return true;
             }
@@ -140,16 +137,16 @@ uint8_t leguily_build_frame(uint8_t id_module, leguily_type_message_t type_messa
         return 0;
     }
 
-    frame[0] = LEGUILY_START_OF_FRAME;
-    frame[1] = id_module;
-    frame[2] = (uint8_t)type_message;
-    frame[3] = length_payload;
+    frame[LEGUILY_FRAME_POS_SOF] = LEGUILY_START_OF_FRAME;
+    frame[LEGUILY_FRAME_POS_ID] = id_module;
+    frame[LEGUILY_FRAME_POS_TYPE] = (uint8_t)type_message;
+    frame[LEGUILY_FRAME_POS_LENGTH] = length_payload;
 
     if (length_payload != 0) {
 
         memcpy(&frame[LEGUILY_HEADER_SIZE], payload, length_payload);
     }
-    frame[LEGUILY_HEADER_SIZE + length_payload] = leguily_crc8(&frame[1], LEGUILY_HEADER_SIZE - 1 + length_payload);
+    frame[LEGUILY_HEADER_SIZE + length_payload] = leguily_crc8(&frame[LEGUILY_FRAME_POS_ID], LEGUILY_HEADER_SIZE - 1 + length_payload);
 
     return frame_needed;
 }
