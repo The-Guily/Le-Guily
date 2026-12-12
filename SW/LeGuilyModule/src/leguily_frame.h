@@ -36,6 +36,7 @@ typedef struct leguily_frame_memory {
     uint8_t leguily_frame_id;
     uint8_t leguily_frame_type;
     uint8_t leguily_frame_length_payload;
+    uint8_t leguily_frame_received[LEGUILY_LENGTH_FRAME];
     uint8_t leguily_payload[LEGUILY_MAX_LENGTH_PAYLOAD];
     uint8_t leguily_payload_cpt;
 
