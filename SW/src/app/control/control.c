@@ -1,8 +1,8 @@
 /**
  * @file
  * @brief  Thread CONTROL
- * 
- * boucle à 200 Hz cadencée par un timer qui simule l'interruption de l'IMU ; 
+ *
+ * boucle à 200 Hz cadencée par un timer qui simule l'interruption de l'IMU ;
  * met à jour l'état des roues et mesure la période réelle.
  *
  * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
@@ -58,7 +58,7 @@ static void thread_control(void *p1, void *p2, void *p3)
             max_us = 0;
         }
     }
-}
+
 
 K_THREAD_DEFINE(thread_control_id, STACK_SIZE, thread_control, NULL, NULL, NULL,
                 PRIORITY_CONTROL, 0, 0);
