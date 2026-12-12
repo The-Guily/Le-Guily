@@ -22,6 +22,9 @@ extern "C" {
 #define LEGUILY_MAX_LENGTH_PAYLOAD 32U
 #define LEGUILY_CRC_SIZE           1U
 #define LEGUILY_LENGTH_FRAME       (LEGUILY_MAX_LENGTH_PAYLOAD + LEGUILY_CRC_SIZE + LEGUILY_HEADER_SIZE)
+#define LEGUILY_BROADCAST_ID       0xFF
+#define LEGUILY_PROTOCOL_VERSION   1U
+#define LEGUILY_MAX_NAME_LENGTH    16U
 
 typedef enum leguily_type_message {
 
@@ -47,6 +50,25 @@ typedef enum leguily_impact_class {
     LEGUILY_CLASS_MOTION = 3
 
 } leguily_impact_class_t;
+
+typedef enum leguily_reason_code {
+
+    LEGUILY_REASON_NONE = 0x00,
+    LEGUILY_REASON_TILT = 0x01,
+    LEGUILY_REASON_SPEED = 0x02,
+    LEGUILY_REASON_BATTERY = 0x03,
+    LEGUILY_REASON_UNKNOWN_MODULE = 0x04,
+    LEGUILY_REASON_POWER_OFF = 0x05
+
+} leguily_reason_code_t;
+
+typedef enum leguily_error_code {
+
+    LEGUILY_ERROR_UNKNOWN_TYPE = 0x01,
+    LEGUILY_ERROR_BAD_LENGTH = 0x02,
+    LEGUILY_ERROR_FORBIDDEN_MESSAGE = 0x03
+
+} leguily_error_code_t;
 
 #ifdef __cplusplus
 }

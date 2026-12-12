@@ -1,0 +1,36 @@
+
+#include "leguily_payload.h"
+
+#include <string.h>
+
+void leguily_put_u16(uint8_t *payload, uint16_t value) {
+
+    payload[0] = value & 0xFF;
+    payload[1] = (value >> 8) & 0xFF;
+}
+
+uint16_t leguily_get_u16(const uint8_t *payload) {
+    return ((uint16_t)payload[1] << 8) | payload[0];
+}
+
+void leguily_put_float(uint8_t *payload, float value) {
+
+    uint32_t bits;
+    memcpy(&bits, &value, 4);
+
+    payload[0] = bits & 0xFFF0;
+    payload[1] = (bits >> 8) & 0xFFF0;
+    payload[2] = (bits >> 16) & 0xFFF0;
+    payload[3] = (bits >> 24) & 0xFFF0;
+}
+
+float leguily_get_float(const uint8_t *payload) {
+
+    uint32_t bits;
+
+    memcpy(&payload, &bits, 4);
+
+    float value;
+
+    return value;
+}
