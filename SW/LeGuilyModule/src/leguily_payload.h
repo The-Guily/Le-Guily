@@ -20,6 +20,10 @@
 extern "C" {
 #endif
 
+void leguily_put_u16(uint8_t *payload, uint16_t value);
+uint16_t leguily_get_u16(const uint8_t *payload);
+void leguily_put_float(uint8_t *payload, float value);
+float leguily_get_float(const uint8_t *payload);
 
 #ifdef __cplusplus
 }
