@@ -48,6 +48,8 @@ void leguily_module_on_command(leguily_module_t *module, leguily_command_fn_t cm
 void leguily_module_receive(leguily_module_t *module, leguily_type_message_t type, const uint8_t *payload, uint8_t length, uint32_t now_ms);
 bool leguily_module_request_action(leguily_module_t *module, uint32_t now_ms);
 bool leguily_module_base_alive(const leguily_module_t *module, uint32_t now_ms);
+void leguily_module_send_value(leguily_module_t *module, uint8_t channel, float value);
+void leguily_module_send_motion(leguily_module_t *module, float speed, float rotation);
 
 
 #ifdef __cplusplus

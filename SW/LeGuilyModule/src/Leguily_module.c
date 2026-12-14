@@ -78,6 +78,21 @@ void leguily_module_on_command(leguily_module_t *module, leguily_command_fn_t on
     module->cmd = on_command;
 }
 
+static void handle_refusal(leguily_module_t *module, uint8_t reason) {
+
+    module->module_grant = false;
+
+    if (reason == LEGUILY_REASON_UNKNOWN_MODULE) {
+        module->info_sent = false;
+    }
+
+    if ((reason == LEGUILY_REASON_BATTERY) || (reason == LEGUILY_REASON_POWER_OFF)) {
+        module->request_period_ms = LEGUILY_REQUEST_SLOW_PERIOD_MS;
+    } else {
+        module->request_period_ms = LEGUILY_REQUEST_PERIOD_MS;
+    }
+}
+
 void leguily_module_receive(leguily_module_t *module, leguily_type_message_t type, const uint8_t *payload, uint8_t length, uint32_t now_ms) {
 
     switch (type) {
@@ -109,17 +124,7 @@ void leguily_module_receive(leguily_module_t *module, leguily_type_message_t typ
 
                 module->module_grant = false;
                 module->last_deny_reason = payload[0];
-
-                if (module->last_deny_reason == LEGUILY_REASON_UNKNOWN_MODULE) {
-
-                    module->info_sent = false;
-                }
-                if ((module->last_deny_reason == LEGUILY_REASON_BATTERY) || (module->last_deny_reason == LEGUILY_REASON_POWER_OFF)) {
-
-                    module->request_period_ms = LEGUILY_REQUEST_SLOW_PERIOD_MS;
-                } else {
-                    module->request_period_ms = LEGUILY_REQUEST_PERIOD_MS;
-                }
+                handle_refusal(module, payload[0]);
             }
 
             break;
@@ -129,17 +134,7 @@ void leguily_module_receive(leguily_module_t *module, leguily_type_message_t typ
 
                 module->module_grant = false;
                 module->last_revoke_reason = payload[0];
-
-                if (module->last_revoke_reason == LEGUILY_REASON_UNKNOWN_MODULE) {
-
-                    module->info_sent = false;
-                }
-                if ((module->last_revoke_reason == LEGUILY_REASON_BATTERY) || (module->last_revoke_reason == LEGUILY_REASON_POWER_OFF)) {
-
-                    module->request_period_ms = LEGUILY_REQUEST_SLOW_PERIOD_MS;
-                } else {
-                    module->request_period_ms = LEGUILY_REQUEST_PERIOD_MS;
-                }
+                handle_refusal(module, payload[0]);
             }
 
             break;
@@ -204,4 +199,24 @@ bool leguily_module_base_alive(const leguily_module_t *module, uint32_t now_ms) 
         return true;
     }
     return false;
+}
+
+void leguily_module_send_value(leguily_module_t *module, uint8_t channel, float value) {
+
+    uint8_t payload[LEGUILY_PAYLOAD_SIZE_SENSOR_VALUE];
+
+    payload[0] = channel;
+    leguily_put_float(&payload[1], value);
+
+    send_frame(module, LEGUILY_MSG_SENSOR_VALUE, payload, LEGUILY_PAYLOAD_SIZE_SENSOR_VALUE);
+}
+
+void leguily_module_send_motion(leguily_module_t *module, float speed, float rotation) {
+
+    uint8_t payload[LEGUILY_PAYLOAD_SIZE_MOTION_CMD];
+
+    leguily_put_float(&payload[0], speed);
+    leguily_put_float(&payload[4], rotation);
+
+    send_frame(module, LEGUILY_MSG_MOTION_CMD, payload, LEGUILY_PAYLOAD_SIZE_MOTION_CMD);
 }
