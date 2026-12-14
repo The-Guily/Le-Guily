@@ -16,7 +16,9 @@ void leguily_module_init(leguily_module_t *module, uint8_t id, leguily_impact_cl
     module->last_heartbeat_send_ms = 0;
     module->last_heartbeat_received_ms = 0;
     module->module_grant = false;
-    module->module_end_grant_ms = 0;
+    module->grant_start_ms = 0;
+    module->grant_duration_ms = 0;
+    module->request_sent = false;
     module->cmd = NULL;
     module->max_speed_grant = 0;
     module->last_deny_reason = 0;
@@ -24,6 +26,8 @@ void leguily_module_init(leguily_module_t *module, uint8_t id, leguily_impact_cl
     module->last_robot_speed = 0;
     module->last_robot_angle = 0;
     module->last_robot_battery = 0;
+    module->last_request_ms = 0;
+    module->base_heard = false;
 }
 
 static void send_frame(leguily_module_t *module, leguily_type_message_t type, const uint8_t *payload, uint8_t length) {
@@ -82,6 +86,7 @@ void leguily_module_receive(leguily_module_t *module, leguily_type_message_t typ
             if (length == LEGUILY_PAYLOAD_SIZE_HEARTBEAT) {
 
                 module->last_heartbeat_received_ms = now_ms;
+                module->base_heard = true;
             }
 
             break;
@@ -90,7 +95,8 @@ void leguily_module_receive(leguily_module_t *module, leguily_type_message_t typ
             if (length == LEGUILY_PAYLOAD_SIZE_GRANT) {
 
                 module->module_grant = true;
-                module->module_end_grant_ms = leguily_get_u16(&payload[0]) + now_ms;
+                module->grant_start_ms = now_ms;
+                module->grant_duration_ms = leguily_get_u16(&payload[0]);
                 module->max_speed_grant = payload[2];
             }
 
@@ -148,13 +154,33 @@ void leguily_module_receive(leguily_module_t *module, leguily_type_message_t typ
 
 bool leguily_module_request_action(leguily_module_t *module, uint32_t now_ms) {
 
-    if ((module->module_end_grant_ms - now_ms) < LEGUILY_TIMEOUT_MS) {
+    if (!leguily_module_base_alive(module, now_ms)) {
+
+        module->module_grant = false;
+    }
+
+    if ((module->module_grant == true) && ((now_ms - module->grant_start_ms) >= module->grant_duration_ms)) {
+        module->module_grant = false;
+    }
+
+    if (module->module_grant == true) {
+        return true;
+    }
+
+    if ((module->request_sent == false) || ((now_ms - module->last_request_ms) >= LEGUILY_REQUEST_PERIOD_MS)) {
+        send_frame(module, LEGUILY_MSG_ACTION_REQUEST, NULL, 0);
+        module->last_request_ms = now_ms;
+        module->request_sent = true;
+    }
+
+    return false;
+}
+
+bool leguily_module_base_alive(const leguily_module_t *module, uint32_t now_ms) {
+
+    if (((now_ms - module->last_heartbeat_received_ms) < LEGUILY_TIMEOUT_MS) && (module->base_heard == true)) {
 
         return true;
-
-    } else if ((module->module_end_grant_ms - now_ms) >= LEGUILY_TIMEOUT_MS) {
-
-        send_frame(module, LEGUILY_MSG_ACTION_REQUEST, NULL, 0);
     }
     return false;
 }
