@@ -37,6 +37,7 @@ typedef struct leguily_module {
     leguily_command_fn_t cmd;
     uint32_t last_request_ms;
     bool base_heard;
+    uint16_t request_period_ms;
 
 } leguily_module_t;
 
