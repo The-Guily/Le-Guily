@@ -15,7 +15,7 @@ ZEPHYR_REV = 698da682f7ec7482c32b1f92819d9d2d7b20f121
 # Image Docker officielle Zephyr (contient le compilateur, SDK Zephyr 1.0.1)
 IMAGE      = zephyrprojectrtos/zephyr-build:v0.29.2
 # Modules Zephyr à télécharger ("make init MODULES=all" pour tous les prendre)
-MODULES    = cmsis cmsis_6 hal_stm32 picolibc mbedtls tf-psa-crypto
+MODULES    = cmsis cmsis_6 hal_st hal_stm32 picolibc mbedtls tf-psa-crypto
 
 # ---- Cartes ------------------------------------------------------------------
 BOARD          = weact_stm32wb55_core
