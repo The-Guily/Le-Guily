@@ -4,6 +4,8 @@ Ce dossier contient toute la partie électronique du robot : la carte porteuse, 
 
 La liste complète des composants, leurs références et leur coût se trouvent dans la [BOM](../Project_management/BOM/BOM_Le-Guily.xlsx).
 
+Le suivie de la commande du matériel est assuré par ce lien [Commande](https://commandes.cesi-tools.workers.dev/dashboard/commandes).
+
 ---
 
 ## Contenu du dossier
