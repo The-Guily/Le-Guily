@@ -1,12 +1,29 @@
 # Le-Guily
 
-Robot auto-équilibré à deux roues, développé dans le cadre du projet **CESI A4 - SPI**.
+**Le-Guily est une plateforme pédagogique multiniveau pour apprendre la programmation embarquée sur un projet concret : un robot à deux roues qui tient debout tout seul.**
 
-L'architecture du robot est pensée pour être **modulaire et évolutive**. Le robot doit pouvoir fonctionner de manière autonome dans sa configuration minimale tout en permettant l'ajout ultérieur de capteurs, d'actionneurs ou de moyens de communication.
+Un novice peut y brancher un capteur et le lire en quelques lignes d'Arduino. Un étudiant avancé peut y travailler l'asservissement et le temps réel avec Zephyr RTOS. Tous travaillent sur le même robot, chacun à son niveau.
+
+Projet développé dans le cadre du **CESI A4 - SPI**.
 
 > Le détail du matériel (carte, alimentation, brochage, choix des composants) se trouve dans le [README hardware](HW/README.md). La liste des composants et leur coût sont dans la [BOM](Project_management/BOM/BOM_Le-Guily.xlsx).
 
 ---
+
+## Une plateforme, plusieurs niveaux
+
+| Niveau | Ce que l'on apprend | Où l'on travaille | Outils |
+|--------|---------------------|-------------------|--------|
+| **1 - Découverte** | Lire un capteur, allumer une LED, envoyer une mesure au robot | Extension (ESP32) | Arduino, librairie LeGuily-Module |
+| **2 - Intermédiaire** | Créer son propre module, piloter un actionneur, programmer sans bloquer | Extension (ESP32) | Arduino / C++, protocole série |
+| **3 - Avancé** | Drivers, threads, temps réel, asservissement PID / LQR | Base (STM32WB55) | C, Zephyr RTOS |
+
+Le robot est séparé en deux cartes pour rendre cela possible :
+
+- **La base (STM32WB55)** gère l'équilibre et la sécurité.
+- **Les extensions (ESP32)** accueillent les programmes des étudiants, sans qu'ils aient à modifier la base.
+
+Une extension **demande**, la base **décide** : une erreur dans le programme d'une extension ne doit pas faire tomber le robot. On peut donc expérimenter et se tromper.
 
 ## Liens utiles
 
@@ -34,7 +51,7 @@ La **gestion de projet** (`Project_management/`) est assurée collectivement par
 
 **CESI A4 - SPI**
 
-Objectif : conception et réalisation d'un robot auto-équilibré à deux roues disposant d'une architecture modulaire permettant l'ajout futur de nouvelles fonctionnalités.
+Objectif : concevoir et réaliser une plateforme pédagogique, sous la forme d'un robot auto-équilibré à deux roues, qui permette d'apprendre la programmation embarquée à plusieurs niveaux de difficulté. Son architecture modulaire permet d'ajouter des fonctionnalités sans modifier la base.
 
 Le système est séparé en deux parties :
 
