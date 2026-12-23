@@ -1,0 +1,56 @@
+#include "ext_uart.h"
+#include <errno.h>
+#include <zephyr/device.h>
+#include <zephyr/drivers/uart.h>
+
+/* Le port série relié à l'ESP32 */
+static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(lpuart1));
+
+/* La boîte aux lettres : 128 places d'un octet */
+K_MSGQ_DEFINE(rx_queue, sizeof(uint8_t), 128, 1);
+
+/* Appelée par Zephyr quand un octet arrive. Tu ne l'appelles jamais toi-même. */
+static void uart_isr(const struct device *dev, void *user_data) {
+
+    ARG_UNUSED(user_data);
+
+    uint8_t byte;
+
+    uart_irq_update(dev);
+
+    if (!uart_irq_rx_ready(dev)) {
+
+        return;
+    }
+
+    while (uart_fifo_read(dev, &byte, 1) == 1) {
+
+        k_msgq_put(&rx_queue, &byte, K_NO_WAIT);
+    }
+}
+
+int ext_uart_read_byte(uint8_t *byte, k_timeout_t timeout) {
+
+    return k_msgq_get(&rx_queue, byte, timeout);
+}
+
+void ext_uart_send(const uint8_t *data, size_t length) {
+
+    for (size_t i = 0; i < length; i++) {
+
+        uart_poll_out(uart_dev, data[i]);
+    }
+}
+
+int ext_uart_init(void) {
+    if (!device_is_ready(uart_dev)) {
+
+        return -ENODEV;
+    }
+
+    uart_irq_callback_user_data_set(uart_dev, uart_isr, NULL);
+
+    uart_irq_rx_enable(uart_dev);
+
+    return 0;
+}

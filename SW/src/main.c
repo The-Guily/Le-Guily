@@ -20,6 +20,7 @@ int main(void) {
     encoder_init();
     ble_init();
     imu_init();
+    ext_uart_init();
     printk("main terminé, les threads continuent\n");
     return 0;
 }
