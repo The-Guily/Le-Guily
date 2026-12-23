@@ -38,7 +38,7 @@ TTY  = $(shell [ -t 0 ] && echo -it)
 EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
 
 .PHONY: help init up down check build rebuild flash clean menuconfig \
-        shell control_robot ram_report rom_report doc test_pid
+        shell control_robot ram_report rom_report doc test_pid test_angle
 
 help:
 	@echo "Le-Guily - commandes disponibles"
@@ -125,3 +125,6 @@ flash_usb:
 
 test_pid: check up
 	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d build_test_pid tests/pid && west build -d build_test_pid -t run"
+
+test_angle: check up
+	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d build_test_angle tests/angle && west build -d build_test_angle -t run"
