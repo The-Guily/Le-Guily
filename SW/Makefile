@@ -15,7 +15,7 @@ ZEPHYR_REV = 698da682f7ec7482c32b1f92819d9d2d7b20f121
 # Image Docker officielle Zephyr (contient le compilateur, SDK Zephyr 1.0.1)
 IMAGE      = zephyrprojectrtos/zephyr-build:v0.29.2
 # Modules Zephyr à télécharger ("make init MODULES=all" pour tous les prendre)
-MODULES    = cmsis cmsis_6 hal_stm32 picolibc mbedtls tf-psa-crypto
+MODULES    = cmsis cmsis_6 hal_st hal_stm32 picolibc mbedtls tf-psa-crypto
 
 # ---- Cartes ------------------------------------------------------------------
 BOARD          = weact_stm32wb55_core
@@ -38,7 +38,7 @@ TTY  = $(shell [ -t 0 ] && echo -it)
 EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
 
 .PHONY: help init up down check build rebuild flash clean menuconfig \
-        run_test shell control_robot ram_report rom_report doc
+        run_test shell control_robot ram_report rom_report doc test_pid
 
 help:
 	@echo "Le-Guily - commandes disponibles"
@@ -126,3 +126,6 @@ flash_usb:
 	@command -v dfu-util >/dev/null || { echo "❌ dfu-util manquant : brew install dfu-util"; exit 1; }
 	@echo "Carte en bootloader ? (BOOT0 enfoncé -> NRST -> relâcher BOOT0)"
 	-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D $(BUILD_DIR)/zephyr/zephyr.bin
+
+test_pid: check up
+	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d build_test_pid tests/pid && west build -d build_test_pid -t run"

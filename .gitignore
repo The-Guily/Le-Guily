@@ -14,6 +14,7 @@ fp-info-cache
 # Compilation Zephyr
 SW/build/
 SW/.cache/
+SW/build_*/
 
 # Python
 .venv/
