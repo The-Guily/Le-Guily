@@ -226,7 +226,7 @@ Les adresses changent selon la version : vérifier le tableau de compatibilité 
 | `make clean` | Supprimer les dossiers de compilation |
 | `make flash` | Programmer la carte avec une sonde ST-Link |
 | `make flash_usb` | Programmer la carte par USB (mode DFU) |
-| `make run_test` | Compiler et lancer le firmware dans le simulateur QEMU, sans carte |
+| `make test_pid` | Lancer les tests du PID dans le simulateur QEMU, sans carte |
 | `make menuconfig` | Ouvrir le menu de configuration de Zephyr |
 | `make ram_report` / `make rom_report` | Voir l'occupation de la RAM / de la Flash |
 | `make control_robot` | Ouvrir le tableau de bord Bluetooth dans le navigateur (**Chrome ou Edge** obligatoire) |

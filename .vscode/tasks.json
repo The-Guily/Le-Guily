@@ -12,7 +12,7 @@
     { "label": "make rebuild",    "type": "shell", "command": "make rebuild",    "group": "build", "problemMatcher": ["$gcc"] },
     { "label": "make flash",      "type": "shell", "command": "make flash",      "problemMatcher": [] },
     { "label": "make flash_usb",  "type": "shell", "command": "make flash_usb",  "problemMatcher": [] },
-    { "label": "make run_test",   "type": "shell", "command": "make run_test",   "group": "build", "problemMatcher": ["$gcc"] },
+    { "label": "make test_pid",   "type": "shell", "command": "make test_pid",   "group": "build", "problemMatcher": ["$gcc"] },
     { "label": "make menuconfig", "type": "shell", "command": "make menuconfig", "problemMatcher": [] }
   ]
 }

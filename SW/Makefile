@@ -21,7 +21,7 @@ MODULES    = cmsis cmsis_6 hal_st hal_stm32 picolibc mbedtls tf-psa-crypto
 BOARD          = weact_stm32wb55_core
 BUILD_DIR      = build
 QEMU_BOARD     = qemu_cortex_m3
-QEMU_BUILD_DIR = build_qemu
+QEMU_BUILD_DIR = build_test_pid
 PORT           = 8000
 
 # ---- Chemins -----------------------------------------------------------------
@@ -38,7 +38,7 @@ TTY  = $(shell [ -t 0 ] && echo -it)
 EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
 
 .PHONY: help init up down check build rebuild flash clean menuconfig \
-        run_test shell control_robot ram_report rom_report doc test_pid
+        shell control_robot ram_report rom_report doc test_pid
 
 help:
 	@echo "Le-Guily - commandes disponibles"
@@ -47,7 +47,6 @@ help:
 	@echo "  make build          Compiler pour la carte ($(BOARD))"
 	@echo "  make rebuild        Tout recompiler depuis zéro"
 	@echo "  make flash          Flasher le STM32 (ST-Link)"
-	@echo "  make run_test       Compiler et lancer dans QEMU (simulateur)"
 	@echo "  make menuconfig     Configuration Zephyr"
 	@echo "  make ram_report     Occupation de la RAM"
 	@echo "  make rom_report     Occupation de la Flash"
@@ -104,9 +103,6 @@ doc:
 
 menuconfig: check up
 	$(EXEC) west build -t menuconfig -d $(BUILD_DIR)
-
-run_test: check up
-	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d $(QEMU_BUILD_DIR) . && west build -d $(QEMU_BUILD_DIR) -t run"
 
 ram_report: check up
 	$(EXEC) west build -d $(BUILD_DIR) -t ram_report

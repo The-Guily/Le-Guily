@@ -26,7 +26,7 @@ Commandes principales, à lancer depuis le dossier `SW` :
 | `make rebuild` | Tout recompiler depuis zéro |
 | `make flash` | Programmer le STM32 avec une sonde ST-Link |
 | `make flash_usb` | Programmer le STM32 par USB (mode DFU) |
-| `make run_test` | Compiler et lancer le firmware dans le simulateur QEMU |
+| `make test_pid` | Lancer les tests du PID dans le simulateur QEMU, sans carte |
 | `make control_robot` | Ouvrir le tableau de bord Bluetooth (`le_guily.html`) |
 | `make help` | Afficher toutes les commandes |
 
@@ -95,9 +95,8 @@ SW/
 ├── prj.conf                  options Zephyr communes à toutes les cartes
 ├── boards/
 │   ├── weact_stm32wb55_core.conf       options Zephyr de la vraie carte
-│   ├── weact_stm32wb55_core.overlay    description du matériel (SPI, ADC, encodeurs, console)
-│   ├── qemu_cortex_m3.conf             options pour le simulateur QEMU
-│   └── qemu_cortex_m3.overlay          ADC émulé pour le simulateur
+│   └── weact_stm32wb55_core.overlay    description du matériel (SPI, ADC, encodeurs, console)
+│
 ├── scripts/
 │   └── zephyr_init.sh        téléchargement de Zephyr et de ses modules (make init)
 ├── le_guily.html             tableau de bord Bluetooth (make control_robot)
