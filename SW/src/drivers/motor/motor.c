@@ -16,11 +16,25 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/dt-bindings/pwm/stm32_pwm.h>
 #include "motor_pulse.h"
+#include <zephyr/kernel.h>
+#include <errno.h>
 
 #define MOTOR_PERIOD_NS 50000U
 
 static const struct device *const pwm_left = DEVICE_DT_GET(DT_NODELABEL(pwm_left));
 static const struct device *const pwm_right = DEVICE_DT_GET(DT_NODELABEL(pwm_right));
+
+// Seul thread autorisé à commander les moteurs
+static k_tid_t owner;
+
+int motor_take(void) {
+
+    if (owner != NULL) {
+        return -EBUSY; // déjà pris
+    }
+    owner = k_current_get();
+    return 0;
+}
 
 int motor_init(void) {
 
@@ -47,6 +61,11 @@ static int motor_apply(const struct device *pwm, float cmd) {
 }
 
 int motor_set(float target_right, float target_left) {
+
+    if (k_current_get() != owner) {
+
+        return -EPERM; // pas le conducteur
+    }
 
     int err = motor_apply(pwm_left, target_left);
 

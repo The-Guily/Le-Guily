@@ -18,4 +18,6 @@ int motor_set(float target_right, float target_left);
 
 int motor_stop(void);
 
+int motor_take(void);
+
 #endif /*MOTOR_H*/

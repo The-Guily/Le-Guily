@@ -3,6 +3,7 @@ target_sources(app PRIVATE
     module_manager/module_manager.c
     safety/safety.c
     telemetry/telemetry.c
+    channels/channels.c
 )
 
 target_include_directories(app PRIVATE
@@ -11,4 +12,5 @@ target_include_directories(app PRIVATE
     module_manager
     safety
     telemetry
+    channels
 )
