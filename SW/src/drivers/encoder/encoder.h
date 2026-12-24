@@ -9,7 +9,8 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-
+#ifndef ENCODER_H
+#define ENCODER_H
 
 int encoder_read(float *left_deg, float *right_deg);
 int encoder_init (void);
@@ -23,3 +24,5 @@ struct wheel_state {
 };
 
 int wheel_update(struct wheel_state *s, float dt);
+
+#endif /* ENCODER_H */

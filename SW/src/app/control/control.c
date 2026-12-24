@@ -12,11 +12,13 @@
 
 #include "control.h"
 #include "drivers/watchdog/watchdog.h"
-#include "include.h"
+#include "encoder.h"
 #include "priorities.h"
+#include "imu.h"
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
+#include "motor.h"
 #include "balance.h"
 #include "safety_check.h"
 

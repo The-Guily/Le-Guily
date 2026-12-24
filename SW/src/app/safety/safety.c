@@ -1,7 +1,7 @@
 /**
  * @file
  * @brief  Thread SAFETY
- * 
+ *
  * lit la tension de la batterie toutes les 500 ms et en calcule une moyenne glissante sur 10 mesures.
  *
  * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
@@ -12,7 +12,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include "priorities.h"
-#include "include.h"
+#include "battery.h"
+#include "safety.h"
 
 static float buffer[10];
 static int index = 0;
@@ -41,8 +42,7 @@ static float moving_average(float new_value) {
     return moyenne;
 }
 
-static void thread_safety(void *p1, void *p2, void *p3)
-{
+static void thread_safety(void *p1, void *p2, void *p3) {
 
     static uint32_t compteur;
 
@@ -50,8 +50,7 @@ static void thread_safety(void *p1, void *p2, void *p3)
 
     while (1) {
 
-
-        if ((compteur % 10) == 0){
+        if ((compteur % 10) == 0) {
 
             if (battery_read_mv(&mvs) == 0) {
 
@@ -68,6 +67,4 @@ static void thread_safety(void *p1, void *p2, void *p3)
     }
 }
 
-K_THREAD_DEFINE(thread_safety_id, STACK_SIZE, thread_safety, NULL, NULL, NULL,
-                PRIORITY_SAFETY, 0, 0);
-
+K_THREAD_DEFINE(thread_safety_id, STACK_SIZE, thread_safety, NULL, NULL, NULL, PRIORITY_SAFETY, 0, 0);
