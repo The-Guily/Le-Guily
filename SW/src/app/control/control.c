@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include "motor.h"
 #include "balance.h"
+#include "channels.h"
 #include "safety_check.h"
 
 #define MOTORS_ENABLED 0
@@ -50,6 +51,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
     balance_init(&balance, 0.0f);
 
     k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
+
+    if (motor_take() != 0) {
+        stopped = true;
+    }
 
     if (watchdog_init() != 0) {
         stopped = true;
@@ -88,8 +93,21 @@ static void thread_control(void *p1, void *p2, void *p3) {
             cmd = 0.0f;
             motor_stop();
         } else if (MOTORS_ENABLED) {
-            motor_set(cmd, cmd);
+
+            if (motor_set(cmd, cmd) != 0) {
+
+                stopped = true; // coupure au tour suivant, 5 ms plus tard
+            }
         }
+
+        struct robot_state state = {
+            .angle = balance.filter.angle,
+            .speed = ws.speed_wheel,
+            .cmd = cmd,
+            .stopped = stopped,
+        };
+
+        zbus_chan_pub(&robot_state_chan, &state, K_NO_WAIT);
 
         if (dt_us < min_us) {
             min_us = dt_us;

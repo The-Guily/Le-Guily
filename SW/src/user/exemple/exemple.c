@@ -7,6 +7,7 @@
 #include "priorities.h"
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#include "channels.h"
 
 // Appelée une fois au démarrage. Renvoie 0 si tout va bien.
 static int exemple_init(void) {
@@ -19,7 +20,12 @@ static void thread_exemple(void *p1, void *p2, void *p3) {
 
     while (1) {
 
-        printk("Bonjour depuis mon module !\n");
+        struct robot_state state;
+
+        if (zbus_chan_read(&robot_state_chan, &state, K_MSEC(10)) == 0) {
+
+            printk("angle : %d mrad, arret : %d\n", (int)(state.angle * 1000.0f), state.stopped);
+        }
         k_msleep(5000); // une pause est obligatoire
     }
 }

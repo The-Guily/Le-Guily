@@ -14,6 +14,7 @@
 #include "priorities.h"
 #include "battery.h"
 #include "safety.h"
+#include "channels.h"
 
 static float buffer[10];
 static int index = 0;
@@ -55,6 +56,9 @@ static void thread_safety(void *p1, void *p2, void *p3) {
             if (battery_read_mv(&mvs) == 0) {
 
                 moving_average(mvs);
+
+                struct battery_state battery = {.voltage_mv = (int32_t)moyenne};
+                zbus_chan_pub(&battery_chan, &battery, K_MSEC(10));
 
                 printk("VBAT = %d mV\n", (int)moyenne);
                 compteur = 0;
