@@ -1,8 +1,8 @@
 /**
  * @file
  * @brief  Driver BLE
- * 
- * advertising sous le nom CONFIG_BT_DEVICE_NAME et 
+ *
+ * advertising sous le nom CONFIG_BT_DEVICE_NAME et
  * service GATT Le-Guily (télémétrie en notification, commandes en écriture).
  *
  * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
@@ -10,6 +10,7 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
+#include "driver_init.h"
 #include "ble.h"
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
@@ -109,3 +110,5 @@ int ble_init(void)
 	k_work_submit(&adv_work);
 	return 0;
 }
+
+LEGUILY_DRIVER_DEFINE(ble, ble_init, NULL);
