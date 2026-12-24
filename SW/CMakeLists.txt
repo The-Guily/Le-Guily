@@ -21,6 +21,7 @@ target_sources(app PRIVATE
     src/algorithms/angle/angle.c
     src/algorithms/pid/pid.c
     src/services/balance/balance.c
+    src/services/safety_check/safety_check.c
 
 )
 
@@ -42,5 +43,6 @@ target_include_directories(app PRIVATE
     src/algorithms/angle
     src/algorithms/pid
     src/services/balance
+    src/services/safety_check
 
 )

@@ -63,3 +63,20 @@ int motor_set(float target_right, float target_left) {
     }
     return 0;
 }
+
+static int motor_off(const struct device *pwm) {
+
+    int err = pwm_set(pwm, 1, 0, 0, PWM_POLARITY_NORMAL);
+    int err_n = pwm_set(pwm, 1, 0, 0, STM32_PWM_COMPLEMENTARY);
+
+    return err ? err : err_n;
+}
+
+int motor_stop(void){
+
+    int err_left = motor_off(pwm_left);
+
+    int err_right = motor_off(pwm_right);
+
+    return err_left ? err_left : err_right;
+}
