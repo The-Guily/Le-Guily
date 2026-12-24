@@ -1,3 +1,4 @@
+#include "driver_init.h"
 #include "ext_uart.h"
 #include <errno.h>
 #include <zephyr/device.h>
@@ -54,3 +55,5 @@ int ext_uart_init(void) {
 
     return 0;
 }
+
+LEGUILY_DRIVER_DEFINE(ext_uart, ext_uart_init, NULL);

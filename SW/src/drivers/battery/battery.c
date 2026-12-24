@@ -10,11 +10,12 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-#define VOLTAGE_DIVIDER 1U
-
+#include "driver_init.h"
 #include "battery.h"
 #include <zephyr/drivers/adc.h>
 #include <errno.h>
+
+#define VOLTAGE_DIVIDER 1U
 
 static const struct adc_dt_spec vbat_adc = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0);
 
@@ -57,3 +58,5 @@ int battery_read_mv(int32_t *mv) {
 
     return adc_raw_to_millivolts_dt(&vbat_adc, mv);
 }
+
+LEGUILY_DRIVER_DEFINE(battery, battery_init, NULL);
