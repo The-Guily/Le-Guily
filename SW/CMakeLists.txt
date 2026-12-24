@@ -18,6 +18,9 @@ target_sources(app PRIVATE
     LeGuilyModule/src/leguily_frame.c
     src/drivers/motor/motor.c
     src/drivers/motor/motor_pulse.c
+    src/algorithms/angle/angle.c
+    src/algorithms/pid/pid.c
+    src/services/balance/balance.c
 
 )
 
@@ -36,5 +39,8 @@ target_include_directories(app PRIVATE
     src/drivers/ext_uart
     LeGuilyModule/src
     src/drivers/motor
+    src/algorithms/angle
+    src/algorithms/pid
+    src/services/balance
 
 )
