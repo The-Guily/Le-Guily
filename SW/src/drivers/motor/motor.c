@@ -9,6 +9,7 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
+#include "driver_init.h"
 #include "motor.h"
 #include <zephyr/device.h>
 #include <zephyr/drivers/pwm.h>
@@ -72,7 +73,7 @@ static int motor_off(const struct device *pwm) {
     return err ? err : err_n;
 }
 
-int motor_stop(void){
+int motor_stop(void) {
 
     int err_left = motor_off(pwm_left);
 
@@ -80,3 +81,5 @@ int motor_stop(void){
 
     return err_left ? err_left : err_right;
 }
+
+LEGUILY_DRIVER_DEFINE(motor, motor_init, NULL);

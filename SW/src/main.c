@@ -13,15 +13,25 @@
 #include "include.h"
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#include "driver_init.h"
 
 int main(void) {
 
-    battery_init(); // batt
-    encoder_init();
-    ble_init();
-    imu_init();
-    ext_uart_init();
-    motor_init();
+    STRUCT_SECTION_FOREACH(leguily_driver, drv) {
+
+        int err = drv->init();
+
+        if (err) {
+            printk("%s : erreur %d\n", drv->name, err);
+            continue; // passe au driver suivant
+        }
+        printk("%s : OK\n", drv->name);
+
+        if (drv->self_test != NULL) {
+            err = drv->self_test();
+            printk("%s : autotest %s (%d)\n", drv->name, err ? "ERREUR" : "OK", err);
+        }
+    }
     printk("main terminé, les threads continuent\n");
     return 0;
 }

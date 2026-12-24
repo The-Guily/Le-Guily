@@ -10,6 +10,7 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
+#include "driver_init.h"
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
@@ -135,3 +136,5 @@ int encoder_init(void) {
     }
     return 0;
 }
+
+LEGUILY_DRIVER_DEFINE(encoder, encoder_init, NULL);
