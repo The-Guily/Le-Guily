@@ -16,6 +16,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
+#include "balance.h"
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
@@ -32,6 +33,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
     uint32_t min_us = UINT32_MAX, max_us = 0, ticks = 0;
 
     struct wheel_state ws = {0};
+    struct imu_data imu = {0};
+    balance_t balance;
+    float cmd = 0.0f;
+
+    balance_init(&balance, 0.0f);
 
     k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
 
@@ -43,7 +49,17 @@ static void thread_control(void *p1, void *p2, void *p3) {
         uint32_t dt_us = k_cyc_to_us_floor32(now - last);
         last = now;
 
-        wheel_update(&ws, dt_us / 1e6f);
+        float dt = dt_us / 1e6f;
+
+        wheel_update(&ws, dt);
+
+        if (imu_read(&imu) == 0) {
+
+            cmd = balance_update(&balance, 0, ws.speed_wheel, imu.accel[0], imu.accel[2], imu.gyro[1], dt);
+
+        } else {
+            cmd = 0.0f;
+        }
 
         if (dt_us < min_us) {
             min_us = dt_us;

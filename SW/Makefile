@@ -131,3 +131,6 @@ test_angle: check up
 
 test_motor: check up
 	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d build_test_motor tests/motor && west build -d build_test_motor -t run"
+
+test_balance: check up
+	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d build_test_balance tests/balance && west build -d build_test_balance -t run"
