@@ -13,6 +13,10 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/dt-bindings/pwm/stm32_pwm.h>
+#include "motor_pulse.h"
+
+#define MOTOR_PERIOD_NS 50000U
 
 static const struct device *const pwm_left = DEVICE_DT_GET(DT_NODELABEL(pwm_left));
 static const struct device *const pwm_right = DEVICE_DT_GET(DT_NODELABEL(pwm_right));
@@ -24,5 +28,38 @@ int motor_init(void) {
         return -ENODEV;
     }
 
+    return 0;
+}
+
+static int motor_apply(const struct device *pwm, float cmd) {
+
+    uint32_t pulse = motor_pulse_ns(cmd, MOTOR_PERIOD_NS);
+
+    // sortie CH1
+    int err = pwm_set(pwm, 1, MOTOR_PERIOD_NS, pulse, PWM_POLARITY_NORMAL);
+    if (err) {
+        return err;
+    }
+
+    // sortie CH1N, l'inverse de CH1
+    return pwm_set(pwm, 1, MOTOR_PERIOD_NS, pulse, PWM_POLARITY_NORMAL | STM32_PWM_COMPLEMENTARY);
+}
+
+int motor_set(float target_right, float target_left) {
+
+    int err = motor_apply(pwm_left, target_left);
+
+    if (err) {
+        motor_apply(pwm_right, 0);
+        return err;
+    }
+
+    err = motor_apply(pwm_right, target_right);
+
+    if (err) {
+
+        motor_apply(pwm_left, 0);
+        return err;
+    }
     return 0;
 }
