@@ -26,7 +26,7 @@ Commandes principales, à lancer depuis le dossier `SW` :
 | `make rebuild` | Tout recompiler depuis zéro |
 | `make flash` | Programmer le STM32 avec une sonde ST-Link |
 | `make flash_usb` | Programmer le STM32 par USB (mode DFU) |
-| `make run_test` | Compiler et lancer le firmware dans le simulateur QEMU |
+| `make test_pid` | Lancer les tests du PID dans le simulateur QEMU, sans carte |
 | `make control_robot` | Ouvrir le tableau de bord Bluetooth (`le_guily.html`) |
 | `make help` | Afficher toutes les commandes |
 
@@ -95,9 +95,8 @@ SW/
 ├── prj.conf                  options Zephyr communes à toutes les cartes
 ├── boards/
 │   ├── weact_stm32wb55_core.conf       options Zephyr de la vraie carte
-│   ├── weact_stm32wb55_core.overlay    description du matériel (SPI, ADC, encodeurs, console)
-│   ├── qemu_cortex_m3.conf             options pour le simulateur QEMU
-│   └── qemu_cortex_m3.overlay          ADC émulé pour le simulateur
+│   └── weact_stm32wb55_core.overlay    description du matériel (SPI, ADC, encodeurs, console)
+│
 ├── scripts/
 │   └── zephyr_init.sh        téléchargement de Zephyr et de ses modules (make init)
 ├── le_guily.html             tableau de bord Bluetooth (make control_robot)
@@ -373,6 +372,82 @@ L'objectif est que l'API de la librairie **LeGuily-Module** reste identique quel
 | `0x09` | ACTION_DENY | base → module | Refus, avec la raison (robot instable, batterie faible…) |
 | `0x0A` | ACTION_REVOKE | base → module | Arrêt immédiat de l'action en cours |
 | `0x0B` | MODULE_INFO | module → base | Présentation à la connexion : identifiant, nom, classe d'impact |
+
+
+#### Contrôle d'intégrité (CRC8)
+
+| Paramètre | Valeur |
+|-----------|--------|
+| Variante | CRC-8 « standard » |
+| Polynôme | `0x07` |
+| Valeur de départ | `0x00` |
+| Octets couverts | De l'ID MODULE jusqu'à la fin du PAYLOAD (le SOF est exclu) |
+| Valeur de contrôle | Le CRC des 9 caractères ASCII `"123456789"` vaut `0xF4` |
+
+Exemple : un HEARTBEAT du module `0x21` s'écrit `AA 21 01 00 3D`.
+
+#### Champ ID MODULE
+
+L'ID désigne toujours **le module concerné** par le message :
+
+- quand un module parle à la base : l'ID est celui du module **expéditeur** ;
+- quand la base parle à un module : l'ID est celui du module **destinataire**.
+
+| ID | Signification |
+|----|---------------|
+| `0x00` | Réservé à la base, jamais attribué à un module |
+| `0x01` à `0xFE` | Modules |
+| `0xFF` | Tous les modules (diffusion), par exemple pour ROBOT_STATE et le HEARTBEAT de la base |
+
+#### Contenu des payloads
+
+Règles communes :
+
+- Les nombres sur plusieurs octets sont envoyés en **little-endian** (octet de poids faible en premier).
+- Les `float` sont au format **IEEE 754** sur 4 octets.
+- L'ID et le type ne sont jamais répétés dans le payload : ils sont déjà dans l'en-tête.
+- Unités du Système international : mètres, secondes, radians.
+
+| Code | Nom | Payload | Taille |
+|------|-----|---------|--------|
+| `0x01` | HEARTBEAT | *(vide)* | 0 o. |
+| `0x02` | SENSOR_VALUE | `uint8_t` canal + `float` valeur | 5 o. |
+| `0x03` | MOTION_CMD | `float` vitesse (m/s) + `float` rotation (rad/s) | 8 o. |
+| `0x04` | ACTUATOR_CMD | `uint8_t` commande + `float` valeur | 5 o. |
+| `0x05` | ROBOT_STATE | `float` angle (rad) + `float` vitesse (m/s) + `uint16_t` batterie (mV) | 10 o. |
+| `0x06` | ERROR | `uint8_t` code d'erreur | 1 o. |
+| `0x07` | ACTION_REQUEST | *(vide)* | 0 o. |
+| `0x08` | ACTION_GRANT | `uint16_t` durée (ms) + `uint8_t` vitesse max (% de la vitesse max du module) | 3 o. |
+| `0x09` | ACTION_DENY | `uint8_t` raison | 1 o. |
+| `0x0A` | ACTION_REVOKE | `uint8_t` raison | 1 o. |
+| `0x0B` | MODULE_INFO | `uint8_t` classe d'impact + `uint8_t` version du protocole + nom (0 à 16 caractères ASCII, sans `\0` final) | 2 à 18 o. |
+
+- **Canal** (SENSOR_VALUE) : numéro de la mesure à l'intérieur du module (exemple : 0 = température, 1 = humidité). Un module à une seule mesure utilise le canal 0.
+- **Commande** (ACTUATOR_CMD) : numéro de l'action à l'intérieur du module (exemple : 0 = position du bras, 1 = pince).
+- **Nom** (MODULE_INFO) : sa longueur se déduit du champ LENGTH : `LENGTH − 2`.
+- **Version du protocole** : actuellement `1`.
+
+#### Raisons de refus et de révocation (ACTION_DENY, ACTION_REVOKE)
+
+| Code | Nom | Signification | Réaction attendue du module |
+|------|-----|---------------|-----------------------------|
+| `0x01` | `LEGUILY_REASON_TILT` | Robot trop incliné | Redemander plus tard |
+| `0x02` | `LEGUILY_REASON_SPEED` | Robot trop rapide | Redemander plus tard |
+| `0x03` | `LEGUILY_REASON_BATTERY` | Batterie faible | Ne plus demander |
+| `0x04` | `LEGUILY_REASON_UNKNOWN_MODULE` | Module inconnu de la base | Renvoyer son MODULE_INFO |
+| `0x05` | `LEGUILY_REASON_POWER_OFF` | Alimentation des extensions coupée | S'arrêter |
+
+#### Codes d'erreur (ERROR)
+
+| Code | Nom | Signification |
+|------|-----|---------------|
+| `0x01` | `LEGUILY_ERROR_UNKNOWN_TYPE` | Type de message inconnu |
+| `0x02` | `LEGUILY_ERROR_BAD_LENGTH` | Longueur de payload incorrecte pour ce type |
+| `0x03` | `LEGUILY_ERROR_FORBIDDEN_MESSAGE` | Message interdit pour la classe du module (exemple : MOTION_CMD envoyé par un capteur) |
+
+Une trame dont le CRC est faux est ignorée sans réponse : son ID est peut-être lui-même abîmé.
+
+Toutes ces valeurs sont définies dans `LeGuilyModule/src/leguily_protocol.h`, partagé par la passerelle ESP32 et la base STM32.
 
 ### Règles de sécurité côté base
 

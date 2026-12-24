@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.28.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(my_zephyr_Le_Guily)
 
-target_sources(app PRIVATE 
+target_sources(app PRIVATE
 
     src/main.c
     src/app/telemetry/telemetry.c
@@ -14,7 +14,11 @@ target_sources(app PRIVATE
     src/drivers/encoder/encoder.c
     src/drivers/ble/ble.c
     src/drivers/imu/imu.c
-    
+    src/drivers/ext_uart/ext_uart.c
+    LeGuilyModule/src/leguily_frame.c
+    src/drivers/motor/motor.c
+    src/drivers/motor/motor_pulse.c
+
 )
 
 target_include_directories(app PRIVATE
@@ -29,5 +33,8 @@ target_include_directories(app PRIVATE
     src/drivers/encoder
     src/drivers/ble
     src/drivers/imu
-    
+    src/drivers/ext_uart
+    LeGuilyModule/src
+    src/drivers/motor
+
 )
