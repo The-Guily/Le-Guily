@@ -78,6 +78,26 @@
 	};
 };
 
+&timers16 {
+	status = "okay";
+
+	pwm_left: pwm {
+		pinctrl-0 = <&tim16_ch1_pa6 &tim16_ch1n_pb6>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
+
+&timers17 {
+	status = "okay";
+
+	pwm_right: pwm {
+		pinctrl-0 = <&tim17_ch1_pa7 &tim17_ch1n_pb7>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
+
 / {
 	chosen {
 		zephyr,console = &cdc_acm_uart0;   /* printk sur l'USB (PA11/PA12) */

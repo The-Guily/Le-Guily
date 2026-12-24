@@ -20,6 +20,7 @@
 #include "encoder.h"
 #include "ble.h"
 #include "imu.h"
+#include "motor.h"
 #include "ext_uart.h"
 
 #endif
