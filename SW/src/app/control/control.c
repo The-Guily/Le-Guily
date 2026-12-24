@@ -11,6 +11,7 @@
  */
 
 #include "control.h"
+#include "drivers/watchdog/watchdog.h"
 #include "include.h"
 #include "priorities.h"
 #include <zephyr/kernel.h>
@@ -47,6 +48,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
     balance_init(&balance, 0.0f);
 
     k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
+
+    if (watchdog_init() != 0) {
+        stopped = true;
+    }
 
     while (1) {
 
@@ -97,6 +102,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
             min_us = UINT32_MAX;
             max_us = 0;
         }
+        watchdog_feed();
     }
 }
 
