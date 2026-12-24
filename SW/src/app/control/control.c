@@ -17,6 +17,9 @@
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
 #include "balance.h"
+#include "safety_check.h"
+
+#define MOTORS_ENABLED 0
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
@@ -37,6 +40,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
     balance_t balance;
     float cmd = 0.0f;
 
+    bool stopped = false;
+
+    bool first_imu = true;
+
     balance_init(&balance, 0.0f);
 
     k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
@@ -55,10 +62,26 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         if (imu_read(&imu) == 0) {
 
+            if (first_imu) {
+                float start_angle = angle_from_accel(imu.accel[0], imu.accel[2]);
+                balance_init(&balance, start_angle);
+                first_imu = false;
+            }
+            // axes à vérifier avec le capteur
             cmd = balance_update(&balance, 0, ws.speed_wheel, imu.accel[0], imu.accel[2], imu.gyro[1], dt);
 
+            if (safety_is_fallen(balance.filter.angle)) {
+                stopped = true;
+            }
         } else {
+            stopped = true;
+        }
+
+        if (stopped) {
             cmd = 0.0f;
+            motor_stop();
+        } else if (MOTORS_ENABLED) {
+            motor_set(cmd, cmd);
         }
 
         if (dt_us < min_us) {
