@@ -22,6 +22,7 @@ target_sources(app PRIVATE
     src/algorithms/pid/pid.c
     src/services/balance/balance.c
     src/services/safety_check/safety_check.c
+    src/drivers/watchdog/watchdog.c
 
 )
 
@@ -38,6 +39,7 @@ target_include_directories(app PRIVATE
     src/drivers/ble
     src/drivers/imu
     src/drivers/ext_uart
+    src/drivers/watchdog
     LeGuilyModule/src
     src/drivers/motor
     src/algorithms/angle
