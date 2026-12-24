@@ -16,6 +16,8 @@ target_sources(app PRIVATE
     src/drivers/imu/imu.c
     src/drivers/ext_uart/ext_uart.c
     LeGuilyModule/src/leguily_frame.c
+    src/drivers/motor/motor.c
+    src/drivers/motor/motor_pulse.c
 
 )
 
@@ -33,5 +35,6 @@ target_include_directories(app PRIVATE
     src/drivers/imu
     src/drivers/ext_uart
     LeGuilyModule/src
+    src/drivers/motor
 
 )

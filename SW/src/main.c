@@ -21,6 +21,7 @@ int main(void) {
     ble_init();
     imu_init();
     ext_uart_init();
+    motor_init();
     printk("main terminé, les threads continuent\n");
     return 0;
 }
