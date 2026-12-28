@@ -22,8 +22,7 @@
 #include "balance.h"
 #include "channels.h"
 #include "safety_check.h"
-
-#define MOTORS_ENABLED 0
+#include "robot_config.h"
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
@@ -50,7 +49,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
     balance_init(&balance, 0.0f);
 
-    k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
+    k_timer_start(&control_timer, K_MSEC(CONTROL_PERIOD_MS), K_MSEC(CONTROL_PERIOD_MS));
 
     if (motor_take() != 0) {
         stopped = true;
@@ -74,13 +73,17 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         if (imu_read(&imu) == 0) {
 
+            float accel_forward = IMU_SIGN_FORWARD * imu.accel[IMU_AXIS_FORWARD];
+            float accel_vertical = IMU_SIGN_VERTICAL * imu.accel[IMU_AXIS_VERTICAL];
+            float gyro_pitch = IMU_SIGN_PITCH * imu.gyro[IMU_AXIS_PITCH];
+
             if (first_imu) {
-                float start_angle = angle_from_accel(imu.accel[0], imu.accel[2]);
+                float start_angle = angle_from_accel(accel_forward, accel_vertical);
                 balance_init(&balance, start_angle);
                 first_imu = false;
             }
-            // axes à vérifier avec le capteur
-            cmd = balance_update(&balance, 0, ws.speed_wheel, imu.accel[0], imu.accel[2], imu.gyro[1], dt);
+
+            cmd = balance_update(&balance, 0, ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
 
             if (safety_is_fallen(balance.filter.angle)) {
                 stopped = true;
@@ -116,7 +119,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
             max_us = dt_us;
         }
 
-        if (++ticks % 200 == 0) { // une fois par seconde
+        if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) { // une fois par seconde
 
             printk("periode : min %u us, max %u us\n", min_us, max_us);
             min_us = UINT32_MAX;

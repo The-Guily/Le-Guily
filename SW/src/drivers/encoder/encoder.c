@@ -17,10 +17,9 @@
 #include <zephyr/sys/printk.h>
 #include "encoder.h"
 #include <stdbool.h>
+#include "robot_config.h"
 
-#define DEG_TO_RAD     (3.14159265f / 180.0f)
-#define VEL_ALPHA      0.2f
-#define WHEEL_RADIUS_M 0.0325f
+#define DEG_TO_RAD (3.14159265f / 180.0f)
 
 static const struct device *const encodeur_0 = DEVICE_DT_GET(DT_ALIAS(qdec0));
 
