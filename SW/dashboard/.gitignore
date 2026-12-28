@@ -1,0 +1,9 @@
+# Base de données, exports et réglages de la fenêtre
+data/
+
+# Bibliothèque 3D, téléchargée au premier lancement
+web/vendor/
+
+# Python
+.venv/
+__pycache__/

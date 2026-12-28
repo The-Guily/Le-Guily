@@ -12,10 +12,11 @@ L'architecture du robot est pensée pour être **modulaire et évolutive**. Le r
 
 | | Lien |
 |---|---|
-| **Tableau de bord du robot** (Bluetooth : Chrome ou Edge) | [the-guily.github.io/Le-Guily/tableau-de-bord](https://the-guily.github.io/Le-Guily/tableau-de-bord/) |
+| **Tableau de bord en ligne** (Bluetooth : Chrome ou Edge) | [the-guily.github.io/Le-Guily/tableau-de-bord](https://the-guily.github.io/Le-Guily/tableau-de-bord/) |
+| **Tableau de bord complet** (direct, analyse des essais, logs) : appli à lancer avec `make dashboard` | [SW/dashboard/README.md](SW/dashboard/README.md) |
 | **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
 
-Ces pages sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
+Les pages en ligne sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
 
 ---
 
@@ -171,24 +172,26 @@ Le firmware principal est développé avec **Zephyr RTOS** sur le STM32WB55.
 L'architecture logicielle est divisée en plusieurs couches.
 
 ```text
-                    APPLICATION LE-GUILY
-                           │
-        ┌──────────────────┼──────────────────┐
-        │                  │                  │
-        ▼                  ▼                  ▼
-     CONTROL            SAFETY          MODULE MANAGER
-        │                  │                  │
-     PID / LQR         Protections         Extensions
-        │                                     │
-        └──────────────────┬──────────────────┘
+                      APPLICATION LE-GUILY
+                               │
+   ┌───────────────┬───────────┴───┬───────────────┐
+   │               │               │               │
+   ▼               ▼               ▼               ▼
+CONTROL          SAFETY      MODULE MANAGER    TELEMETRY
+   │               │               │               │
+PID / LQR     Protections      Extensions     BLE / mesures
+   │               │               │               │
+   └───────────────┴───────┬───────┴───────────────┘
                            │
                            ▼
                        SERVICES
                            │
-        ┌──────────────────┼──────────────────┐
-        │                  │                  │
-        ▼                  ▼                  ▼
-     MOTION            TELEMETRY          POWER
+               ┌───────────┴───────────┐
+               │                       │
+               ▼                       ▼
+             MOTION                  POWER
+               │                       │
+               └───────────┬───────────┘
                            │
                            ▼
                         DRIVERS
@@ -428,6 +431,11 @@ git push -u origin dev_hardware_alimentation
 ```
 
 Ouvrir ensuite la PR sur GitHub vers la branche de domaine (`base: dev_hardware`).
+
+> ⚠️ **GitHub propose `main` par défaut : il faut changer la base à chaque fois.** Le plus sûr est d'ouvrir la PR par un lien où elle est déjà choisie :
+> `https://github.com/The-Guily/Le-Guily/compare/dev_<domaine>...dev_<domaine>_<tâche>`
+>
+> Attendre ensuite la fin des vérifications avant de fusionner : elles ferment une PR qui part vers la mauvaise branche.
 
 Règles :
 - Une branche de tâche = un sujet. On ne mélange pas HW et SW dans la même branche.
