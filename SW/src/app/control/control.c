@@ -23,6 +23,7 @@
 #include "channels.h"
 #include "safety_check.h"
 #include "robot_config.h"
+#include "robot_mode.h"
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
@@ -43,7 +44,8 @@ static void thread_control(void *p1, void *p2, void *p3) {
     balance_t balance;
     float cmd = 0.0f;
 
-    bool stopped = false;
+    robot_mode_t mode = ROBOT_IDLE;
+    bool fault = false;
 
     bool first_imu = true;
 
@@ -52,11 +54,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
     k_timer_start(&control_timer, K_MSEC(CONTROL_PERIOD_MS), K_MSEC(CONTROL_PERIOD_MS));
 
     if (motor_take() != 0) {
-        stopped = true;
+        fault = true;
     }
 
     if (watchdog_init() != 0) {
-        stopped = true;
+        fault = true;
     }
 
     while (1) {
@@ -70,6 +72,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
         float dt = dt_us / 1e6f;
 
         wheel_update(&ws, dt);
+
+        struct robot_events ev = {
+            .fault = fault,
+            .can_start = (mode == ROBOT_IDLE), // provisoire : maintien d'une seconde à venir
+        };
 
         if (imu_read(&imu) == 0) {
 
@@ -86,20 +93,22 @@ static void thread_control(void *p1, void *p2, void *p3) {
             cmd = balance_update(&balance, 0, ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
 
             if (safety_is_fallen(balance.filter.angle)) {
-                stopped = true;
+                ev.fallen = true;
             }
         } else {
-            stopped = true;
+            ev.fault = true;
         }
 
-        if (stopped) {
+        mode = robot_mode_next(mode, &ev);
+
+        if (mode != ROBOT_BALANCE) {
             cmd = 0.0f;
             motor_stop();
         } else if (MOTORS_ENABLED) {
 
             if (motor_set(cmd, cmd) != 0) {
 
-                stopped = true; // coupure au tour suivant, 5 ms plus tard
+                fault = true; // coupure au tour suivant, 5 ms plus tard
             }
         }
 
@@ -107,7 +116,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
             .angle = balance.filter.angle,
             .speed = ws.speed_wheel,
             .cmd = cmd,
-            .stopped = stopped,
+            .mode = mode,
         };
 
         zbus_chan_pub(&robot_state_chan, &state, K_NO_WAIT);

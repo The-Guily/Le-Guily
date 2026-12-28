@@ -4,13 +4,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <zephyr/zbus/zbus.h>
+#include "robot_mode.h"
 
 /** État du robot. Publié par control uniquement. */
 struct robot_state {
-    float angle;  // rad
-    float speed;  // m/s
-    float cmd;    // -100 à 100
-    bool stopped; // vrai si les moteurs sont coupés
+    float angle; // rad
+    float speed; // m/s
+    float cmd;   // -100 à 100
+    robot_mode_t mode;
 };
 
 /** Batterie. Publié par safety uniquement. */

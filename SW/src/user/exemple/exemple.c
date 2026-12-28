@@ -24,7 +24,7 @@ static void thread_exemple(void *p1, void *p2, void *p3) {
 
         if (zbus_chan_read(&robot_state_chan, &state, K_MSEC(10)) == 0) {
 
-            printk("angle : %d mrad, arret : %d\n", (int)(state.angle * 1000.0f), state.stopped);
+            printk("angle : %d mrad, etat : %d\n", (int)(state.angle * 1000.0f), state.mode);
         }
         k_msleep(5000); // une pause est obligatoire
     }
