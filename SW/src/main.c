@@ -11,26 +11,63 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include "driver_init.h"
+#include <zephyr/logging/log.h>
+#include <zephyr/drivers/hwinfo.h>
+
+LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
+
+/** Affiche pourquoi la carte a démarré. */
+static void log_reset_cause(void) {
+
+    uint32_t cause = 0;
+    int err = hwinfo_get_reset_cause(&cause);
+
+    if (err != 0) {
+        LOG_WRN("cause du redemarrage inconnue (%d)", err);
+        return;
+    }
+    hwinfo_clear_reset_cause(); // sinon les causes s'accumulent
+
+    if (cause & RESET_WATCHDOG) {
+        LOG_ERR("redemarrage par le watchdog : la boucle s'est bloquee");
+    } else if (cause & RESET_SOFTWARE) {
+        LOG_INF("redemarrage demande par le programme");
+    } else if (cause & (RESET_BROWNOUT | RESET_POR)) {
+        LOG_INF("mise sous tension, ou tension trop basse");
+    } else if (cause & RESET_PIN) {
+        LOG_INF("redemarrage par la broche reset");
+    } else {
+        LOG_INF("autre cause : 0x%08x", cause);
+    }
+}
 
 int main(void) {
+
+    log_reset_cause();
 
     STRUCT_SECTION_FOREACH(leguily_driver, drv) {
 
         int err = drv->init();
 
         if (err) {
-            printk("%s : erreur %d\n", drv->name, err);
+            LOG_ERR("%s : erreur %d", drv->name, err);
             continue; // passe au driver suivant
         }
-        printk("%s : OK\n", drv->name);
+        LOG_INF("%s : OK", drv->name);
 
         if (drv->self_test != NULL) {
             err = drv->self_test();
-            printk("%s : autotest %s (%d)\n", drv->name, err ? "ERREUR" : "OK", err);
+            if (err) {
+
+                LOG_ERR("%s : autotest en erreur (%d)", drv->name, err);
+
+            } else {
+
+                LOG_INF("%s : autotest OK", drv->name);
+            }
         }
     }
-    printk("main terminé, les threads continuent\n");
+    LOG_INF("main termine, les threads continuent");
     return 0;
 }

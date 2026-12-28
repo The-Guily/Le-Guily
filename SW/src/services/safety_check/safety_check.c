@@ -1,7 +1,6 @@
 #include "safety_check.h"
 #include <math.h>
-
-#define MAX_FALL_ANGLE 0.5f // rad, à régler sur le robot
+#include "robot_config.h"
 
 bool safety_is_fallen(float angle) {
 
@@ -10,4 +9,41 @@ bool safety_is_fallen(float angle) {
         return false;
     }
     return true;
+}
+
+bool safety_can_start(uint32_t *hold_ms, float angle, float gyro) {
+
+    bool upright = fabsf(angle) <= START_MAX_ANGLE;
+    bool still = fabsf(gyro) <= START_MAX_GYRO;
+
+    if (!upright || !still) {
+        *hold_ms = 0;
+        return false;
+    }
+
+    if (*hold_ms < START_HOLD_MS) {
+        *hold_ms += CONTROL_PERIOD_MS;
+    }
+
+    return *hold_ms >= START_HOLD_MS;
+}
+
+bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv) {
+
+    if (voltage_mv > VBAT_STOP_MV) {
+
+        *low_count = 0;
+        return false;
+    }
+
+    (*low_count)++;
+
+    if (*low_count < VBAT_LOW_COUNT) {
+
+        return false;
+
+    } else {
+
+        return true;
+    }
 }

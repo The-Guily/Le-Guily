@@ -10,17 +10,23 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include "priorities.h"
 #include "battery.h"
 #include "safety.h"
 #include "channels.h"
+#include "safety_check.h"
+#include "robot_config.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(safety, LOG_LEVEL_INF);
 
 static float buffer[10];
 static int index = 0;
 static int count = 0;
 static float sum = 0.0f;
 static float moyenne;
+static bool warned;
+static bool read_failed;
 
 static float moving_average(float new_value) {
 
@@ -48,20 +54,39 @@ static void thread_safety(void *p1, void *p2, void *p3) {
     static uint32_t compteur;
 
     static int32_t mvs = 1500;
+    static uint32_t low_count;
 
     while (1) {
 
         if ((compteur % 10) == 0) {
 
-            if (battery_read_mv(&mvs) == 0) {
+            int err = battery_read_mv(&mvs);
+
+            if (err == 0) {
+
+                read_failed = false;
 
                 moving_average(mvs);
 
-                struct battery_state battery = {.voltage_mv = (int32_t)moyenne};
+                struct battery_state battery = {
+                    .voltage_mv = (int32_t)moyenne,
+                    .low = safety_battery_low(&low_count, (int32_t)moyenne),
+                };
+
+                if (battery.voltage_mv < VBAT_WARN_MV && !warned) {
+                    warned = true;
+                    LOG_WRN("batterie faible : %d mV, a recharger", battery.voltage_mv);
+                }
+
                 zbus_chan_pub(&battery_chan, &battery, K_MSEC(10));
 
-                printk("VBAT = %d mV\n", (int)moyenne);
+                LOG_DBG("VBAT = %d mV", battery.voltage_mv);
                 compteur = 0;
+
+            } else if (!read_failed) {
+
+                read_failed = true;
+                LOG_ERR("mesure de la batterie impossible (%d)", err);
             }
         }
 

@@ -15,5 +15,6 @@ target_include_directories(app PRIVATE
     ../../src/algorithms/angle
     ../../src/algorithms/pid
     ../../src/services/balance
+    ../../src
 
 )

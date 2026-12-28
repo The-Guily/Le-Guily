@@ -1,15 +1,5 @@
 #include "balance.h"
-
-#define FILTER_ALPHA 0.98f
-
-#define SPEED_KP  0.1f
-#define SPEED_KI  0.0f
-#define SPEED_KD  0.0f
-#define MAX_ANGLE 0.1f
-#define ANGLE_KP  100.0f
-#define ANGLE_KI  0.0f
-#define ANGLE_KD  0.0f
-#define MAX_CMD   100.0f
+#include "robot_config.h"
 
 void balance_init(balance_t *balance, float start_angle) {
 

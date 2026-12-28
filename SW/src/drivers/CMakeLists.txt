@@ -7,6 +7,7 @@ target_sources(app PRIVATE
     motor/motor.c
     motor/motor_pulse.c
     watchdog/watchdog.c
+    led/led.c
 )
 
 target_include_directories(app PRIVATE
