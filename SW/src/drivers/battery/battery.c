@@ -14,9 +14,7 @@
 #include "battery.h"
 #include <zephyr/drivers/adc.h>
 #include <errno.h>
-
-#define VBAT_DIV_NUM 127
-#define VBAT_DIV_DEN 27
+#include "robot_config.h"
 
 static const struct adc_dt_spec vbat_adc = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0);
 

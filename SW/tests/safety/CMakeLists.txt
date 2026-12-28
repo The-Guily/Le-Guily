@@ -8,4 +8,9 @@ target_sources(app PRIVATE
     ../../src/services/safety_check/safety_check.c
 )
 
-target_include_directories(app PRIVATE ../../src/services/safety_check)
+target_include_directories(app PRIVATE
+
+    ../../src/services/safety_check
+    ../../src
+
+)

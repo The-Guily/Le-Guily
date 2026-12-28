@@ -1,7 +1,6 @@
 #include "safety_check.h"
 #include <math.h>
-
-#define MAX_FALL_ANGLE 0.5f // rad, à régler sur le robot
+#include "robot_config.h"
 
 bool safety_is_fallen(float angle) {
 
