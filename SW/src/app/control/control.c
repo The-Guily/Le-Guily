@@ -181,7 +181,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
         }
         // fin de l'équilibre : on garde l'essai s'il a duré assez longtemps
         if (previous == ROBOT_BALANCE && mode != ROBOT_BALANCE && k_uptime_get_32() - start_ms >= DATALOG_MIN_MS) {
-            recorder_save();
+            recorder_save(mode);
         }
 
         struct robot_state state = {
