@@ -240,7 +240,7 @@ Le STM32WB55 constitue le contrôleur principal du robot.
 | Passerelle ESP32 TX / RX | LPUART1 | PA2 / PA3 |
 | Mesure de la batterie | ADC1 (canal IN9) | PA4 |
 | Coupure des extensions | GPIO (sortie) | PB0 |
-| LED d'état / bouton | GPIO (présents sur la carte WeAct) | PB2 / PE4 |
+| LED de mise sous tension / bouton BOOT | GPIO (présents sur la carte WeAct) | PE4 / PH3 |
 | Console de débogage | USB | PA11 / PA12 |
 | Programmation / débogage | SWD | PA13 / PA14 |
 | Quartz 32,768 kHz | LSE (sur la carte WeAct) | PC14 / PC15 |

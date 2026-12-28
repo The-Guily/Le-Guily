@@ -34,6 +34,7 @@ typedef struct balance_pid {
 
     pid_controller_t speed;
     pid_controller_t angle;
+    float target_angle;
 
 } balance_pid_t;
 

@@ -4,6 +4,7 @@ target_sources(app PRIVATE
     safety/safety.c
     telemetry/telemetry.c
     channels/channels.c
+    recorder/recorder.c
 )
 
 target_include_directories(app PRIVATE
@@ -13,4 +14,5 @@ target_include_directories(app PRIVATE
     safety
     telemetry
     channels
+    recorder
 )

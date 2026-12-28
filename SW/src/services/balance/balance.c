@@ -8,6 +8,8 @@ void balance_init(balance_t *balance, float start_angle) {
     pid_init(&balance->pid.speed, SPEED_KP, SPEED_KI, SPEED_KD, MAX_ANGLE);
 
     pid_init(&balance->pid.angle, ANGLE_KP, ANGLE_KI, ANGLE_KD, MAX_CMD);
+
+    balance->pid.target_angle = 0.0f;
 }
 
 float balance_update(balance_t *balance, float target_speed, float speed, float accel_forward, float accel_vertical, float gyro_rate, float dt) {

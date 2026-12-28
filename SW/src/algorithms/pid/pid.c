@@ -67,7 +67,7 @@ float pid_update(pid_controller_t *pid, float target, float measure, float dt) {
 
 float balance_pid_update(balance_pid_t *balance, float target_speed, float speed, float angle, float dt) {
 
-    float target_angle = pid_update(&balance->speed, target_speed, speed, dt);
+    balance->target_angle = pid_update(&balance->speed, target_speed, speed, dt);
 
-    return pid_update(&balance->angle, target_angle, angle, dt);
+    return pid_update(&balance->angle, balance->target_angle, angle, dt);
 }

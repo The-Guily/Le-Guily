@@ -14,6 +14,7 @@
 #define PRIORITY_SAFETY         1
 #define PRIORITY_MODULE_MANAGER 2
 #define PRIORITY_TELEMETRY      3
+#define PRIORITY_RECORDER       4
 #define PRIORITY_USER           5
 
 #define STACK_SIZE 1024
