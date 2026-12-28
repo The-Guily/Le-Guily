@@ -18,10 +18,23 @@ LOG_MODULE_REGISTER(recorder, LOG_LEVEL_INF);
 
 BUILD_ASSERT(SAVE_SIZE <= DT_REG_SIZE(DT_NODELABEL(slot1_partition)), "enregistrement trop grand pour la flash");
 
+/** Page de garde : tout ce qu'il faut pour relire l'essai plus tard. */
 struct save_header {
     uint32_t magic;
     uint32_t count;
+    uint32_t stop_mode; // robot_mode_t
+    float filter_alpha;
+    float speed_kp;
+    float speed_ki;
+    float speed_kd;
+    float max_angle;
+    float angle_kp;
+    float angle_ki;
+    float angle_kd;
+    float max_cmd;
 };
+
+BUILD_ASSERT(sizeof(struct save_header) % 8 == 0, "la flash s'ecrit par blocs de 8 octets");
 
 static struct datalog_entry entries[DATALOG_CAPACITY];
 
@@ -30,21 +43,23 @@ static datalog_t recording = {.entries = entries, .capacity = DATALOG_CAPACITY};
 K_SEM_DEFINE(save_request, 0, 1);
 static atomic_t busy;
 static const struct device *const console = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+static robot_mode_t last_stop_mode;
 
 void recorder_add(const struct datalog_entry *entry) {
 
     datalog_add(&recording, entry);
 }
 
-void recorder_save(void) {
-
-    atomic_set(&busy, 1);
-    k_sem_give(&save_request);
-}
-
 bool recorder_is_busy(void) {
 
     return atomic_get(&busy) != 0;
+}
+
+void recorder_save(robot_mode_t stop_mode) {
+
+    last_stop_mode = stop_mode;
+    atomic_set(&busy, 1);
+    k_sem_give(&save_request);
 }
 
 static int save_to_flash(void) {
@@ -72,7 +87,20 @@ static int save_to_flash(void) {
 
     // page de garde en dernier : elle prouve que la copie est complète
     if (err == 0) {
-        struct save_header header = {.magic = SAVE_MAGIC, .count = recording.count};
+        struct save_header header = {
+            .magic = SAVE_MAGIC,
+            .count = recording.count,
+            .stop_mode = last_stop_mode,
+            .filter_alpha = FILTER_ALPHA,
+            .speed_kp = SPEED_KP,
+            .speed_ki = SPEED_KI,
+            .speed_kd = SPEED_KD,
+            .max_angle = MAX_ANGLE,
+            .angle_kp = ANGLE_KP,
+            .angle_ki = ANGLE_KI,
+            .angle_kd = ANGLE_KD,
+            .max_cmd = MAX_CMD,
+        };
         err = flash_area_write(area, 0, &header, sizeof(header));
     }
 
@@ -87,6 +115,20 @@ static void send_line(const char *text) {
         text++;
     }
     k_msleep(2); // laisse l'USB se vider, sinon il jette des octets
+}
+
+static void send_uint(const char *name, uint32_t value) {
+
+    char line[48];
+    snprintf(line, sizeof(line), "#%s=%u\r\n", name, value);
+    send_line(line);
+}
+
+static void send_float(const char *name, float value) {
+
+    char line[48];
+    snprintf(line, sizeof(line), "#%s=%.6f\r\n", name, (double)value);
+    send_line(line);
 }
 
 /** Envoie en CSV l'essai enregistré en flash. */
@@ -104,10 +146,23 @@ static void dump_csv(void) {
 
     if (err != 0 || header.magic != SAVE_MAGIC || header.count > DATALOG_CAPACITY) {
         LOG_WRN("aucun essai enregistre");
+        send_line("#DATALOG_EMPTY\r\n");
         flash_area_close(area);
         return;
     }
 
+    send_line("#DATALOG_BEGIN\r\n");
+    send_uint("lignes", header.count);
+    send_uint("arret", header.stop_mode);
+    send_float("filter_alpha", header.filter_alpha);
+    send_float("speed_kp", header.speed_kp);
+    send_float("speed_ki", header.speed_ki);
+    send_float("speed_kd", header.speed_kd);
+    send_float("max_angle", header.max_angle);
+    send_float("angle_kp", header.angle_kp);
+    send_float("angle_ki", header.angle_ki);
+    send_float("angle_kd", header.angle_kd);
+    send_float("max_cmd", header.max_cmd);
     send_line("temps_ms;angle_mrad;angle_voulu_mrad;vitesse_mm_s;commande_pour_mille\r\n");
 
     for (uint32_t i = 0; i < header.count; i++) {
@@ -117,14 +172,15 @@ static void dump_csv(void) {
 
         if (flash_area_read(area, SAVE_PAGE_SIZE + i * sizeof(entry), &entry, sizeof(entry)) != 0) {
             LOG_ERR("lecture interrompue a la ligne %u", i);
-            break;
+            flash_area_close(area);
+            return;
         }
 
         snprintf(line, sizeof(line), "%u;%d;%d;%d;%d\r\n", entry.time_ms, (int)(entry.angle * 1000.0f), (int)(entry.target_angle * 1000.0f),
                  (int)(entry.speed * 1000.0f), (int)(entry.cmd * 10.0f));
         send_line(line);
     }
-
+    send_line("#DATALOG_END\r\n");
     flash_area_close(area);
 }
 
