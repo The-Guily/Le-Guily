@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Filtre complémentaire
+ *
+ * estime l'angle du robot en mélangeant le gyroscope et l'accéléromètre.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #ifndef ANGLE_H
 #define ANGLE_H
 
@@ -14,4 +25,4 @@ float angle_update(angle_filter_t *filter, float accel_angle, float gyro_rate, f
 
 float angle_from_accel(float forward, float vertical);
 
-#endif /* ANGLE_H */
+#endif

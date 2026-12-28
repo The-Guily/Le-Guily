@@ -43,11 +43,11 @@ static void connected(struct bt_conn *conn, uint8_t err) {
         LOG_WRN("connexion echouee (0x%02x)", err);
         return;
     }
-    LOG_INF("telephone connecte");
+    LOG_INF("PC connecte");
 }
 
 static void disconnected(struct bt_conn *conn, uint8_t reason) {
-    LOG_INF("telephone deconnecte (raison 0x%02x)", reason);
+    LOG_INF("PC deconnecte (raison 0x%02x)", reason);
 }
 
 static void recycled(void) {
@@ -68,11 +68,9 @@ static const struct bt_uuid_128 svc_uuid = BT_UUID_INIT_128(LG_SVC_UUID);
 static const struct bt_uuid_128 tele_uuid = BT_UUID_INIT_128(LG_TELE_UUID);
 static const struct bt_uuid_128 cmd_uuid = BT_UUID_INIT_128(LG_CMD_UUID);
 
-/* Appelée quand le PC écrit dans "Commande" */
 static ssize_t write_cmd(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) {
 
     LOG_DBG("commande recue : %u octet(s)", len);
-    /* TODO : transmettre la commande au module concerné */
     return len;
 }
 

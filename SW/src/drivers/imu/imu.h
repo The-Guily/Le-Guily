@@ -20,4 +20,4 @@ struct imu_data {
 int imu_init(void);
 int imu_read(struct imu_data *d);
 
-#endif /* IMU_H */
+#endif

@@ -1,6 +1,15 @@
+/**
+ * @file
+ * @brief  Fonctionnement interne d'un module d'extension
+ *
+ * présentation à la base, heartbeats, autorisations et envoi des messages.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
 
-
-#ifndef LEGUILY_MODULE_H /* protection contre la double inclusion */
+#ifndef LEGUILY_MODULE_H
 #define LEGUILY_MODULE_H
 
 #include <stdbool.h>
@@ -8,7 +17,7 @@
 
 #include "leguily_protocol.h"
 
-#ifdef __cplusplus /* vrai seulement quand un compilateur C++ lit ce fichier */
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -56,4 +65,4 @@ void leguily_module_send_motion(leguily_module_t *module, float speed, float rot
 }
 #endif
 
-#endif /* LEGUILY_MODULE_H */
+#endif

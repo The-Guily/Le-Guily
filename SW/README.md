@@ -27,8 +27,7 @@ Commandes principales, à lancer depuis le dossier `SW` :
 | `make flash` | Programmer le STM32 avec une sonde ST-Link |
 | `make flash_usb` | Programmer le STM32 par USB (mode DFU) |
 | `make test` | Lancer tous les tests du firmware dans le simulateur QEMU, sans carte |
-| `make dashboard` | Ouvrir le tableau de bord : direct, essais, comparaison, logs (voir [dashboard/README.md](dashboard/README.md)) |
-| `make control_robot` | Ouvrir l'ancien tableau de bord dans le navigateur (`le_guily.html`) |
+| `make dashboard` | **Contrôler le robot** depuis un PC, avec l'appli Python : direct, essais, comparaison, logs (voir [dashboard/README.md](dashboard/README.md)) |
 | `make help` | Afficher toutes les commandes |
 
 ---
@@ -55,7 +54,7 @@ L'architecture logicielle est divisée en plusieurs couches.
                    ┌───────────┴───────────┐
                    │                       │
                    ▼                       ▼
-                 MOTION                  POWER
+                 MOTION                 BALANCE
                    │                       │
                    └───────────┬───────────┘
                                │
@@ -103,8 +102,7 @@ SW/
 │   └── zephyr_init.sh        téléchargement de Zephyr et de ses modules (make init)
 ├── tests/                    tests Ztest, un dossier par test (make test)
 ├── LeGuilyModule/            librairie Arduino pour la passerelle ESP32
-├── dashboard/                tableau de bord (make dashboard)
-├── le_guily.html             ancien tableau de bord, aussi publié sur le site (make control_robot)
+├── dashboard/                appli Python pour contrôler le robot (make dashboard)
 └── src/
     ├── main.c                point d'entrée : initialise les drivers
     ├── robot_config.h        TOUS LES RÉGLAGES DU ROBOT
@@ -123,15 +121,13 @@ SW/
     │   ├── safety_check/     règles de sécurité : chute, départ, batterie
     │   ├── robot_mode/       états du robot
     │   ├── datalog/          tampon circulaire des mesures
-    │   ├── motion/
-    │   └── power/
+    │   └── motion/
     ├── drivers/              couche DRIVERS
     │   ├── imu/  motor/  encoder/  battery/
     │   ├── ble/  ext_uart/   liaisons Bluetooth et ESP32
     │   └── watchdog/  led/
     └── algorithms/           calculs utilisés par les services
-        ├── angle/  pid/
-        └── lqr/
+        └── angle/  pid/
 ```
 
 Chaque module a un fichier `.c` (le code) et un fichier `.h` (les fonctions qu'il propose aux autres modules).
@@ -161,7 +157,7 @@ Les threads ne sont pas lancés par `main.c` : chacun est déclaré dans son pro
 | `drivers/watchdog` | Drivers | Redémarre la carte si la boucle de contrôle se bloque plus de 100 ms |
 | `drivers/led` | Drivers | LED de la carte (PE4), allumée dès que le programme a démarré |
 | `algorithms/angle`, `algorithms/pid` | Algorithmes | Écrits et testés |
-| `services/motion`, `services/power`, `algorithms/lqr` | | Fichiers vides, pas encore compilés |
+| `services/motion` | Services | Fichiers vides, pas encore compilés |
 
 > Le firmware compile et ses tests passent en simulation, mais il **n'a pas encore tourné sur la vraie carte**. `MOTORS_ENABLED` vaut 0 dans `robot_config.h` : les moteurs restent coupés tant que le sens de la commande n'a pas été vérifié.
 
@@ -277,7 +273,7 @@ ZEPHYR
 └── TELEMETRY                           priorité BASSE
     │
     ├── BLE
-    ├── commandes smartphone
+    ├── commandes du PC (appli Python)
     ├── télémétrie
     └── logging / debug / mesures (console USB)
 ```

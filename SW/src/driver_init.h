@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Enregistrement automatique des drivers
+ *
+ * LEGUILY_DRIVER_DEFINE ajoute un driver à la table que main.c initialise au démarrage.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #ifndef DRIVER_INIT_H
 #define DRIVER_INIT_H
 
@@ -6,11 +17,11 @@
 struct leguily_driver {
     const char *name;
     int (*init)(void);
-    int (*self_test)(void); // NULL si absent
+    int (*self_test)(void);
 };
 
 #define LEGUILY_DRIVER_DEFINE(_name, _init, _self_test) \
     const STRUCT_SECTION_ITERABLE(leguily_driver, driver_##_name) = { \
         .name = #_name, .init = _init, .self_test = _self_test}
 
-#endif /* DRIVER_INIT_H */
+#endif

@@ -19,4 +19,4 @@
 
 #define STACK_SIZE 1024
 
-#endif /* PRIORITIES_H */
+#endif

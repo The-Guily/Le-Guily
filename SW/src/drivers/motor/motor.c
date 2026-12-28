@@ -23,13 +23,12 @@
 static const struct device *const pwm_left = DEVICE_DT_GET(DT_NODELABEL(pwm_left));
 static const struct device *const pwm_right = DEVICE_DT_GET(DT_NODELABEL(pwm_right));
 
-// Seul thread autorisé à commander les moteurs
 static k_tid_t owner;
 
 int motor_take(void) {
 
     if (owner != NULL) {
-        return -EBUSY; // déjà pris
+        return -EBUSY;
     }
     owner = k_current_get();
     return 0;
@@ -49,13 +48,11 @@ static int motor_apply(const struct device *pwm, float cmd) {
 
     uint32_t pulse = motor_pulse_ns(cmd, MOTOR_PERIOD_NS);
 
-    // sortie CH1
     int err = pwm_set(pwm, 1, MOTOR_PERIOD_NS, pulse, PWM_POLARITY_NORMAL);
     if (err) {
         return err;
     }
 
-    // sortie CH1N, l'inverse de CH1
     return pwm_set(pwm, 1, MOTOR_PERIOD_NS, pulse, PWM_POLARITY_NORMAL | STM32_PWM_COMPLEMENTARY);
 }
 
@@ -63,7 +60,7 @@ int motor_set(float target_right, float target_left) {
 
     if (k_current_get() != owner) {
 
-        return -EPERM; // pas le conducteur
+        return -EPERM;
     }
 
     int err = motor_apply(pwm_left, target_left);

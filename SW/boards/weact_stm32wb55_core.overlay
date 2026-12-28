@@ -7,7 +7,7 @@
 };
 
 &adc1 {
-	pinctrl-0 = <&adc1_in9_pa4>;   /* remplace PA0/PA1 */
+	pinctrl-0 = <&adc1_in9_pa4>;
 	#address-cells = <1>;
 	#size-cells = <0>;
 
@@ -23,7 +23,7 @@
 &spi1 {
 	pinctrl-0 = <&spi1_sck_pa5 &spi1_miso_pb4 &spi1_mosi_pb5>;
 	pinctrl-names = "default";
-	cs-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>;     /* IMU_CS = PA15 */
+	cs-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>;
 	status = "okay";
 
 	imu: lsm6dsox@0 {
@@ -59,7 +59,7 @@
 		pinctrl-names = "default";
 		st,input-polarity-inverted;
 		st,input-filter-level = <FDIV32_N8>;
-		st,counts-per-revolution = <836>; // 11 impulsions * 4 quadrature * 19 réduction
+		st,counts-per-revolution = <836>;
 		status = "okay";
 	};
 };
@@ -73,7 +73,7 @@
 		pinctrl-names = "default";
 		st,input-polarity-inverted;
 		st,input-filter-level = <FDIV32_N8>;
-		st,counts-per-revolution = <836>; // 11 impulsions * 4 quadrature * 19 réduction
+		st,counts-per-revolution = <836>;
 		status = "okay";
 	};
 };
@@ -100,26 +100,22 @@
 
 / {
 	chosen {
-		zephyr,console = &cdc_acm_uart0;   /* printk sur l'USB (PA11/PA12) */
+		zephyr,console = &cdc_acm_uart0;
 		zephyr,shell-uart = &lpuart1;
 	};
 };
 
-/* port série virtuel sur l'USB */
 &zephyr_udc0 {
 	cdc_acm_uart0: cdc_acm_uart0 {
 		compatible = "zephyr,cdc-acm-uart";
 	};
 };
 
-/* PA9/PA10 libérées pour l'encodeur */
 &usart1 { status = "disabled"; };
 
-/* console sur PA2/PA3 uniquement, sans contrôle de flux (libère PA6 et PB1) */
 &lpuart1 {
 	pinctrl-0 = <&lpuart1_tx_pa2 &lpuart1_rx_pa3>;
 	/delete-property/ hw-flow-control;
 };
 
-/* le timer 1 sert à l'encodeur, pas au PWM */
 &pwm1 { status = "disabled"; };

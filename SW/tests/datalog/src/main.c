@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief  Tests du tampon circulaire
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include <zephyr/ztest.h>
 #include "datalog.h"
 
@@ -10,7 +19,6 @@ static void add_time(datalog_t *log, uint32_t time_ms) {
     datalog_add(log, &entry);
 }
 
-// vide : rien à lire
 ZTEST(datalog_tests, test_vide) {
     struct datalog_entry entries[CAPACITY];
     struct datalog_entry entry;
@@ -20,7 +28,6 @@ ZTEST(datalog_tests, test_vide) {
     zassert_false(datalog_get(&log, 0, &entry));
 }
 
-// 10, 20 : pas encore plein
 ZTEST(datalog_tests, test_pas_plein) {
     struct datalog_entry entries[CAPACITY];
     struct datalog_entry entry;
@@ -31,15 +38,14 @@ ZTEST(datalog_tests, test_pas_plein) {
     add_time(&log, 20);
 
     zassert_true(datalog_get(&log, 0, &entry));
-    zassert_equal(entry.time_ms, 10); // la plus ancienne
+    zassert_equal(entry.time_ms, 10);
     zassert_true(datalog_get(&log, 1, &entry));
     zassert_equal(entry.time_ms, 20);
     zassert_false(datalog_get(&log, 2, &entry));
 }
 
-// 10, 20, 30, 40 : 10 est écrasé, et on n'écrit jamais après la fin
 ZTEST(datalog_tests, test_plein) {
-    struct datalog_entry entries[CAPACITY + 1]; // une case de plus, qui ne doit jamais changer
+    struct datalog_entry entries[CAPACITY + 1];
     struct datalog_entry entry;
     datalog_t log;
     datalog_init(&log, entries, CAPACITY);
@@ -51,9 +57,9 @@ ZTEST(datalog_tests, test_plein) {
     add_time(&log, 40);
 
     zassert_true(datalog_get(&log, 0, &entry));
-    zassert_equal(entry.time_ms, 20); // la plus ancienne
+    zassert_equal(entry.time_ms, 20);
     zassert_true(datalog_get(&log, 2, &entry));
-    zassert_equal(entry.time_ms, 40); // la plus récente
+    zassert_equal(entry.time_ms, 40);
     zassert_false(datalog_get(&log, 3, &entry));
     zassert_equal(entries[CAPACITY].time_ms, 999);
 }

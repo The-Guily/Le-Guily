@@ -1,6 +1,6 @@
 # Tableau de bord Le-Guily
 
-Une appli qui tourne sur ton ordinateur, dans sa propre fenêtre :
+**Le robot se pilote uniquement depuis un PC, avec cette appli Python.** Elle s'ouvre dans sa propre fenêtre :
 
 - **Direct** : robot en 3D, pilotage, batterie, trajectoire et courbes, par Bluetooth ;
 - **Essais** : récupère le datalog par le câble USB, l'analyse et le garde dans une base de données ;

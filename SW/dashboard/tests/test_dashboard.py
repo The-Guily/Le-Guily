@@ -19,10 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from leguily import analysis, demo, protocol  # noqa: E402
-from leguily.hub import Hub  # noqa: E402
-from leguily.links import has  # noqa: E402
-from leguily.server import make_server, safe_name  # noqa: E402
+from leguily import analysis, demo, protocol
+from leguily.hub import Hub
+from leguily.links import has
+from leguily.server import make_server, safe_name
 
 LOG = "\x1b[1;33m[00:01:02.150,000] <wrn> safety: batterie faible : 10320 mV\x1b[0m\r\n"
 
@@ -59,8 +59,8 @@ class Protocol(unittest.TestCase):
 
     def test_datalog_with_logs_inside(self):
         lines = demo.simulate(seed=1).splitlines()
-        lines.insert(40, LOG)                       # un log entre deux lignes
-        lines[60] = "[00:00:09.000,000] <inf> con" + lines[60]  # un log coupé, collé à une mesure
+        lines.insert(40, LOG)
+        lines[60] = "[00:00:09.000,000] <inf> con" + lines[60]
         trial = protocol.parse_datalog_text("\n".join(lines))
         self.assertTrue(trial.complete)
 
@@ -77,12 +77,12 @@ class Analysis(unittest.TestCase):
 
     def test_known_oscillation(self):
         import math
-        rows = self.rows(lambda t: math.radians(2) * math.sin(2 * math.pi * 3 * t))  # 2° à 3 Hz
+        rows = self.rows(lambda t: math.radians(2) * math.sin(2 * math.pi * 3 * t))
         m = analysis.analyse(rows, {"max_cmd": 100}, 3)["metrics"]
         self.assertAlmostEqual(m["osc_freq_hz"], 3, delta=0.1)
         self.assertAlmostEqual(m["osc_amp_deg"], 2, delta=0.1)
         self.assertAlmostEqual(m["rms_error_deg"], 2 / math.sqrt(2), delta=0.02)
-        self.assertAlmostEqual(m["drift_m"], 1.0, delta=0.01)  # 0,1 m/s pendant 10 s
+        self.assertAlmostEqual(m["drift_m"], 1.0, delta=0.01)
         self.assertTrue(m["osc_clear"])
 
     def test_constant_lean(self):
@@ -129,11 +129,11 @@ class App(unittest.TestCase):
     def test_trial_life(self):
         text = demo.simulate(seed=2)
         _, r = self.call("/api/import", {"text": text})
-        self.assertEqual(self.call("/api/import", {"text": text})[1], r)  # pas de doublon
+        self.assertEqual(self.call("/api/import", {"text": text})[1], r)
         path = f"/api/trials/{r['id']}"
         self.call(path, {"label": "KP 700 é", "stop_mode": 9})
         _, t = self.call(path)
-        self.assertEqual((t["label"], t["stop_mode"]), ("KP 700 é", 2))   # seuls nom, notes et étiquettes changent
+        self.assertEqual((t["label"], t["stop_mode"]), ("KP 700 é", 2))
         self.assertEqual(len(t["series"]["t"]), t["count"])
         _, a = self.call(path + "/analysis?start=1&end=3")
         self.assertAlmostEqual(a["metrics"]["duration_s"], 2, places=1)
@@ -163,7 +163,7 @@ class App(unittest.TestCase):
         robot, port = os.openpty()
         tty.setraw(port)
         text = demo.simulate(seed=5).splitlines()
-        answers = [text[:200] + text[210:], text, None]  # 1 : dix lignes perdues, 2 : complet, 3 : vide
+        answers = [text[:200] + text[210:], text, None]
         asked = []
 
         def fake_robot():
@@ -209,7 +209,7 @@ class App(unittest.TestCase):
         self.hub.usb._serial = types.SimpleNamespace(write=lambda data: None)
         events = self.hub.subscribe()
         self.hub.request_dump()
-        self.assertEqual(self.call("/api/usb/dump", {})[0], 400)  # déjà en cours
+        self.assertEqual(self.call("/api/usb/dump", {})[0], 400)
         found = []
 
         def error():
@@ -254,7 +254,7 @@ class App(unittest.TestCase):
             clients[0].notify(0, bytearray(struct.pack("<hhhhhhhHBBH", 100, 0, 0, 0, 0, 0, 0, 12000, 1, 1, 200)))
             self.call("/api/ble/command", {"hex": "013200"})
             self.call("/api/ble/disconnect", {})
-            self.assertEqual(sent, [bytes([1, 50, 0]), bytes([2])])  # l'arrêt part avant de couper
+            self.assertEqual(sent, [bytes([1, 50, 0]), bytes([2])])
             self.assertEqual(self.hub.states["ble"]["state"], "off")
             row = self.hub.db.db.execute("SELECT angle_deg, battery_mv FROM telemetry").fetchone()
             self.assertEqual(tuple(row), (1.0, 12000))
