@@ -13,10 +13,38 @@
 #include <zephyr/kernel.h>
 #include "driver_init.h"
 #include <zephyr/logging/log.h>
+#include <zephyr/drivers/hwinfo.h>
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
+/** Affiche pourquoi la carte a démarré. */
+static void log_reset_cause(void) {
+
+    uint32_t cause = 0;
+    int err = hwinfo_get_reset_cause(&cause);
+
+    if (err != 0) {
+        LOG_WRN("cause du redemarrage inconnue (%d)", err);
+        return;
+    }
+    hwinfo_clear_reset_cause(); // sinon les causes s'accumulent
+
+    if (cause & RESET_WATCHDOG) {
+        LOG_ERR("redemarrage par le watchdog : la boucle s'est bloquee");
+    } else if (cause & RESET_SOFTWARE) {
+        LOG_INF("redemarrage demande par le programme");
+    } else if (cause & (RESET_BROWNOUT | RESET_POR)) {
+        LOG_INF("mise sous tension, ou tension trop basse");
+    } else if (cause & RESET_PIN) {
+        LOG_INF("redemarrage par la broche reset");
+    } else {
+        LOG_INF("autre cause : 0x%08x", cause);
+    }
+}
+
 int main(void) {
+
+    log_reset_cause();
 
     STRUCT_SECTION_FOREACH(leguily_driver, drv) {
 

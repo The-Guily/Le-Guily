@@ -16,6 +16,12 @@ target_include_directories(app PRIVATE
     LeGuilyModule/src
 )
 
+target_compile_options(app PRIVATE
+    -Wextra
+    -Wshadow
+    -Wno-unused-parameter
+)
+
 add_subdirectory(src/drivers)
 add_subdirectory(src/algorithms)
 add_subdirectory(src/services)
