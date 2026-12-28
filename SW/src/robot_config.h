@@ -57,4 +57,8 @@
 #define VBAT_STOP_MV   9900  /* mV, batterie vide : arrêter (3,3 V par élément) */
 #define VBAT_LOW_COUNT 5U    /* mesures basses d'affilée avant d'arrêter, soit environ 2,5 s */
 
+/* Enregistrement des essais */
+#define DATALOG_SECONDS 20   /* s, durée gardée en mémoire (4 000 octets par seconde) */
+#define DATALOG_MIN_MS  1000 /* ms, un essai plus court n'est pas copié en flash */
+
 #endif /*ROBOT_CONFIG_H*/
