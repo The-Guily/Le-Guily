@@ -15,9 +15,11 @@
 #define MOTORS_ENABLED    0 /* 0 = moteurs coupés. Ne passer à 1 qu'après avoir vérifié le signe de la commande */
 
 /* Sécurité */
-#define MAX_FALL_ANGLE 0.5f /* rad (environ 28,6°), à régler sur le robot */
-#define START_HOLD_MS  1000 /* ms, durée debout et immobile avant de démarrer. PAS ENCORE UTILISÉ */
-#define CMD_TIMEOUT_MS 500  /* ms sans commande du téléphone avant de l'annuler. PAS ENCORE UTILISÉ */
+#define MAX_FALL_ANGLE  0.5f /* rad (environ 28,6°), à régler sur le robot */
+#define START_HOLD_MS   1000 /* ms, durée debout et immobile avant de démarrer. PAS ENCORE UTILISÉ */
+#define START_MAX_ANGLE 0.1f /* rad (environ 5,7°), angle maximal pour démarrer. PROVISOIRE */
+#define START_MAX_GYRO  0.2f /* rad/s (environ 11°/s), rotation maximale pour démarrer. PROVISOIRE */
+#define CMD_TIMEOUT_MS  500  /* ms sans commande du téléphone avant de l'annuler. PAS ENCORE UTILISÉ */
 
 /* Axes de l'IMU : 0 = X, 1 = Y, 2 = Z. PROVISOIRES, à vérifier avec le capteur */
 #define IMU_AXIS_FORWARD  0 /* accéléromètre, vers l'avant */

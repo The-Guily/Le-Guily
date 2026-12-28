@@ -10,3 +10,20 @@ bool safety_is_fallen(float angle) {
     }
     return true;
 }
+
+bool safety_can_start(uint32_t *hold_ms, float angle, float gyro) {
+
+    bool upright = fabsf(angle) <= START_MAX_ANGLE;
+    bool still = fabsf(gyro) <= START_MAX_GYRO;
+
+    if (!upright || !still) {
+        *hold_ms = 0;
+        return false;
+    }
+
+    if (*hold_ms < START_HOLD_MS) {
+        *hold_ms += CONTROL_PERIOD_MS;
+    }
+
+    return *hold_ms >= START_HOLD_MS;
+}
