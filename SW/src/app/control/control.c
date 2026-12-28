@@ -24,6 +24,7 @@
 #include "robot_config.h"
 #include "robot_mode.h"
 #include <zephyr/logging/log.h>
+#include "recorder.h"
 
 LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
@@ -54,6 +55,8 @@ static void thread_control(void *p1, void *p2, void *p3) {
     struct battery_state battery = {0};
 
     bool first_imu = true;
+
+    uint32_t start_ms = 0;
 
     balance_init(&balance, 0.0f);
 
@@ -114,7 +117,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
             if (safety_is_fallen(balance.filter.angle)) {
                 ev.fallen = true;
             }
-            ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch);
+            ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch) && !recorder_is_busy();
         } else {
 
             ev.fault = true;
@@ -147,6 +150,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
         if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
             balance_init(&balance, balance.filter.angle);
             cmd = 0.0f;
+            start_ms = k_uptime_get_32();
         }
 
         if (mode != ROBOT_BALANCE) {
@@ -161,6 +165,23 @@ static void thread_control(void *p1, void *p2, void *p3) {
                 fault = true; // coupure au tour suivant, 5 ms plus tard
                 LOG_ERR("motor_set a echoue (%d)", err);
             }
+        }
+
+        // boîte noire : pendant l'équilibre, plus le tour où il s'arrête
+        if (mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
+
+            struct datalog_entry entry = {
+                .time_ms = k_uptime_get_32(),
+                .angle = balance.filter.angle,
+                .target_angle = balance.pid.target_angle,
+                .speed = ws.speed_wheel,
+                .cmd = cmd,
+            };
+            recorder_add(&entry);
+        }
+        // fin de l'équilibre : on garde l'essai s'il a duré assez longtemps
+        if (previous == ROBOT_BALANCE && mode != ROBOT_BALANCE && k_uptime_get_32() - start_ms >= DATALOG_MIN_MS) {
+            recorder_save();
         }
 
         struct robot_state state = {
