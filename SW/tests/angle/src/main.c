@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief  Tests du filtre complémentaire
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include <zephyr/ztest.h>
 #include "angle.h"
 
@@ -39,18 +48,15 @@ ZTEST(angle_tests, test_recalage) {
 #include <math.h>
 
 #define GRAVITY 9.81f
-#define DEG_30  0.5236f // 30 * pi / 180
-#define DEG_90  1.5708f // 90 * pi / 180
+#define DEG_30  0.5236f
+#define DEG_90  1.5708f
 
 ZTEST(angle_tests, test_accel) {
 
-    // droit
     zassert_within(angle_from_accel(0.0f, GRAVITY), 0.0f, 0.001f);
 
-    // penché de 30°, puis de -30°
     zassert_within(angle_from_accel(GRAVITY * sinf(DEG_30), GRAVITY * cosf(DEG_30)), DEG_30, 0.001f);
     zassert_within(angle_from_accel(GRAVITY * sinf(-DEG_30), GRAVITY * cosf(-DEG_30)), -DEG_30, 0.001f);
 
-    // couché
     zassert_within(angle_from_accel(GRAVITY * sinf(DEG_90), GRAVITY * cosf(DEG_90)), DEG_90, 0.001f);
 }

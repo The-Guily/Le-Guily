@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Service BALANCE
+ *
+ * calcule la commande des moteurs avec le filtre d'angle et le double PID.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "balance.h"
 #include "robot_config.h"
 

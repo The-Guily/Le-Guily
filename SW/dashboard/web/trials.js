@@ -1,12 +1,9 @@
-/* Onglets « Essais » et « Comparer ». */
-
 const STOP = { 0: 'repos', 1: 'équilibre', 2: 'chute', 3: 'défaut', 4: 'batterie faible' };
 const SOURCE = { demo: 'simulation', fichier: 'fichier' };
 const GAINS = [
   ['angle_kp', 'ANGLE_KP'], ['angle_ki', 'ANGLE_KI'], ['angle_kd', 'ANGLE_KD'], ['max_cmd', 'MAX_CMD'],
   ['speed_kp', 'SPEED_KP'], ['speed_ki', 'SPEED_KI'], ['speed_kd', 'SPEED_KD'], ['max_angle', 'MAX_ANGLE'], ['filter_alpha', 'FILTER_ALPHA'],
 ];
-/* clé, nom, unité, décimales, sens : -1 = plus petit est mieux, 1 = plus grand, 0 = aucun */
 const METRICS = [
   ['duration_s', 'Durée analysée', 's', 1, 0],
   ['rms_error_deg', 'Écart moyen à la consigne', '°', 2, -1],
@@ -25,8 +22,8 @@ const METRICS = [
 const COLORS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 
 let trials = [], current = null;
-const picked = [];           /* essais cochés, dans l'ordre : chacun garde sa couleur */
-let live = [];               /* graphiques affichés, à libérer avant d'en créer d'autres */
+const picked = [];
+let live = [];
 const nameOf = (t) => t.label || `Essai n° ${t.id}`;
 const dateOf = (t) => new Date(t.created_at * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 const gainText = (v) => (v == null ? '—' : v.toLocaleString('fr-FR', { maximumFractionDigits: 6 }));
@@ -40,7 +37,6 @@ async function loadTrials() {
   drawList();
 }
 
-/* ---------- Liste ---------- */
 function drawList() {
   const q = $('trialSearch').value.trim().toLowerCase(), ul = $('trialList');
   const found = trials.filter((t) => [nameOf(t), t.tags, t.notes, STOP[t.stop_mode]].join(' ').toLowerCase().includes(q));
@@ -69,7 +65,6 @@ function drawList() {
 }
 $('trialSearch').oninput = drawList;
 
-/* ---------- Un essai ---------- */
 function clearPlots() { live.forEach((p) => p.destroy()); live = []; }
 const legend = (series) => `<div class="legend">${series.map((s) => `<span style="color:${C[s.color]}"><i class="sw${s.dash ? ' dash' : ''}" style="background:var(--${s.color})"></i><span style="color:var(--ink-2)">${esc(s.name)}</span></span>`).join('')}</div>`;
 
@@ -77,7 +72,6 @@ function plotBlock(id, title, series, height) {
   return `<div class="plot-title"><b>${title}</b>${series.length > 1 ? legend(series) : ''}<button class="btn small" data-png="${id}">Image</button></div>
     <div class="plot"${height ? ` style="height:${height}px"` : ''}><canvas id="${id}"></canvas><div class="tip"></div></div>`;
 }
-/* title : fonction, car l'essai peut être renommé après l'affichage */
 function wirePng(root, title, map) {
   root.querySelectorAll('[data-png]').forEach((b) => {
     b.onclick = () => {
@@ -157,7 +151,7 @@ async function openTrial(id) {
   group.onZoom = async (view) => {
     const n = ++request;
     const r = await attempt(() => api(`/api/trials/${id}/analysis` + (view ? `?start=${view[0]}&end=${view[1]}` : '')));
-    if (r && n === request && current === id) showAnalysis(r);   /* ignore une réponse dépassée */
+    if (r && n === request && current === id) showAnalysis(r);
   };
 
   const save = (field, el) => { el.onchange = () => attempt(async () => { await api(`/api/trials/${id}`, { [field]: el.value.trim() }); await loadTrials(); }); };
@@ -173,7 +167,6 @@ async function openTrial(id) {
   };
 }
 
-/* ---------- Récupération, import, simulation ---------- */
 function onDump(e) {
   const box = $('dump');
   box.hidden = false;
@@ -219,7 +212,6 @@ $('btnSim').onclick = () => {
   d.showModal();
 };
 
-/* ---------- Comparer ---------- */
 let scatter = null, cmpPlots = [];
 async function drawCompare() {
   cmpPlots.forEach((p) => p.destroy()); cmpPlots = [];

@@ -40,4 +40,4 @@ typedef struct balance_pid {
 
 float balance_pid_update(balance_pid_t *balance, float target_speed, float speed, float angle, float dt);
 
-#endif /* PID_H */
+#endif

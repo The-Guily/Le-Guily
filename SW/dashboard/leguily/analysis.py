@@ -7,14 +7,14 @@ Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
 
 import numpy as np
 
-SETTLED_DEG = 1.0      # en dessous de cet écart, on considère le robot stable
-SETTLED_FOR_S = 1.0    # ... s'il y reste au moins ce temps
-SATURATED = 0.99       # part de la commande maximale à partir de laquelle on dit « à fond »
-CUT_END_S = 1.0        # fin ignorée après une chute : on y voit la chute, pas le réglage
+SETTLED_DEG = 1.0
+SETTLED_FOR_S = 1.0
+SATURATED = 0.99
+CUT_END_S = 1.0
 MIN_FREQ, MAX_FREQ = 0.2, 25.0
-MIN_CYCLES = 3         # il faut voir au moins 3 allers-retours pour parler d'oscillation
-OVERSHOOT_S = 2.0      # le dépassement se mesure au début, avant toute poussée
-CLEAR_PEAK = 0.35      # part de l'énergie autour du pic pour parler d'une oscillation nette
+MIN_CYCLES = 3
+OVERSHOOT_S = 2.0
+CLEAR_PEAK = 0.35
 
 
 def to_arrays(rows):
@@ -42,7 +42,7 @@ def spectrum(t, x):
     n = len(t)
     if n < 64 or t[-1] <= t[0]:
         return np.array([]), np.array([])
-    grid = np.linspace(t[0], t[-1], n)       # pas régulier, même s'il manque des lignes
+    grid = np.linspace(t[0], t[-1], n)
     y = np.interp(grid, t, x)
     y = y - np.polyval(np.polyfit(grid, y, 1), grid)
     w = np.hanning(n)
@@ -93,7 +93,7 @@ def analyse(rows, gains, stop_mode, start=None, end=None):
 
     first = error[0]
     overshoot = None
-    if abs(first) >= 0.5:  # sans écart au départ, parler de dépassement n'a pas de sens
+    if abs(first) >= 0.5:
         early = error[t <= t[0] + OVERSHOOT_S]
         overshoot = max(0.0, float(np.max(-np.sign(first) * early) / abs(first) * 100))
 

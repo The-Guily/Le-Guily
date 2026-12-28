@@ -1,12 +1,7 @@
-/* Onglet « Direct ». Repris de SW/le_guily.html : seule la liaison Bluetooth a changé,
-   elle passe maintenant par le programme Python. */
 'use strict';
 
-/* =========================================================================
- *  Constantes
- * ========================================================================= */
-const WINDOW_S = 10;          /* fenêtre des graphiques (s) */
-const KEEPALIVE_MS = 150;     /* renvoi de la commande de pilotage */
+const WINDOW_S = 10;
+const KEEPALIVE_MS = 150;
 
 const STATES = {
   0: { name: 'Au repos',        s: '',         icon: '⏸', hint: 'Moteurs à l\'arrêt' },
@@ -17,9 +12,6 @@ const STATES = {
 };
 
 
-/* =========================================================================
- *  Réglages (mémorisés dans le navigateur)
- * ========================================================================= */
 const settings = { cells: 3, wheelDiam: 65, wheelbase: 150 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('lg-settings') || '{}')); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('lg-settings', JSON.stringify(settings)); } catch (e) {} }
@@ -31,9 +23,6 @@ $('setCells').onchange = (e) => { settings.cells = +e.target.value; saveSettings
 $('setWheel').onchange = (e) => { settings.wheelDiam = Math.max(10, +e.target.value || 65); saveSettings(); if (view3d.ok) view3d.build(); };
 $('setBase').onchange = (e) => { settings.wheelbase = Math.max(20, +e.target.value || 150); saveSettings(); if (view3d.ok) view3d.build(); };
 
-/* =========================================================================
- *  Thème
- * ========================================================================= */
 const themes = ['auto', 'light', 'dark'];
 let theme = 'auto';
 try { theme = localStorage.getItem('lg-theme') || 'auto'; } catch (e) {}
@@ -55,15 +44,11 @@ function refreshColors() {
                    'good', 'warning', 'critical', 'robot-chassis', 'robot-stroke', 'robot-head', 'robot-eye', 'tire', 'rim'])
     C[k] = cs.getPropertyValue('--' + k).trim();
   if (typeof view3d !== 'undefined' && view3d.ok) view3d.applyColors();
-  document.dispatchEvent(new Event('colors'));   /* les graphiques des autres onglets se redessinent */
+  document.dispatchEvent(new Event('colors'));
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshColors);
 
-/* =========================================================================
- *  Journal
- * ========================================================================= */
 const ICONS = { info: 'ℹ', ok: '✓', warn: '!', err: '✕', cmd: '➜' };
-/* show : dans le journal de cette page. log : pareil, et gardé dans l'onglet Logs. */
 const LOG_LEVEL = { info: 'inf', ok: 'inf', cmd: 'inf', warn: 'wrn', err: 'err' };
 function log(type, msg) {
   show(type, msg);
@@ -81,16 +66,13 @@ function show(type, msg) {
 }
 $('logClear').onclick = () => { $('log').innerHTML = ''; };
 
-/* =========================================================================
- *  Données reçues
- * ========================================================================= */
 const T = { angle: 0, gyro: 0, setpoint: 0, vl: 0, vr: 0, ml: 0, mr: 0, mv: null, state: null, seq: null, loopUs: null };
 let hasFull = false;
 let lastRaw = null;
 let lastFrame = null;
 const stats = {};
 const odo = {};
-const battHist = [];     /* [t, mV] pour la tendance */
+const battHist = [];
 
 function resetSession() {
   Object.assign(T, { angle: 0, gyro: 0, setpoint: 0, vl: 0, vr: 0, ml: 0, mr: 0, mv: null, state: null, seq: null, loopUs: null });
@@ -106,7 +88,6 @@ function resetOdo() {
   Object.assign(odo, { x: 0, y: 0, th: 0, dist: 0, dl: 0, dr: 0, path: 0, trail: [[0, 0]] });
 }
 
-/* Décodage d'une trame (voir tableau du protocole) */
 function parseFrame(dv) {
   if (dv.byteLength >= 20) {
     return {
@@ -174,18 +155,17 @@ function onFrame(dv) {
   textDirty = true;
 }
 
-/* Odométrie : position estimée à partir des vitesses des roues */
 function integrateOdo(vl, vr, dt) {
   if (dt <= 0) return;
-  const v = (vl + vr) / 2;                       /* mm/s */
-  const w = (vr - vl) / settings.wheelbase;      /* rad/s */
+  const v = (vl + vr) / 2;
+  const w = (vr - vl) / settings.wheelbase;
   odo.th += w * dt;
-  odo.x += (v * dt * Math.cos(odo.th)) / 1000;   /* m */
+  odo.x += (v * dt * Math.cos(odo.th)) / 1000;
   odo.y += (v * dt * Math.sin(odo.th)) / 1000;
-  odo.dist += v * dt;                            /* mm, signé (animation des roues) */
+  odo.dist += v * dt;
   odo.dl += vl * dt;
   odo.dr += vr * dt;
-  odo.path += Math.abs(v * dt) / 1000;           /* m parcourus */
+  odo.path += Math.abs(v * dt) / 1000;
   const last = odo.trail[odo.trail.length - 1];
   if (Math.hypot(odo.x - last[0], odo.y - last[1]) > 0.01) {
     odo.trail.push([odo.x, odo.y]);
@@ -193,10 +173,7 @@ function integrateOdo(vl, vr, dt) {
   }
 }
 
-/* =========================================================================
- *  Liaison : Python tient le Bluetooth, la page reçoit les trames par le flux
- * ========================================================================= */
-let mode = 'off';   /* off | connecting | ble | demo */
+let mode = 'off';
 
 function setMode(m) {
   mode = m;
@@ -206,7 +183,6 @@ function setMode(m) {
   textDirty = true;
 }
 
-/* appelé par app.js quand la liaison Bluetooth change */
 function onBleState(state) {
   if (state === 'on') {
     if (mode === 'demo') demo.stop();
@@ -222,7 +198,6 @@ function onBleState(state) {
   }
 }
 
-/* ---------- Envoi des commandes (une écriture à la fois) ---------- */
 const tx = { busy: false, queue: [], drive: null };
 const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -257,13 +232,10 @@ async function pump() {
   }
 }
 
-/* =========================================================================
- *  Pilotage (clavier + boutons)
- * ========================================================================= */
 const keys = { up: false, down: false, left: false, right: false };
 const KEYMAP = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',   /* KeyW/KeyA = Z/Q sur AZERTY */
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
 };
 let drive = { fwd: 0, turn: 0 };
 
@@ -304,7 +276,7 @@ function isTyping(e) { return /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)
 window.addEventListener('keydown', (e) => {
   if (isTyping(e)) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) sendStop(); return; }
-  if (tab !== 'direct') return;   /* le pilotage ne marche que dans son onglet, l'arrêt partout */
+  if (tab !== 'direct') return;
   if (e.code === 'KeyB' && !e.repeat) { $('balance').click(); return; }
   const k = KEYMAP[e.code];
   if (!k) return;
@@ -335,9 +307,6 @@ $('balance').onchange = (e) => {
   log('cmd', e.target.checked ? 'Équilibre activé' : 'Équilibre désactivé');
 };
 
-/* =========================================================================
- *  Mode démo : simule le robot et fabrique de vraies trames de 20 octets
- * ========================================================================= */
 const demo = {
   timer: null,
   start() {
@@ -371,7 +340,7 @@ const demo = {
       state = 0;
     } else {
       const tv = (this.fwd / 100) * 700;
-      const tw = -(this.turn / 100) * 2.2;   /* virage à droite = rotation horaire */
+      const tw = -(this.turn / 100) * 2.2;
       const acc = (tv - this.v) * 2.2;
       this.v += acc * dt;
       this.w += (tw - this.w) * 4 * dt;
@@ -386,7 +355,7 @@ const demo = {
     const vr = this.v + (this.w * B) / 2;
     this.mv = Math.max(9600, this.mv - 0.05 - ((Math.abs(ml) + Math.abs(mr)) / 1000) * 0.12);
     this.seq = (this.seq + 1) & 255;
-    if (Math.random() < 0.012) return;   /* trame "perdue" pour l'exemple */
+    if (Math.random() < 0.012) return;
 
     const i16 = (v) => Math.max(-32768, Math.min(32767, Math.round(v)));
     const dv = new DataView(new ArrayBuffer(20));
@@ -406,9 +375,6 @@ const demo = {
 };
 $('btnDemo').onclick = () => (mode === 'demo' ? demo.stop() : demo.start());
 
-/* =========================================================================
- *  Graphiques (canvas, survol avec réticule + infobulle)
- * ========================================================================= */
 function niceStep(range) {
   const raw = range / 4;
   const p = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -451,7 +417,6 @@ class LineChart {
     ctx.clearRect(0, 0, w, h);
     if (pw <= 0 || ph <= 0) return;
 
-    /* échelle verticale : minimum fixe, s'élargit si besoin, symétrique autour de 0 */
     let m = this.minRange;
     for (const d of this.data) for (const v of d.v) m = Math.max(m, Math.abs(v));
     const step = niceStep(2 * m);
@@ -459,7 +424,6 @@ class LineChart {
     const y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * ph;
     const x = (t) => L + (1 - (now - t) / WINDOW_S) * pw;
 
-    /* grille + graduations */
     ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let v = lo; v <= hi + 1e-9; v += step) {
@@ -477,7 +441,6 @@ class LineChart {
       ctx.fillText(s === 0 ? 'maintenant' : '−' + s + ' s', x(now - s) + (s === 0 ? R - 2 : 0), Tp + ph + 7);
     }
 
-    /* courbes */
     ctx.save();
     ctx.beginPath(); ctx.rect(L, Tp - 2, pw, ph + 4); ctx.clip();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 2;
@@ -491,7 +454,6 @@ class LineChart {
     ctx.setLineDash([]);
     ctx.restore();
 
-    /* survol */
     if (this.hoverX != null && this.data.length && this.hoverX >= L && this.hoverX <= L + pw) {
       const tq = now - (1 - (this.hoverX - L) / pw) * WINDOW_S;
       let best = this.data[0];
@@ -521,10 +483,7 @@ const chMotor = new LineChart('chMotor', { series: [{ label: 'Gauche', color: 's
 const chSpeed = new LineChart('chSpeed', { series: [{ label: 'Gauche', color: 's1' }, { label: 'Droite', color: 's2' }], unit: 'm/s', minRange: 0.2, dec: 2 });
 const charts = [chAngle, chMotor, chSpeed];
 
-/* =========================================================================
- *  Carte de la trajectoire
- * ========================================================================= */
-const map = { cv: $('map'), zoom: 160 /* px par mètre */ };
+const map = { cv: $('map'), zoom: 160 };
 map.ctx = map.cv.getContext('2d');
 new ResizeObserver(() => {
   const r = $('mapWrap').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -540,10 +499,9 @@ function drawMap() {
   const { ctx, w, h, zoom } = map;
   if (!w) return;
   ctx.clearRect(0, 0, w, h);
-  const cx = w / 2 - odo.x * zoom, cy = h / 2 + odo.y * zoom;   /* centré sur le robot */
+  const cx = w / 2 - odo.x * zoom, cy = h / 2 + odo.y * zoom;
   const P = (px, py) => [cx + px * zoom, cy - py * zoom];
 
-  /* quadrillage */
   let g = 0.5;
   while (g * zoom < 40) g *= 2;
   while (g * zoom > 160) g /= 2;
@@ -554,19 +512,16 @@ function drawMap() {
   const y0 = Math.floor((-cy) / (g * zoom)) * g * zoom + cy;
   for (let Y = y0; Y < h; Y += g * zoom) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y) + .5); ctx.lineTo(w, Math.round(Y) + .5); ctx.stroke(); }
 
-  /* point de départ */
   const [sx, sy] = P(0, 0);
   ctx.fillStyle = C['accent-soft']; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = C.s1; ctx.lineWidth = 2; ctx.stroke();
 
-  /* trace */
   ctx.strokeStyle = C.s1; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
   odo.trail.forEach(([px, py], i) => { const [X, Y] = P(px, py); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
   ctx.lineTo(...P(odo.x, odo.y));
   ctx.stroke();
 
-  /* robot (flèche) */
   ctx.save();
   ctx.translate(w / 2, h / 2);
   ctx.rotate(-odo.th);
@@ -576,9 +531,6 @@ function drawMap() {
   ctx.restore();
 }
 
-/* =========================================================================
- *  Rendu du robot (SVG)
- * ========================================================================= */
 const disp = { angle: 0, sp: 0, dist: 0, v: 0, yaw: 0 };
 const ticksG = $('groundTicks');
 for (let i = 0; i < 16; i++) {
@@ -597,7 +549,6 @@ function drawRobot(dt, nowMs) {
   disp.sp += ((hasFull ? T.setpoint : 0) - disp.sp) * k;
   disp.dist += (odo.dist - disp.dist) * Math.min(1, dt * 10);
 
-  /* le robot avance/recule dans la scène (effet caméra qui suit) */
   disp.v += ((hasFull && live ? (T.vl + T.vr) / 2 : 0) - disp.v) * Math.min(1, dt * 3);
   disp.yaw += ((hasFull && live ? (T.vr - T.vl) / settings.wheelbase : 0) - disp.yaw) * Math.min(1, dt * 6);
   const shift = Math.max(-100, Math.min(100, disp.v * 0.22));
@@ -612,14 +563,12 @@ function drawRobot(dt, nowMs) {
   const a = Math.max(-90, Math.min(90, disp.angle));
   $('robotBody').setAttribute('transform', `rotate(${a.toFixed(2)} 240 230)`);
 
-  /* roue et sol : 32 px de rayon à l'écran = rayon réel de la roue */
   const rMm = settings.wheelDiam / 2;
   const pxPerMm = 32 / rMm;
   $('spokes').setAttribute('transform', `rotate(${((disp.dist / rMm) * 180 / Math.PI).toFixed(1)})`);
   const off = (((-disp.dist * pxPerMm) % 40) + 40) % 40;
   ticksG.setAttribute('transform', `translate(${off.toFixed(1)} 0)`);
 
-  /* arc d'angle */
   const R = 120, rad = (a * Math.PI) / 180;
   const ex = 240 + R * Math.sin(rad), ey = 230 - R * Math.cos(rad);
   $('angleArc').setAttribute('d', Math.abs(a) < 0.05 ? '' : `M240 ${230 - R} A${R} ${R} 0 0 ${a > 0 ? 1 : 0} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
@@ -635,7 +584,6 @@ function drawRobot(dt, nowMs) {
   sl.setAttribute('y2', (230 - 170 * Math.cos(spr)).toFixed(1));
   sl.style.display = hasFull ? '' : 'none';
 
-  /* visage */
   const fallen = T.state === 2 || T.state === 3;
   $('eyesOpen').style.display = live && !fallen ? '' : 'none';
   $('eyesClosed').style.display = live ? 'none' : '';
@@ -650,7 +598,6 @@ function drawRobot(dt, nowMs) {
     e.setAttribute('transform', `translate(${look.toFixed(1)} 0)`);
   }
 
-  /* LED + batterie du dessin */
   const st = STATES[T.state];
   const ledOn = live && (Math.floor(nowMs / 500) % 2 === 0 || T.state === 1);
   $('led').setAttribute('fill', !live ? 'var(--muted)' : st && st.s ? `var(--${st.s})` : ledOn ? 'var(--good)' : 'var(--muted)');
@@ -659,9 +606,6 @@ function drawRobot(dt, nowMs) {
   $('packFill').setAttribute('fill', `var(--${battLevel(pct).s || 'muted'})`);
 }
 
-/* =========================================================================
- *  Batterie : estimation de la charge d'après la tension d'un élément LiPo
- * ========================================================================= */
 const LIION = [[3.30, 0], [3.50, 5], [3.60, 10], [3.70, 30], [3.75, 45], [3.80, 55], [3.90, 70], [4.00, 82], [4.10, 92], [4.20, 100]];
 function battPct() {
   if (T.mv == null) return null;
@@ -682,15 +626,11 @@ function battLevel(p) {
   return { s: 'critical', icon: '!', txt: 'Faible : recharge bientôt' };
 }
 
-/* =========================================================================
- *  Mise à jour des textes (10 fois par seconde max)
- * ========================================================================= */
 let textDirty = true, lastText = 0;
 const sign = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const fmtDur = (s) => { s = Math.floor(s); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, '0')}`; };
 
 function updateText(nowS) {
-  /* robot */
   $('angleBig').innerHTML = hasFull ? `${sign(T.angle, 1)}<small>°</small>` : '--<small>°</small>';
   $('speedBig').innerHTML = hasFull ? `${sign((T.vl + T.vr) / 2000, 2)}<small>m/s</small>` : '--<small>m/s</small>';
   $('gyroBig').innerHTML = hasFull ? `${sign(T.gyro, 0)}<small>°/s</small>` : '--<small>°/s</small>';
@@ -699,7 +639,6 @@ function updateText(nowS) {
   $('angMax').textContent = stats.angleMax != null ? sign(stats.angleMax, 1) + '°' : '--';
   $('motVal').textContent = hasFull ? `${Math.round(T.ml / 10)} % / ${Math.round(T.mr / 10)} %` : '--';
 
-  /* batterie */
   $('cellsLabel').textContent = settings.cells + 'S LiPo';
   const p = battPct(), lvl = battLevel(p);
   $('battV').innerHTML = T.mv != null ? `${(T.mv / 1000).toFixed(2)}<small>V</small>` : '--<small>V</small>';
@@ -716,14 +655,12 @@ function updateText(nowS) {
     $('battTrend').textContent = sign(((v1 - v0) / (t1 - t0)) * 60, 0) + ' mV/min';
   } else $('battTrend').textContent = '--';
 
-  /* état */
   const st = STATES[T.state];
   $('stateIcon').dataset.s = st ? st.s : '';
   $('stateIcon').textContent = st ? st.icon : (mode === 'off' ? 'z' : '…');
   $('stateName').textContent = st ? st.name : (mode === 'off' ? 'Endormi' : 'Inconnu');
   $('stateHint').textContent = st ? st.hint : (mode === 'off' ? 'Pas de connexion' : hasFull ? 'Code d\'état inconnu' : 'En attente de la télémétrie complète');
 
-  /* tuiles */
   const v = (T.vl + T.vr) / 2 / 1000;
   $('tSpeed').innerHTML = hasFull ? `${sign(v, 2)}<small>m/s</small>` : '--<small>m/s</small>';
   $('tDist').innerHTML = `${odo.path.toFixed(2)}<small>m</small>`;
@@ -741,7 +678,6 @@ function updateText(nowS) {
   $('tUp').textContent = live && stats.connectedAt != null ? fmtDur(nowS - stats.connectedAt) : '--';
   $('tUpH').textContent = mode === 'demo' ? 'simulation' : mode === 'ble' ? links.ble.name : '—';
 
-  /* dernière trame */
   if (lastRaw) {
     $('frameLen').textContent = lastRaw.length + ' octets';
     $('hex').innerHTML = Array.from(lastRaw, (b) => `<span>${b.toString(16).padStart(2, '0').toUpperCase()}</span>`).join('');
@@ -763,10 +699,6 @@ function updateText(nowS) {
   }
 }
 
-/* =========================================================================
- *  Vue 3D (Three.js) : le robot vu de haut, de 3/4
- *  Repère du robot : +x = avant, +y = haut, z = axe des roues. Unités : mètres.
- * ========================================================================= */
 const view3d = { ok: false, follow: true, az: 2.0, el: 0.55, dist: 0.9 };
 
 function init3D() {
@@ -781,7 +713,6 @@ function init3D() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 16 / 10, 0.01, 60);
 
-  /* lumières */
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 0.8));
   const sun = new THREE.DirectionalLight(0xffffff, 0.7);
   sun.castShadow = true;
@@ -789,14 +720,12 @@ function init3D() {
   Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 8 });
   scene.add(sun, sun.target);
 
-  /* sol : reçoit l'ombre + quadrillage de 10 cm */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.2 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
   let grid = null;
 
-  /* trajectoire au sol + point de départ */
   const MAXP = 4002;
   const trailGeo = new THREE.BufferGeometry();
   trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 3), 3));
@@ -811,7 +740,6 @@ function init3D() {
   start.position.y = 0.003;
   scene.add(start);
 
-  /* matériaux du robot (couleurs reprises du thème) */
   const M = {
     chassis: new THREE.MeshStandardMaterial({ roughness: 0.55 }),
     head: new THREE.MeshStandardMaterial({ roughness: 0.35 }),
@@ -835,29 +763,17 @@ function init3D() {
     return m;
   }
 
-  /* ======================================================================
-   *  Modèle 3D détaillé de Le-Guily
-   *  Repris de Meca/Le-Guily en 3D.html (même géométrie, mêmes couleurs).
-   *
-   *  Le modèle est dessiné en MILLIMÈTRES dans le repère de la page Meca :
-   *    +z = avant du robot, +y = haut, x = axe des roues,
-   *    axe des roues à 35 mm du sol, roues à ±90 mm du centre.
-   *  build() le convertit ensuite dans le repère de cette page
-   *  (MÈTRES, +x = avant, z = axe des roues).
-   * ====================================================================== */
-  const BRAS_DEPLOYE = false;   /* true : bras tendu vers l'avant ; false : replié le long du flanc */
-  let epaule = null, coude = null;          /* articulations du bras (remplies par build) */
-  let brasPos = BRAS_DEPLOYE ? 1 : 0;       /* position affichée : 0 = replié, 1 = déployé */
-  let brasCible = brasPos;                  /* position demandée par le bouton */
-  const AXE_MM = 35;            /* hauteur de l'axe des roues dans le modèle (mm) */
-  const DEMI_VOIE_MM = 90;      /* distance centre du robot -> milieu d'une roue (mm) */
-  const ROUE_MODELE_MM = 70;    /* diamètre des roues dessinées dans le modèle (mm) */
+  const BRAS_DEPLOYE = false;
+  let epaule = null, coude = null;
+  let brasPos = BRAS_DEPLOYE ? 1 : 0;
+  let brasCible = brasPos;
+  const AXE_MM = 35;
+  const DEMI_VOIE_MM = 90;
+  const ROUE_MODELE_MM = 70;
 
-  /* matOeil et matLed : matériaux de la page, recolorés à chaque image par draw() */
   function modeleLeGuily(matOeil, matLed) {
-    const T = THREE, PI = Math.PI;   /* T local : ne touche pas à l'objet T des mesures */
+    const T = THREE, PI = Math.PI;
 
-    /* ---- matériaux ---- */
     const mat = (c, r = .6, m = 0, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, o));
     const M = {
       shell: mat(0xe9ebee, .42), shellD: mat(0xe9ebee, .42, 0, { side: T.DoubleSide }), hatch: mat(0xd3d8de, .5),
@@ -873,7 +789,6 @@ function init3D() {
     };
     const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; };
 
-    /* ---- petites fonctions de construction (identiques à la page Meca) ---- */
     const reg = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
     const put = (geo, m, x, y, z, k, g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); reg(o); g.add(o); return o; };
     const box = (w, h, d, m, x, y, z, k, g) => put(new T.BoxGeometry(w, h, d), m, x, y, z, k, g);
@@ -891,14 +806,12 @@ function init3D() {
     const range = (a, b, st) => { const r = []; for (let v = a; v <= b + 1e-6; v += st) r.push(v); return r; };
     const arcBand = (sg, rO, rI) => { const p = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * PI / 2; p.push([sg * (18 + rO * Math.cos(a)), 175 + rO * Math.sin(a)]); } p.push([0, 175 + rO], [0, 175 + rI]); for (let i = 16; i >= 0; i--) { const a = i / 16 * PI / 2; p.push([sg * (18 + rI * Math.cos(a)), 175 + rI * Math.sin(a)]); } return poly(p); };
 
-    /* ---- groupes : « corps » = tout ce qui penche avec le robot (tout sauf les roues) ---- */
     const corps = new T.Group();
     const base_ = new T.Group(), inner = new T.Group(), front = new T.Group(), rear = new T.Group(), topG = new T.Group(), arm = new T.Group(), wires = new T.Group();
     corps.add(base_, inner, front, rear, topG, arm, wires);
     const yeux = [];
     let ledEtat = null;
 
-    /* ---------- JOUES, MOTEURS, PARE-CHOCS ---------- */
     for (const s of [1, -1]) {
       const sh = new T.Shape(); sh.moveTo(-28, 12); sh.lineTo(28, 12); sh.lineTo(48, 28); sh.lineTo(48, 175); sh.absarc(18, 175, 30, 0, PI / 2, false); sh.lineTo(-18, 205); sh.absarc(-18, 175, 30, PI / 2, PI, false); sh.lineTo(-48, 28); sh.closePath();
       hC(sh, 0, 35, 4.5); hC(sh, 8.5, 35, 1.6); hC(sh, -8.5, 35, 1.6); if (s > 0) hC(sh, -10, 189, 7);
@@ -922,7 +835,6 @@ function init3D() {
       const lm = new T.Mesh(lg, new T.MeshBasicMaterial({ map: lt, transparent: true })); lm.position.set(-75.35, 182, 0); base_.add(lm);
     }
 
-    /* ---------- ÉTAGE 1 : plateau + PCB ---------- */
     const railScrews = (y, zs) => { for (const x of [68, -68]) for (const z of zs) cyl('y', 2.8, 1.6, M.steel, x, y, z, 'joue', inner, 16); };
     {
       const s = cham(142, 84, 6);
@@ -952,7 +864,6 @@ function init3D() {
     box(8, 6, 14, M.dark, -40, y0 + 3, -20, 'fuse', inner); box(4, 5, 10, M.wR, -40, y0 + 8.5, -20, 'fuse', inner);
     for (const z of [-4, 8]) box(6, 7, 10, M.white, -42, y0 + 3.5, z, 'jst', inner);
 
-    /* ---------- ÉTAGE 2 : breadboard + ESP32 ---------- */
     { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [68, -68]) for (const z of [-30, 30]) hC(s, x, -z, 1.7); for (const x of [54, -54]) hRR(s, x, 0, 8, 36, 4); plate(s, 3, M.deck, 95, 'plateau2', inner); railScrews(97.3, [-30, 30]); }
     const bbT = tex(820, 550, (g, w) => {
       g.fillStyle = '#f4f3ee'; g.fillRect(0, 0, w, 550); g.fillStyle = '#d7d5cc'; g.fillRect(0, 262, w, 26);
@@ -966,7 +877,6 @@ function init3D() {
     tube([[-28, 105.2, 16], [-26, 110, 16], [-22, 105.2, 16]], .8, M.wR, 'fils', inner); tube([[-30, 105.2, -16], [-25, 111, -16], [-18, 105.2, -16]], .8, M.wK, 'fils', inner); tube([[34, 105.2, -14], [36, 111, -20], [38, 105.2, -25]], .8, M.wG, 'fils', inner);
     [[M.wY, 0], [M.wG, 1.8], [M.wB, 3.6], [M.wK, 5.4]].forEach(([m, o]) => tube([[21 + o, y0 + 9.5, 22], [38 + o * .3, 76, 26], [52, 84, 10 - o], [54, 95, -o], [54, 100, -6 - o], [44, 105, -10], [30 - o, 105.6, -11.4]], .8, m, 'fils', wires));
 
-    /* ---------- ÉTAGE 3 : batterie ---------- */
     { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [36, -36]) hC(s, x, -z, 1.7); for (const x of [68, -68]) for (const z of [-30, 30]) hC(s, x, -z, 1.7); hRR(s, -56, 0, 6, 20, 3); plate(s, 3, M.deck, 138, 'plateau3', inner); railScrews(140.3, [-30, 30]); }
     box(111, 2, 42, M.tpu, 0, 140.5, 0, 'batterie', inner); for (const x of [56.5, -56.5]) box(3, 9, 42, M.tpu, x, 146, 0, 'batterie', inner); box(111, 9, 2, M.tpu, 0, 146, 21, 'batterie', inner);
     const batT = tex(1050, 340, (g, w, h) => { g.fillStyle = '#1f2633'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a1f'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillStyle = '#e9ecf1'; g.font = '700 64px "Chakra Petch",sans-serif'; g.fillText('LiPo 3S', 60, 150); g.font = '500 40px "IBM Plex Sans",sans-serif'; g.fillText('11,1 V · 2200 mAh', 60, 230); });
@@ -975,14 +885,13 @@ function init3D() {
     tube([[-38, 152, -17], [-38, 151, -20], [-39, 148, -22]], 1.4, M.wR, 'xt60', inner); tube([[-42, 150, -17], [-42, 149, -20], [-41, 146, -22]], 1.4, M.wK, 'xt60', inner);
     tube([[-40, 147, -38], [-52, 144, -36], [-56, 141, -8], [-56, 130, 0], [-55, 96, 0], [-53, 80, -6], [-50, 67, -14], [-44, y0 + 3, -20]], 1.4, M.wR, 'fils', wires);
 
-    /* ---------- PLATEAU MODULES + BRAS D'ÉPAULE ---------- */
     { const s = cham(142, 84, 6); for (const x of range(-60, 60, 10)) for (const z of [-36, -30, -20, -10, 0, 10, 20, 30, 36]) hC(s, x, -z, 1.7); plate(s, 3, M.deck, 176, 'chapeau', inner); railScrews(178.3, [-30, 30]); }
     cyl('y', 4, 25, M.shell, -48, 190, 0, 'poignee', inner, 16);
     box(36, 1.6, 44, M.tpu, 52.5, 178.3, 0, 'mg', arm);
     box(37, 19.7, 40.7, M.dark, 52.5, 189, 0, 'mg', arm); box(2.5, 19.7, 54, M.dark, 61, 189, 0, 'mg', arm);
     box(8, 3.6, 8, M.shell, 48, 200.7, 0, 'poignee', arm);
     cyl('x', 3, 6, M.steel, 74, 189, -10, 'mg', arm, 16);
-    const S = new T.Group(); S.position.set(0, 189, -10); arm.add(S);   /* épaule */
+    const S = new T.Group(); S.position.set(0, 189, -10); arm.add(S);
     const stadium = (L, r, slot) => {
       const s = new T.Shape(); s.moveTo(0, -r); s.lineTo(L, -r); s.absarc(L, 0, r, -PI / 2, PI / 2, false); s.lineTo(0, r); s.absarc(0, 0, r, PI / 2, PI * 1.5, false);
       if (slot) { const p = new T.Path(); p.moveTo(slot[0], -slot[2]); p.lineTo(slot[1], -slot[2]); p.absarc(slot[1], 0, slot[2], -PI / 2, PI / 2, false); p.lineTo(slot[0], slot[2]); p.absarc(slot[0], 0, slot[2], PI / 2, PI * 1.5, false); s.holes.push(p); }
@@ -993,7 +902,7 @@ function init3D() {
     link(72, 11, 6, 79, M.shell, S, [20, 52, 4]);
     cyl('x', 13, 3, M.acc, 86.5, 0, 0, 'bras', S, 40); cyl('x', 6, .8, M.dark, 88.3, 0, 0, 'bras', S, 24);
     box(14, 18, 30, M.shell, 92, 0, 72, 'bras', S); cyl('x', 9.5, 1, M.acc, 99.3, 0, 72, 'bras', S, 32);
-    const F = new T.Group(); F.position.set(0, 0, 72); S.add(F);           /* coude */
+    const F = new T.Group(); F.position.set(0, 0, 72); S.add(F);
     link(55, 8, 5, 99, M.shell, F, [16, 38, 3]);
     cyl('x', 7, 2, M.acc, 105, 0, 0, 'bras', F, 24);
     box(12, 16, 14, M.shell, 98, 0, 59, 'bras', F);
@@ -1001,12 +910,11 @@ function init3D() {
     S.rotation.x = BRAS_DEPLOYE ? 0.3 : PI / 2;
     F.rotation.x = BRAS_DEPLOYE ? -0.55 : -PI + 0.15;
 
-    /* ---------- COQUES ---------- */
     { const s = poly([[-69.5, 56], [69.5, 56], [69.5, 175], [-69.5, 175]]); hRR(s, 0, 104, 104, 72, 8); for (const x of [13, -13]) hC(s, x, 156, 8.4); hC(s, 0, 156, 2); hC(s, 0, 168, 3); put(ext(s, 2.5), M.shell, 0, 0, 45.5, 'coqueAV', front); }
     side(arcBand(1, 30, 27.5), 139, 69.5, M.shellD, 'coqueAV', front);
     { const g = new T.Mesh(new T.BoxGeometry(108, 76, 2), M.glass); g.position.set(0, 104, 44.5); front.add(g); }
     for (const x of [13, -13]) { const t = new T.Mesh(new T.TorusGeometry(9.6, 1.1, 10, 40), M.acc); t.position.set(x, 156, 48.2); reg(t); front.add(t); }
-    ledEtat = cyl('z', 1.8, .6, matLed, 0, 156, 47.6, 'led', front, 12);   /* LED d'état (couleur pilotée par draw) */
+    ledEtat = cyl('z', 1.8, .6, matLed, 0, 156, 47.6, 'led', front, 12);
     for (const s of [1, -1]) {
       box(1.5, 119, 2.5, M.led, s * 70.25, 115.5, 46.75, 'led', front); side(arcBand(1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.ledD, 'led', front);
       box(1.5, 119, 2.5, M.tpu, s * 70.25, 115.5, -46.75, 'led', rear); side(arcBand(-1, 30, 27.5), 1.5, s > 0 ? 71 : -69.5, M.tpuD, 'led', rear);
@@ -1017,15 +925,12 @@ function init3D() {
     put(ext(rr(new T.Shape(), 0, 149, 113, 41, 5), 2.5), M.hatch, 0, 0, -48.2, 'trappe', rear);
     box(22, 3, 1, M.dark, 0, 165, -48.6, 'trappe', rear); for (const x of [-50, 50]) for (const y of [134, 164]) cyl('z', 3, .4, M.alu, x, y, -48.4, 'trappe', rear, 16);
 
-    /* HC-SR04 : ses deux cylindres sont les yeux (couleur + clignement pilotés par draw) */
     box(45, 20, 1.6, M.blue, 0, 156, 43.4, 'hc', inner);
     for (const x of [13, -13]) { cyl('z', 8, 3.8, M.alu, x, 156, 46.1, 'hc', inner); yeux.push(cyl('z', 7.4, .4, matOeil, x, 156, 48.05, 'hc', inner)); }
 
-    /* poignée */
     { const s = rr(new T.Shape(), 0, 212.5, 116, 15, 7); hRR(s, 0, 212, 76, 6, 3); put(ext(s, 18), M.tpu, 0, 0, -9, 'poignee', topG); }
     for (const x of [48, -48]) { cyl('y', 5.5, 4, M.acc, x, 222, 0, 'poignee', topG, 14); cyl('y', 2.2, 1, M.dark, x, 224.2, 0, 'poignee', topG, 6); }
 
-    /* ---------- ROUE (fabriquée à la demande, centrée sur son axe) ---------- */
     function roue(s) {
       const wg = new T.Group();
       const prof = [[25, -13], [31, -13], [33.6, -12], [35, -9], [35, 9], [33.6, 12], [31, 13], [25, 13]].map((p) => new T.Vector2(p[0], p[1]));
@@ -1040,10 +945,9 @@ function init3D() {
     return { corps, roue, yeux, led: ledEtat, epaule: S, coude: F };
   }
 
-  /* construit le robot (modèle détaillé) avec le diamètre de roue des réglages */
   function build() {
     robot.clear();
-    const r = settings.wheelDiam / 2000;            /* rayon de roue (m) */
+    const r = settings.wheelDiam / 2000;
     wheelR_m = r;
     const kRoue = settings.wheelDiam / ROUE_MODELE_MM;
 
@@ -1053,9 +957,6 @@ function init3D() {
     epaule = mdl.epaule;
     coude = mdl.coude;
 
-    /* corps : pivote autour de l'axe des roues.
-       mm -> m (échelle 0.001) ; rotation d'1/4 de tour : l'avant du modèle (+z) devient +x ;
-       on descend de 35 mm pour que l'axe des roues du modèle tombe sur le pivot. */
     body = new THREE.Group();
     body.position.y = r;
     robot.add(body);
@@ -1064,8 +965,6 @@ function init3D() {
     mdl.corps.position.y = -AXE_MM / 1000;
     body.add(mdl.corps);
 
-    /* roues : hors du corps pour ne pas pencher avec lui.
-       Le côté +x du modèle devient -z ici, c'est-à-dire la gauche du robot. */
     const mkWheel = (s) => {
       const g = new THREE.Group();
       g.position.set(0, r, -s * DEMI_VOIE_MM / 1000);
@@ -1097,7 +996,6 @@ function init3D() {
     scene.add(grid);
   }
 
-  /* caméra : glisser pour tourner, molette pour zoomer */
   let drag = null;
   el.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
@@ -1134,7 +1032,6 @@ function init3D() {
     camera.updateProjectionMatrix();
   }).observe(el);
 
-  /* état affiché (lissé) */
   const d = { x: 0, y: 0, th: 0, dl: 0, dr: 0, tx: 0, tz: 0 };
   let trailLen = -1, trailFirst = null;
 
@@ -1146,23 +1043,18 @@ function init3D() {
     d.dl += (odo.dl - d.dl) * k;
     d.dr += (odo.dr - d.dr) * k;
 
-    /* position et cap (odométrie : y vers le haut de la carte = -z en 3D) */
     robot.position.set(d.x, 0, -d.y);
     robot.rotation.y = d.th;
 
-    /* inclinaison : angle positif = penché vers l'avant */
     body.rotation.z = -(Math.max(-90, Math.min(90, disp.angle)) * Math.PI) / 180;
 
-    /* rotation des roues */
     wheelL.rotation.z = -(d.dl / 1000) / wheelR_m;
     wheelR.rotation.z = -(d.dr / 1000) / wheelR_m;
 
-    /* bras : glisse doucement vers la position demandée */
     brasPos += (brasCible - brasPos) * Math.min(1, dt * 4);
     epaule.rotation.x = Math.PI / 2 + (0.3 - Math.PI / 2) * brasPos;
     coude.rotation.x = (-Math.PI + 0.15) + (-0.55 + Math.PI - 0.15) * brasPos;
 
-    /* yeux et LED */
     const fallen = T.state === 2 || T.state === 3;
     M.eye.color.set(!live ? C['robot-stroke'] : fallen ? C.critical : C['robot-eye']);
     const blink = nowMs < blinkUntil || !live ? 0.15 : 1;
@@ -1170,7 +1062,6 @@ function init3D() {
     const st = STATES[T.state];
     M.led.color.set(!live ? C.muted : st && st.s ? C[st.s] : Math.floor(nowMs / 500) % 2 ? C.good : C.muted);
 
-    /* trace au sol */
     if (odo.trail.length !== trailLen || odo.trail[0] !== trailFirst || live) {
       const pos = trailGeo.attributes.position.array;
       let n = 0;
@@ -1181,10 +1072,8 @@ function init3D() {
       trailLen = odo.trail.length; trailFirst = odo.trail[0];
     }
 
-    /* quadrillage recentré sous le robot (par pas de 1 m) */
     if (grid) grid.position.set(Math.round(d.x), 0.001, Math.round(-d.y));
 
-    /* caméra de 3/4, qui suit le robot */
     d.tx += (d.x - d.tx) * Math.min(1, dt * 5);
     d.tz += (-d.y - d.tz) * Math.min(1, dt * 5);
     const az = view3d.az - (view3d.follow ? d.th : 0);
@@ -1207,7 +1096,6 @@ function init3D() {
 
 try { init3D(); } catch (e) { console.error(e); }
 
-/* choix de la vue : 3D ou côté */
 let view = '3d';
 try { view = localStorage.getItem('lg-view') || '3d'; } catch (e) {}
 function setView(v) {
@@ -1222,19 +1110,16 @@ function setView(v) {
 }
 document.querySelectorAll('#viewSeg button').forEach((b) => { b.onclick = () => setView(b.dataset.v); });
 
-/* =========================================================================
- *  Boucle d'affichage
- * ========================================================================= */
 let prev = performance.now();
 function frame(nowMs) {
   const dt = Math.min(0.1, (nowMs - prev) / 1000);
   prev = nowMs;
   const nowS = nowMs / 1000;
   const live = mode === 'ble' || mode === 'demo';
-  const chartNow = live ? nowS : (stats.lastT || nowS);   /* fige les courbes hors connexion */
+  const chartNow = live ? nowS : (stats.lastT || nowS);
 
   requestAnimationFrame(frame);
-  if (tab !== 'direct') return;   /* onglet caché : rien à dessiner */
+  if (tab !== 'direct') return;
   drawRobot(dt, nowMs);
   if (view === '3d' && view3d.ok) view3d.draw(dt, nowMs, live);
   charts.forEach((c) => c.draw(chartNow));
@@ -1244,9 +1129,6 @@ function frame(nowMs) {
   }
 }
 
-/* =========================================================================
- *  Démarrage
- * ========================================================================= */
 resetSession();
 applyTheme();
 setMode('off');

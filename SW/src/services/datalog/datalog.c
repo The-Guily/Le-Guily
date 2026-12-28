@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Service DATALOG
+ *
+ * tampon circulaire qui garde les dernières mesures.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "datalog.h"
 
 void datalog_init(datalog_t *log, struct datalog_entry *entries, uint32_t capacity) {
@@ -10,9 +21,9 @@ void datalog_init(datalog_t *log, struct datalog_entry *entries, uint32_t capaci
 
 void datalog_add(datalog_t *log, const struct datalog_entry *entry) {
 
-    log->entries[log->next] = *entry; // écrit dans la case libre
+    log->entries[log->next] = *entry;
 
-    log->next = (log->next + 1) % log->capacity; // avance, et revient à 0 après la dernière
+    log->next = (log->next + 1) % log->capacity;
 
     if (log->count < log->capacity) {
         log->count++;

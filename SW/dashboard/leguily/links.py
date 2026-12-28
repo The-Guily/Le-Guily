@@ -14,7 +14,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 
 from . import protocol
 
-ZEPHYR_VID = 0x2FE3  # identifiant USB déclaré par le firmware (CONFIG_CDC_ACM_SERIAL_VID)
+ZEPHYR_VID = 0x2FE3
 
 
 def has(module):
@@ -25,8 +25,8 @@ class UsbLink:
     """Lit le port série USB, et se reconnecte tout seul si la carte redémarre."""
 
     def __init__(self, on_line, on_state):
-        self.on_line = on_line      # on_line(texte)
-        self.on_state = on_state    # on_state("off" | "waiting" | "on", nom)
+        self.on_line = on_line
+        self.on_state = on_state
         self.port = None
         self._serial = None
         self._thread = None
@@ -40,7 +40,7 @@ class UsbLink:
         from serial.tools import list_ports
         found = []
         for p in list_ports.comports():
-            if p.vid is None:  # ports Bluetooth et internes du Mac : sans intérêt ici
+            if p.vid is None:
                 continue
             found.append({"device": p.device, "name": p.product or p.description or p.device,
                           "robot": p.vid == ZEPHYR_VID})
@@ -83,7 +83,7 @@ class UsbLink:
             try:
                 link = serial.Serial(port, 115200, timeout=0.1, write_timeout=2)
             except (OSError, ValueError):
-                state("waiting")  # débranché, ou carte en train de redémarrer
+                state("waiting")
                 stop.wait(1)
                 continue
             self._serial = link
@@ -97,9 +97,9 @@ class UsbLink:
                         text = protocol.clean_line(raw.decode("utf-8", "replace"))
                         if text.strip():
                             self.on_line(text)
-                    pending = pending[-4096:]  # une ligne sans fin ne doit pas remplir la mémoire
+                    pending = pending[-4096:]
             except (OSError, TypeError):
-                pass  # câble débranché pendant la lecture
+                pass
             finally:
                 with self._write_lock:
                     self._serial = None
@@ -114,8 +114,8 @@ class BleLink:
     """Bluetooth : reçoit la télémétrie et envoie les commandes."""
 
     def __init__(self, on_frame, on_state):
-        self.on_frame = on_frame    # on_frame(octets)
-        self.on_state = on_state    # on_state("off" | "connecting" | "on", nom)
+        self.on_frame = on_frame
+        self.on_state = on_state
         self._client = None
         self._devices = {}
         self._loop = asyncio.new_event_loop()
@@ -125,7 +125,7 @@ class BleLink:
         future = asyncio.run_coroutine_threadsafe(coroutine, self._loop)
         try:
             return future.result(timeout)
-        except (TimeoutError, FutureTimeout):  # deux types différents avant Python 3.11
+        except (TimeoutError, FutureTimeout):
             future.cancel()
             raise ConnectionError("Le Bluetooth ne répond pas.") from None
 
@@ -187,7 +187,7 @@ class BleLink:
             self.send(protocol.CMD_STOP)
             time.sleep(0.1)
         except Exception:
-            pass  # déjà déconnecté : le robot s'arrête de lui-même sans commande
+            pass
         try:
             self._call(client.disconnect(), 5)
         except Exception:

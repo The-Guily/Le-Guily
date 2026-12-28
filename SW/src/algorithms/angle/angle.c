@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Filtre complémentaire
+ *
+ * estime l'angle du robot en mélangeant le gyroscope et l'accéléromètre.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "angle.h"
 #include <math.h>
 

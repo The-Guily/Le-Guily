@@ -1,6 +1,4 @@
-/* Onglet « Logs » : ceux du robot (câble USB) et ceux de l'appli, dans l'ordre. */
-
-const MAX_ROWS = 3000;         /* lignes gardées à l'écran ; la base, elle, garde tout */
+const MAX_ROWS = 3000;
 const LEVEL_NAME = { err: 'ERR', wrn: 'WRN', inf: 'INF', dbg: 'DBG', raw: '' };
 let entries = [], waiting = [], paused = false, errors = 0;
 const modules = new Set();
@@ -17,7 +15,6 @@ function logRow(e) {
   return div;
 }
 function visible(e) {
-  /* « raw » (texte sans niveau) suit le bouton Débogage */
   const level = e.level === 'raw' ? 'dbg' : e.level;
   return document.querySelector(`.chip[data-level="${level}"]`).classList.contains('on')
     && (!$('logModule').value || e.module === $('logModule').value)
@@ -45,12 +42,11 @@ async function loadLogs() {
   const list = await attempt(() => api('/api/logs?limit=' + MAX_ROWS));
   if (!list) return;
   const last = list.length ? list[list.length - 1].id : 0;
-  entries = [...list, ...entries.filter((e) => e.id > last)];   /* sans perdre ceux arrivés entre-temps */
+  entries = [...list, ...entries.filter((e) => e.id > last)];
   entries.forEach((e) => noteModule(e.module));
   redraw();
 }
 
-/* Les lignes sont affichées par paquets : le robot peut en envoyer beaucoup d'un coup. */
 let batch = [], timer = null;
 function addLog(e) {
   if (e.level === 'err' && tab !== 'logs') { errors++; $('nErrors').textContent = errors; $('nErrors').hidden = false; }
@@ -71,7 +67,7 @@ function flush() {
   }
   if (entries.length > MAX_ROWS) entries = entries.slice(-MAX_ROWS);
   while (box.children.length > MAX_ROWS) box.firstChild.remove();
-  if (atEnd) box.scrollTop = box.scrollHeight;   /* suit la fin, sauf si on relit plus haut */
+  if (atEnd) box.scrollTop = box.scrollHeight;
   info();
 }
 

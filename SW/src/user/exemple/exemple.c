@@ -11,13 +11,11 @@
 
 LOG_MODULE_REGISTER(exemple, LOG_LEVEL_INF);
 
-// Appelée une fois au démarrage. Renvoie 0 si tout va bien.
 static int exemple_init(void) {
 
     return 0;
 }
 
-// Tourne en boucle, en parallèle du robot.
 static void thread_exemple(void *p1, void *p2, void *p3) {
 
     while (1) {
@@ -28,7 +26,7 @@ static void thread_exemple(void *p1, void *p2, void *p3) {
 
             LOG_INF("angle : %d mrad, etat : %d", (int)(state.angle * 1000.0f), state.mode);
         }
-        k_msleep(5000); // une pause est obligatoire
+        k_msleep(5000);
     }
 }
 

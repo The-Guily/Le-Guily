@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Driver liaison série avec la passerelle ESP32
+ *
+ * réception par interruption et envoi des trames sur LPUART1.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "driver_init.h"
 #include "ext_uart.h"
 #include <errno.h>
@@ -8,13 +19,10 @@
 
 LOG_MODULE_REGISTER(ext_uart, LOG_LEVEL_INF);
 
-/* Le port série relié à l'ESP32 */
 static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(lpuart1));
 
-/* La boîte aux lettres : 128 places d'un octet */
 K_MSGQ_DEFINE(rx_queue, sizeof(uint8_t), 128, 1);
 
-/* Appelée par Zephyr quand un octet arrive. Tu ne l'appelles jamais toi-même. */
 static void uart_isr(const struct device *dev, void *user_data) {
 
     ARG_UNUSED(user_data);
@@ -28,7 +36,7 @@ static void uart_isr(const struct device *dev, void *user_data) {
         return;
     }
 
-    static bool overflow; // perte déjà signalée
+    static bool overflow;
 
     while (uart_fifo_read(dev, &byte, 1) == 1) {
 

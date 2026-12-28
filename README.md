@@ -12,8 +12,7 @@ L'architecture du robot est pensée pour être **modulaire et évolutive**. Le r
 
 | | Lien |
 |---|---|
-| **Tableau de bord en ligne** (Bluetooth : Chrome ou Edge) | [the-guily.github.io/Le-Guily/tableau-de-bord](https://the-guily.github.io/Le-Guily/tableau-de-bord/) |
-| **Tableau de bord complet** (direct, analyse des essais, logs) : appli à lancer avec `make dashboard` | [SW/dashboard/README.md](SW/dashboard/README.md) |
+| **Contrôler le robot** : depuis un **PC uniquement**, avec l'appli Python (pilotage, analyse des essais, logs) : `make dashboard` depuis `SW/` | [SW/dashboard/README.md](SW/dashboard/README.md) |
 | **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
 
 Les pages en ligne sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
@@ -189,7 +188,7 @@ PID / LQR     Protections      Extensions     BLE / mesures
                ┌───────────┴───────────┐
                │                       │
                ▼                       ▼
-             MOTION                  POWER
+             MOTION                 BALANCE
                │                       │
                └───────────┬───────────┘
                            │

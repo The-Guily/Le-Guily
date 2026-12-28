@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Thread RECORDER
+ *
+ * enregistre les essais en mémoire, les copie en flash à l'arrêt et les envoie en CSV par USB.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "recorder.h"
 #include "robot_config.h"
 #include "priorities.h"
@@ -12,8 +23,8 @@ LOG_MODULE_REGISTER(recorder, LOG_LEVEL_INF);
 
 #define DATALOG_CAPACITY (DATALOG_SECONDS * 1000 / CONTROL_PERIOD_MS)
 
-#define SAVE_PAGE_SIZE 4096U       // taille d'une page de flash
-#define SAVE_MAGIC     0x4C47444CU // signature : une copie complète est présente
+#define SAVE_PAGE_SIZE 4096U
+#define SAVE_MAGIC     0x4C47444CU
 #define SAVE_SIZE      (SAVE_PAGE_SIZE + ROUND_UP(DATALOG_CAPACITY * sizeof(struct datalog_entry), SAVE_PAGE_SIZE))
 
 BUILD_ASSERT(SAVE_SIZE <= DT_REG_SIZE(DT_NODELABEL(slot1_partition)), "enregistrement trop grand pour la flash");
@@ -22,7 +33,7 @@ BUILD_ASSERT(SAVE_SIZE <= DT_REG_SIZE(DT_NODELABEL(slot1_partition)), "enregistr
 struct save_header {
     uint32_t magic;
     uint32_t count;
-    uint32_t stop_mode; // robot_mode_t
+    uint32_t stop_mode;
     float filter_alpha;
     float speed_kp;
     float speed_ki;
@@ -73,19 +84,17 @@ static int save_to_flash(void) {
 
     err = flash_area_erase(area, 0, SAVE_SIZE);
 
-    // deux lignes à la fois : 40 octets, un multiple de 8
     for (uint32_t i = 0; err == 0 && i < recording.count; i += 2) {
 
         struct datalog_entry pair[2];
         memset(pair, 0, sizeof(pair));
 
         datalog_get(&recording, i, &pair[0]);
-        datalog_get(&recording, i + 1, &pair[1]); // reste à zéro si elle n'existe pas
+        datalog_get(&recording, i + 1, &pair[1]);
 
         err = flash_area_write(area, SAVE_PAGE_SIZE + i * sizeof(struct datalog_entry), pair, sizeof(pair));
     }
 
-    // page de garde en dernier : elle prouve que la copie est complète
     if (err == 0) {
         struct save_header header = {
             .magic = SAVE_MAGIC,
@@ -114,7 +123,7 @@ static void send_line(const char *text) {
         uart_poll_out(console, *text);
         text++;
     }
-    k_msleep(2); // laisse l'USB se vider, sinon il jette des octets
+    k_msleep(2);
 }
 
 static void send_uint(const char *name, uint32_t value) {
@@ -195,7 +204,7 @@ static void thread_recorder(void *p1, void *p2, void *p3) {
             if (uart_poll_in(console, &key) == 0 && key == 'd') {
                 dump_csv();
             }
-            continue; // recommence la boucle
+            continue;
         }
         uint32_t begin_ms = k_uptime_get_32();
         int err = save_to_flash();

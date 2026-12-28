@@ -27,7 +27,7 @@ static void log_reset_cause(void) {
         LOG_WRN("cause du redemarrage inconnue (%d)", err);
         return;
     }
-    hwinfo_clear_reset_cause(); // sinon les causes s'accumulent
+    hwinfo_clear_reset_cause();
 
     if (cause & RESET_WATCHDOG) {
         LOG_ERR("redemarrage par le watchdog : la boucle s'est bloquee");
@@ -52,7 +52,7 @@ int main(void) {
 
         if (err) {
             LOG_ERR("%s : erreur %d", drv->name, err);
-            continue; // passe au driver suivant
+            continue;
         }
         LOG_INF("%s : OK", drv->name);
 
