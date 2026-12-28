@@ -14,8 +14,10 @@
 #include <zephyr/kernel.h>
 #include "priorities.h"
 #include "ext_uart.h"
-#include "zephyr/sys/printk.h"
 #include "leguily_frame.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(module_manager, LOG_LEVEL_INF);
 
 static void thread_module_manager(void *p1, void *p2, void *p3) {
 
@@ -30,7 +32,7 @@ static void thread_module_manager(void *p1, void *p2, void *p3) {
 
     if (length == 0) {
 
-        printk("module_manager : heartbeat impossible a construire\n");
+        LOG_ERR("heartbeat impossible a construire");
     }
 
     uint32_t last_heartbeat_ms = 0;
@@ -41,8 +43,8 @@ static void thread_module_manager(void *p1, void *p2, void *p3) {
 
             if (leguily_received_byte(&decoder, byte)) {
 
-                printk("trame : id 0x%02X, type 0x%02X, longueur %u\n", decoder.leguily_frame_received[LEGUILY_FRAME_POS_ID],
-                       decoder.leguily_frame_received[LEGUILY_FRAME_POS_TYPE], decoder.leguily_frame_received[LEGUILY_FRAME_POS_LENGTH]);
+                LOG_DBG("trame : id 0x%02X, type 0x%02X, longueur %u", decoder.leguily_frame_received[LEGUILY_FRAME_POS_ID],
+                        decoder.leguily_frame_received[LEGUILY_FRAME_POS_TYPE], decoder.leguily_frame_received[LEGUILY_FRAME_POS_LENGTH]);
             }
         }
 

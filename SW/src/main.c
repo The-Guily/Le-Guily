@@ -11,8 +11,10 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include "driver_init.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
 int main(void) {
 
@@ -21,16 +23,23 @@ int main(void) {
         int err = drv->init();
 
         if (err) {
-            printk("%s : erreur %d\n", drv->name, err);
+            LOG_ERR("%s : erreur %d", drv->name, err);
             continue; // passe au driver suivant
         }
-        printk("%s : OK\n", drv->name);
+        LOG_INF("%s : OK", drv->name);
 
         if (drv->self_test != NULL) {
             err = drv->self_test();
-            printk("%s : autotest %s (%d)\n", drv->name, err ? "ERREUR" : "OK", err);
+            if (err) {
+
+                LOG_ERR("%s : autotest en erreur (%d)", drv->name, err);
+
+            } else {
+
+                LOG_INF("%s : autotest OK", drv->name);
+            }
         }
     }
-    printk("main terminé, les threads continuent\n");
+    LOG_INF("main termine, les threads continuent");
     return 0;
 }

@@ -14,10 +14,12 @@
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
-#include <zephyr/sys/printk.h>
 #include "encoder.h"
 #include <stdbool.h>
 #include "robot_config.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(encoder, LOG_LEVEL_INF);
 
 #define DEG_TO_RAD (3.14159265f / 180.0f)
 
@@ -34,28 +36,24 @@ int encoder_read(float *left_deg, float *right_deg) {
     rc = sensor_sample_fetch(encodeur_0);
 
     if (rc != 0) {
-        printk("Failed to fetch sample (%d)\n", rc);
         return rc;
     }
 
     rc = sensor_sample_fetch(encodeur_1);
 
     if (rc != 0) {
-        printk("Failed to fetch sample 1(%d)\n", rc);
         return rc;
     }
 
     rc = sensor_channel_get(encodeur_0, SENSOR_CHAN_ROTATION, &val_encodeur_0);
 
     if (rc != 0) {
-        printk("Failed to get data (%d)\n", rc);
         return rc;
     }
 
     rc = sensor_channel_get(encodeur_1, SENSOR_CHAN_ROTATION, &val_encodeur_1);
 
     if (rc != 0) {
-        printk("Failed to get data (%d)\n", rc);
         return rc;
     }
 
@@ -125,12 +123,12 @@ int encoder_init(void) {
 
     if (!device_is_ready(encodeur_0)) {
 
-        printk("Qdec device is not ready\n");
+        LOG_ERR("encodeur gauche pas pret");
         return -ENODEV;
     }
     if (!device_is_ready(encodeur_1)) {
 
-        printk("Qdec device 1 is not ready\n");
+        LOG_ERR("encodeur droit pas pret");
         return -ENODEV;
     }
     return 0;

@@ -6,8 +6,10 @@
 #include "driver_init.h"
 #include "priorities.h"
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include "channels.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(exemple, LOG_LEVEL_INF);
 
 // Appelée une fois au démarrage. Renvoie 0 si tout va bien.
 static int exemple_init(void) {
@@ -24,7 +26,7 @@ static void thread_exemple(void *p1, void *p2, void *p3) {
 
         if (zbus_chan_read(&robot_state_chan, &state, K_MSEC(10)) == 0) {
 
-            printk("angle : %d mrad, etat : %d\n", (int)(state.angle * 1000.0f), state.mode);
+            LOG_INF("angle : %d mrad, etat : %d", (int)(state.angle * 1000.0f), state.mode);
         }
         k_msleep(5000); // une pause est obligatoire
     }
