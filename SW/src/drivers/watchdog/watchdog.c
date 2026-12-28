@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Driver watchdog
+ *
+ * redémarre la carte si la boucle de contrôle se bloque plus de 100 ms.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "watchdog.h"
 #include <errno.h>
 #include <zephyr/device.h>
@@ -18,7 +29,7 @@ int watchdog_init(void) {
         .window.min = 0,
         .window.max = WATCHDOG_TIMEOUT_MS,
         .callback = NULL,
-        .flags = WDT_FLAG_RESET_SOC, // redémarre toute la puce
+        .flags = WDT_FLAG_RESET_SOC,
     };
 
     channel = wdt_install_timeout(wdt, &cfg);

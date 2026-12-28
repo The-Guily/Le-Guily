@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief  Tests du régulateur PID
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include <zephyr/ztest.h>
 #include "pid.h"
 
@@ -63,11 +72,9 @@ ZTEST(pid_tests, test_balance) {
     pid_init(&balance.speed, 0.1f, 0.0f, 0.0f, 0.1f);
     pid_init(&balance.angle, 100.0f, 0.0f, 0.0f, 100.0f);
 
-    // droit, mais avance à 0,2 m/s
     float cmd = balance_pid_update(&balance, 0.0f, 0.2f, 0.0f, 0.005f);
     zassert_within(cmd, -2.0f, 0.001f);
 
-    // penche déjà comme demandé : rien à corriger
     cmd = balance_pid_update(&balance, 0.0f, 0.2f, -0.02f, 0.005f);
     zassert_within(cmd, 0.0f, 0.001f);
 }
@@ -77,7 +84,6 @@ ZTEST(pid_tests, test_balance_limite) {
     pid_init(&balance.speed, 0.1f, 0.0f, 0.0f, 0.1f);
     pid_init(&balance.angle, 100.0f, 0.0f, 0.0f, 100.0f);
 
-    // 5 m/s : l'angle voulu (-0,5 rad) est limité à -0,1 rad
     float cmd = balance_pid_update(&balance, 0.0f, 5.0f, 0.0f, 0.005f);
     zassert_within(cmd, -10.0f, 0.001f);
 }

@@ -1,18 +1,13 @@
-/* Graphiques des onglets Essais et Comparer.
-   Glisser : zoomer. Double-clic : tout revoir. Survol : lire les valeurs. */
-
 const FONT = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
 const plots = new Set();
 document.addEventListener('colors', () => plots.forEach((p) => p.draw()));
 
-/* pas rond (1, 2 ou 5) donnant au moins `count` graduations */
 function step(range, count) {
   const raw = range / count, p = 10 ** Math.floor(Math.log10(raw)), n = raw / p;
   return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * p;
 }
 const tick = (v, st) => (+v.toFixed(Math.max(0, -Math.floor(Math.log10(st) + 1e-9)))).toLocaleString('fr-FR');
 
-/* premier indice dont la valeur est >= x (tableau trié) */
 function lower(a, x) {
   let lo = 0, hi = a.length;
   while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; }
@@ -37,7 +32,6 @@ class Canvas {
     this.cv.width = Math.max(1, r.width * dpr); this.cv.height = Math.max(1, r.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  /* axes et grille communs. Renvoie les fonctions valeur -> pixel */
   axes([x0, x1], [y0, y1], xLabel) {
     const { ctx, w, h } = this, L = 50, R = 14, T = 10, B = 34;
     this.box = { L, T, pw: w - L - R, ph: h - T - B };
@@ -66,7 +60,6 @@ class Canvas {
     this.tip.style.top = Math.max(0, Y) + 'px';
   }
   hideTip() { this.tip.style.display = 'none'; }
-  /* image avec un fond et un titre, pour un rapport */
   png(title, legend = []) {
     const dpr = this.cv.width / this.w, top = 50, out = document.createElement('canvas');
     this.hover = null; this.draw();
@@ -88,7 +81,6 @@ class Canvas {
   }
 }
 
-/* Courbes. group : objet partagé par les graphiques qui zooment ensemble. */
 class Lines extends Canvas {
   constructor(canvas, { series, unit, dec = 1, xLabel = 'temps (s)', xUnit = 's', group = {}, minRange = 0.1, fromZero = false }) {
     super(canvas);
@@ -151,14 +143,13 @@ class Lines extends Canvas {
     const rows = this.series.map((s) => {
       let i = lower(s.x, group.hover);
       if (i > 0 && (i >= s.x.length || group.hover - s.x[i - 1] < s.x[i] - group.hover)) i--;
-      if (group.hover > s.x[s.x.length - 1] + 0.05 * (x1 - x0)) return '';   /* cet essai est déjà fini ici */
+      if (group.hover > s.x[s.x.length - 1] + 0.05 * (x1 - x0)) return '';
       return `<div class="r"><i class="sw" style="background:${C[s.color]}"></i>${esc(s.name)}<b>${fr(s.y[i], this.dec)} ${this.unit}</b></div>`;
     }).join('');
     this.showTip(`<div class="t">${fr(group.hover, 2)} ${this.xUnit}</div>${rows}`, X, T);
   }
 }
 
-/* Nuage de points : un point par essai. */
 class Scatter extends Canvas {
   constructor(canvas, onPick) {
     super(canvas);

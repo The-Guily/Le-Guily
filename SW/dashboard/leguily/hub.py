@@ -11,7 +11,7 @@ from . import analysis, demo, protocol
 from .database import Database
 from .links import BleLink, UsbLink, has
 
-DUMP_TIMEOUT_S = 4  # sans nouvelle du robot pendant ce temps, on abandonne
+DUMP_TIMEOUT_S = 4
 
 
 class Hub:
@@ -25,8 +25,8 @@ class Hub:
         self.states = {"usb": {"state": "off", "name": ""}, "ble": {"state": "off", "name": ""}}
         self.sessions = {"usb": None, "ble": None}
         self.reader = protocol.DatalogReader()
-        self.dump_at = None       # heure de la dernière nouvelle pendant une récupération
-        self.partial = None       # dernier essai reçu incomplet, gardé si on le demande
+        self.dump_at = None
+        self.partial = None
         self._listeners = set()
         self._lock = threading.RLock()
         self._closing = threading.Event()
@@ -48,7 +48,6 @@ class Hub:
             if late:
                 self._finish_dump()
 
-    # --------------------------------------------------- messages à la fenêtre
     def subscribe(self):
         q = queue.Queue(maxsize=5000)
         with self._lock:
@@ -65,7 +64,7 @@ class Hub:
                 try:
                     q.put_nowait({"type": kind, **data})
                 except queue.Full:
-                    self._listeners.discard(q)  # fenêtre fermée ou bloquée
+                    self._listeners.discard(q)
 
     def log(self, origin, level, module, message, uptime_ms=None, session_id=None):
         entry = self.db.add_log(origin, level, module, message, uptime_ms, session_id)
@@ -80,7 +79,6 @@ class Hub:
             "exports": str(self.exports_dir),
         }
 
-    # ------------------------------------------------------------ liaisons
     def _set_state(self, link, state, name):
         with self._lock:
             before = self.states[link]["state"]
@@ -122,7 +120,7 @@ class Hub:
             self.dump_at = None
             self.publish("dump", state="empty", message="Le robot n'a aucun essai en mémoire.")
         elif event == "begin":
-            self.dump_at = time.monotonic()  # « d » a pu être tapé ailleurs : on suit quand même
+            self.dump_at = time.monotonic()
         elif event == "end":
             self._finish_dump()
         elif event == "data":
@@ -130,7 +128,6 @@ class Hub:
             if n % 100 == 0:
                 self.publish("dump", state="progress", got=n, total=self.reader.trial.expected)
 
-    # ----------------------------------------------------------- récupération
     def request_dump(self):
         with self._lock:
             if self.dump_at is not None:

@@ -3,7 +3,6 @@ cmake_minimum_required(VERSION 3.28.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(my_zephyr_Le_Guily)
 
-# Table des drivers (LEGUILY_DRIVER_DEFINE)
 zephyr_linker_sources(SECTIONS sections-rom.ld)
 
 target_sources(app PRIVATE

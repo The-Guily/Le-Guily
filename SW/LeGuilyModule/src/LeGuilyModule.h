@@ -19,7 +19,6 @@
 #include "leguily_module.h"
 #include "leguily_protocol.h"
 
-/* Noms courts du README, pour que les exemples compilent tels quels */
 #define CLASS_SENSOR         LEGUILY_CLASS_SENSOR
 #define CLASS_LIGHT_ACTUATOR LEGUILY_CLASS_LIGHT_ACTUATOR
 #define CLASS_MOVING_MASS    LEGUILY_CLASS_MOVING_MASS
@@ -64,7 +63,6 @@ class LeGuilyModule {
   private:
     leguily_module_t _core; /**< État C de CE module (un par objet) */
 
-    /* ----- Partagé par tous les modules (static) ----- */
     static LeGuilyModule *_modules[LEGUILY_MAX_MODULES]; /**< Modules inscrits */
     static uint8_t _moduleCount;                         /**< Nombre de modules inscrits */
     static leguily_frame_memory_t _decoder;              /**< Le décodeur unique du port */
@@ -74,4 +72,4 @@ class LeGuilyModule {
     static void pollSerial();
 };
 
-#endif /* LEGUILY_MODULE_ARDUINO_H */
+#endif

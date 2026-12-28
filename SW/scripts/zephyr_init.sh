@@ -1,10 +1,4 @@
 #!/bin/bash
-# =============================================================================
-#  Télécharge Zephyr et ses modules dans le workspace.
-#  Lancé par "make init", À L'INTÉRIEUR du conteneur Docker.
-#  Usage : zephyr_init.sh <révision Zephyr> "<modules>"   ("all" = tous)
-#  Peut être relancé sans risque (par ex. après un changement de version).
-# =============================================================================
 set -euo pipefail
 
 REV="$1"

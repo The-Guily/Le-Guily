@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Service SAFETY_CHECK
+ *
+ * règles de sécurité : chute, autorisation de départ, batterie trop faible.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "safety_check.h"
 #include <math.h>
 #include "robot_config.h"

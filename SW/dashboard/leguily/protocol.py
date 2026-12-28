@@ -17,10 +17,8 @@ NAME_PREFIX = "Le_Guily"
 
 CMD_STOP = bytes([0x02])
 
-# Mêmes numéros que robot_mode.h
 STATES = {0: "repos", 1: "équilibre", 2: "chute", 3: "défaut", 4: "batterie faible"}
 
-# Mêmes noms que ceux envoyés par recorder.c
 GAIN_NAMES = (
     "filter_alpha",
     "speed_kp",
@@ -33,7 +31,7 @@ GAIN_NAMES = (
     "max_cmd",
 )
 
-FRAME = struct.Struct("<hhhhhhhHBBH")  # 20 octets, little-endian
+FRAME = struct.Struct("<hhhhhhhHBBH")
 
 
 def parse_frame(data):
@@ -53,12 +51,10 @@ def parse_frame(data):
             "seq": v[9],
             "loop_us": v[10],
         }
-    if len(data) == 4:  # ancien format : seulement la tension
+    if len(data) == 4:
         return {"battery_mv": struct.unpack("<i", data)[0]}
     return None
 
-
-# ---------------------------------------------------------------- logs Zephyr
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 _LOG = re.compile(r"\[(\d+):(\d\d):(\d\d)\.(\d{3}),?(\d{3})?\] <(err|wrn|inf|dbg)> ([^:\s]+): ?(.*)")
@@ -83,8 +79,6 @@ def parse_log(line):
     level = "wrn" if "messages dropped" in line else "raw"
     return {"level": level, "module": "", "uptime_ms": None, "message": line}
 
-
-# ------------------------------------------------------------------- datalog
 
 _ROW = re.compile(r"(\d+);(-?\d+);(-?\d+);(-?\d+);(-?\d+)$")
 _META = re.compile(r"#([a-z_]+)=(-?[0-9.]+)$")
@@ -127,7 +121,6 @@ class DatalogReader:
         self.trial = None
 
     def feed(self, line):
-        # « in » et non « == » : un log coupé peut précéder le repère sur la même ligne
         if "#DATALOG_EMPTY" in line:
             self.trial = None
             return "empty"
