@@ -27,7 +27,7 @@ MAX_BODY = 32 * 1024 * 1024
 
 def fetch_three(target):
     """Télécharge la bibliothèque 3D une fois pour toutes. Renvoie son contenu ou None."""
-    for method in ("urllib", "curl"):  # curl en secours : certains Python de macOS n'ont pas de certificats
+    for method in ("urllib", "curl"):
         try:
             if method == "urllib":
                 with urllib.request.urlopen(THREE_URL, timeout=6) as r:
@@ -55,7 +55,6 @@ def make_server(hub, port=8765):
         def log_message(self, *args):
             pass
 
-        # ------------------------------------------------------- réponses
         def send_bytes(self, data, content_type, status=200):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -81,11 +80,10 @@ def make_server(hub, port=8765):
                 self.send_json({"error": str(e)}, 400)
             except (BrokenPipeError, ConnectionResetError):
                 pass
-            except Exception as e:  # message lisible plutôt qu'une page qui ne répond plus
+            except Exception as e:
                 hub.log("appli", "err", "serveur", f"{type(e).__name__} : {e}")
                 self.send_json({"error": f"{type(e).__name__} : {e}"}, 500)
 
-        # ------------------------------------------------------------ GET
         def do_GET(self):
             if not self.local():
                 return self.send_json({"error": "Accès refusé."}, 403)
@@ -128,7 +126,7 @@ def make_server(hub, port=8765):
                     self.wfile.write(text.encode())
                     self.wfile.flush()
             except OSError:
-                pass  # fenêtre fermée
+                pass
             finally:
                 hub.unsubscribe(q)
 
@@ -156,7 +154,6 @@ def make_server(hub, port=8765):
                     return hub.db.trial_logs(trial_id)
             raise KeyError("Adresse inconnue.")
 
-        # ----------------------------------------------------------- POST
         def do_POST(self):
             size = int(self.headers.get("Content-Length") or 0)
             if not self.local() or self.headers.get("X-LeGuily") != "1" or size > MAX_BODY:

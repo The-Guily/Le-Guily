@@ -31,7 +31,7 @@ def simulate(gains=None, seconds=12.0, seed=None):
     integral = 0.0
     rows, stop = [], 0
     t0 = rng.randint(8000, 60000)
-    push_at = rng.uniform(4.0, 6.0)  # quelqu'un pousse un peu le robot
+    push_at = rng.uniform(4.0, 6.0)
 
     for i in range(int(seconds / DT)):
         t = i * DT
@@ -41,8 +41,8 @@ def simulate(gains=None, seconds=12.0, seed=None):
         integral = clamp(integral + g["angle_ki"] * error * DT, g["max_cmd"])
         cmd = clamp(g["angle_kp"] * error + integral - g["angle_kd"] * rate, g["max_cmd"])
 
-        force += (cmd - force) * DT / 0.03                       # retard des moteurs : 30 ms
-        accel = 75.0 * math.sin(angle) + 0.42 * force            # gravité + moteurs
+        force += (cmd - force) * DT / 0.03
+        accel = 75.0 * math.sin(angle) + 0.42 * force
         if push_at <= t < push_at + 0.05:
             accel += 18.0
         rate += accel * DT
@@ -55,7 +55,7 @@ def simulate(gains=None, seconds=12.0, seed=None):
             stop = 2
             break
     if not stop:
-        stop = 2  # à la fin, on couche le robot à la main pour arrêter l'enregistrement
+        stop = 2
         for j in range(120):
             rows.append((rows[-1][0] + 5, round(angle * 1000 + 510 * (j / 119) ** 2), 0, rows[-1][3], 0))
     return format_datalog(g, stop, rows)

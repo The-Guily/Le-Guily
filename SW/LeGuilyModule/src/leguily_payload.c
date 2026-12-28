@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @brief  Contenu des messages du protocole LeGuily-Module
+ *
+ * écriture et lecture des valeurs dans les données d'une trame.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
 
 #include "leguily_payload.h"
 

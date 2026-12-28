@@ -1,7 +1,14 @@
-/*
- * BasicActuator : un actionneur léger (une LED) qui n'agit qu'avec l'autorisation de la base,
- * et qui réagit aux commandes envoyées par la base.
+/**
+ * @file
+ * @brief  Exemple BasicActuator
+ *
+ * une LED qui n'agit qu'avec l'autorisation de la base et réagit à ses commandes.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
+
 #include <LeGuilyModule.h>
 
 LeGuilyModule robot;
@@ -25,8 +32,8 @@ void loop() {
     robot.update();
 
     if (robot.requestAction()) {
-        digitalWrite(LED_PIN, HIGH);       // autorisé : on agit
+        digitalWrite(LED_PIN, HIGH);
     } else {
-        digitalWrite(LED_PIN, LOW);        // pas autorisé : on s'arrête
+        digitalWrite(LED_PIN, LOW);
     }
 }

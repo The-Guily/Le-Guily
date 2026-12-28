@@ -1,12 +1,9 @@
-/* Socle commun aux onglets : demandes au programme Python, flux d'événements,
-   liaisons, fenêtres de choix et messages. */
 'use strict';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fr = (v, d = 1) => (v == null ? '—' : v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
-/* ---------- Demandes à Python ---------- */
 async function api(path, body) {
   const opts = body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-LeGuily': '1' }, body: JSON.stringify(body),
@@ -18,7 +15,6 @@ async function api(path, body) {
   return data;
 }
 
-/* ---------- Messages en bas à droite ---------- */
 function toast(text, kind = '', action = null) {
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
@@ -32,7 +28,6 @@ function toast(text, kind = '', action = null) {
   $('toasts').append(el);
   setTimeout(() => el.remove(), kind === 'err' ? 9000 : 6000);
 }
-/* lance une action et montre son erreur, s'il y en a une */
 async function attempt(run) {
   try { return await run(); } catch (e) { toast(e.message, 'err'); return null; }
 }
@@ -41,7 +36,6 @@ async function exportFile(body, path = '/api/export') {
   if (r) toast('Enregistré : ' + r.path, '', { label: 'Ouvrir le dossier', run: () => attempt(() => api('/api/exports/open', {})) });
 }
 
-/* ---------- Fenêtre de choix : renvoie la valeur choisie, ou null ---------- */
 function ask(title, text, choices) {
   const d = $('dialog');
   d.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="choices"></div><div class="row"><button class="btn" value="">Annuler</button></div>`;
@@ -60,11 +54,10 @@ function ask(title, text, choices) {
   });
 }
 
-/* ---------- Onglets ---------- */
 let tab = 'direct';
-const onTab = {};   /* fonctions à lancer à l'ouverture d'un onglet */
+const onTab = {};
 function openTab(name) {
-  if (name !== 'direct') releaseKeys();   /* on ne laisse pas une touche de pilotage enfoncée */
+  if (name !== 'direct') releaseKeys();
   tab = name;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   for (const n of ['direct', 'essais', 'comparer', 'logs']) $('tab-' + n).hidden = n !== name;
@@ -72,7 +65,6 @@ function openTab(name) {
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { openTab(b.dataset.tab); b.blur(); }; });
 
-/* ---------- Liaisons ---------- */
 const links = { ble: { state: 'off', name: '' }, usb: { state: 'off', name: '' } };
 const LINK_LABEL = { off: '', connecting: ' : connexion…', waiting: ' : en attente', on: ' : connecté' };
 
@@ -111,7 +103,6 @@ $('btnBle').onclick = () => attempt(async () => {
   if (robot) await api('/api/ble/connect', robot);
 });
 
-/* ---------- Flux d'événements envoyé par Python ---------- */
 const handlers = {
   link: (e) => setLink(e.link, e.state, e.name),
   frame: (e) => {
@@ -120,7 +111,6 @@ const handlers = {
   },
   log: (e) => {
     addLog(e.entry);
-    /* le journal de l'onglet Direct montre aussi ce que fait Python */
     if (e.entry.origin === 'appli' && e.entry.module !== 'interface')
       show({ err: 'err', wrn: 'warn' }[e.entry.level] || 'info', `${{ usb: 'USB', ble: 'Bluetooth' }[e.entry.module] || e.entry.module} : ${e.entry.message}`);
   },

@@ -22,7 +22,7 @@ static int led_init(void) {
         return -ENODEV;
     }
 
-    return gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE); // sortie, allumée tout de suite
+    return gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
 }
 
 LEGUILY_DRIVER_DEFINE(led, led_init, NULL);

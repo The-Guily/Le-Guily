@@ -9,14 +9,14 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-#ifndef LEGUILY_FRAME_H /* protection contre la double inclusion */
+#ifndef LEGUILY_FRAME_H
 #define LEGUILY_FRAME_H
 
 #include "leguily_protocol.h"
 #include <stdint.h>
 #include <stdbool.h>
 
-#ifdef __cplusplus /* vrai seulement quand un compilateur C++ lit ce fichier */
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -68,4 +68,4 @@ uint8_t leguily_build_frame(uint8_t id_module, leguily_type_message_t type_messa
 }
 #endif
 
-#endif /* LEGUILY_FRAME_H */
+#endif

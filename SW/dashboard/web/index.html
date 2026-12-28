@@ -40,11 +40,9 @@
     <button data-tab="logs">Logs<span class="count bad" id="nErrors" hidden>0</span></button>
   </nav>
 
-  <!-- ============================ Direct ============================ -->
   <main id="tab-direct">
   <div class="grid">
 
-    <!-- ======================= Vue du robot ======================= -->
     <section class="card span-8 robot-card">
       <h2>Le robot en direct <span class="sub" id="robotSub"></span>
         <span class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="side">Côté</button></span></h2>
@@ -134,7 +132,6 @@
       </div>
     </section>
 
-    <!-- ======================= Pilotage (à côté du robot) ======================= -->
     <section class="card span-4 pilot">
       <h2>Pilotage <span class="sub">clavier ou souris</span></h2>
       <div class="pilot-top">
@@ -160,7 +157,6 @@
       <p class="hint" style="margin:0">Pilote avec <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, sans défiler : le robot reste visible pendant que tu pilotes.</p>
     </section>
 
-    <!-- ======================= Batterie + état ======================= -->
     <div class="span-4 stack">
       <section class="card">
         <h2>Batterie <span class="sub" id="cellsLabel">3S LiPo</span></h2>
@@ -189,7 +185,6 @@
       </section>
     </div>
 
-    <!-- ======================= Trajectoire ======================= -->
     <section class="card span-8">
       <h2>Trajectoire <span class="sub">vue de dessus, estimée par les roues</span></h2>
       <div class="map-wrap" id="mapWrap">
@@ -203,7 +198,6 @@
       <p class="hint" style="margin:8px 0 0">Quadrillage : <span id="gridLbl">50 cm</span> · le point bleu clair marque le départ.</p>
     </section>
 
-    <!-- ======================= Tuiles ======================= -->
     <section class="span-12 tiles">
       <div class="tile"><div class="label">Vitesse</div><div class="v num" id="tSpeed">--<small>m/s</small></div><div class="h">moyenne des deux roues</div></div>
       <div class="tile"><div class="label">Distance</div><div class="v num" id="tDist">0.00<small>m</small></div><div class="h">parcourue (odométrie)</div></div>
@@ -215,7 +209,6 @@
       <div class="tile"><div class="label">Connecté depuis</div><div class="v num" id="tUp">--</div><div class="h" id="tUpH">—</div></div>
     </section>
 
-    <!-- ======================= Graphiques ======================= -->
     <section class="card span-12">
       <h2>Inclinaison <span class="sub">10 dernières secondes · degrés</span></h2>
       <div class="legend">
@@ -243,7 +236,6 @@
       <div class="chart-wrap"><canvas id="chSpeed"></canvas><div class="tip"></div></div>
     </section>
 
-    <!-- ======================= Trame + journal ======================= -->
     <section class="card span-6">
       <h2>Dernière trame reçue <span class="sub" id="frameLen">—</span></h2>
       <div class="hex" id="hex"><span>aucune</span></div>
@@ -260,7 +252,6 @@
       <ul class="log" id="log"></ul>
     </section>
 
-    <!-- ======================= Réglages + protocole ======================= -->
     <details class="card span-12">
       <summary>Réglages et protocole</summary>
       <div class="settings">
@@ -314,7 +305,6 @@
 
   </main>
 
-  <!-- ============================ Essais ============================ -->
   <main id="tab-essais" hidden>
     <div class="toolbar">
       <button class="btn primary" id="btnDump">Récupérer l'essai du robot</button>
@@ -337,7 +327,6 @@
     </div>
   </main>
 
-  <!-- ============================ Comparer ============================ -->
   <main id="tab-comparer" hidden>
     <div class="detail">
       <section class="card" id="cmpCard"></section>
@@ -354,7 +343,6 @@
     </div>
   </main>
 
-  <!-- ============================ Logs ============================ -->
   <main id="tab-logs" hidden>
     <section class="card">
       <div class="toolbar">

@@ -9,14 +9,14 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-#ifndef LEGUILY_PAYLOAD_H /* protection contre la double inclusion */
+#ifndef LEGUILY_PAYLOAD_H
 #define LEGUILY_PAYLOAD_H
 
 #include "leguily_protocol.h"
 #include <stdint.h>
 #include <stdbool.h>
 
-#ifdef __cplusplus /* vrai seulement quand un compilateur C++ lit ce fichier */
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -29,4 +29,4 @@ float leguily_get_float(const uint8_t *payload);
 }
 #endif
 
-#endif /* LEGUILY_PAYLOAD_H */
+#endif

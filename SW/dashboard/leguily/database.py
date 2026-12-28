@@ -85,7 +85,7 @@ def fingerprint(trial):
 class Database:
     def __init__(self, path):
         self.path = path
-        self.lock = threading.RLock()  # plusieurs threads utilisent la même connexion
+        self.lock = threading.RLock()
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -102,7 +102,6 @@ class Database:
         with self.lock:
             self.db.commit()
 
-    # ------------------------------------------------------------- sessions
     def start_session(self, link, name):
         with self.lock:
             cur = self.db.execute(
@@ -115,7 +114,6 @@ class Database:
             self.db.execute("UPDATE sessions SET ended_at = ? WHERE id = ?", (time.time(), session_id))
             self.db.commit()
 
-    # --------------------------------------------------------------- essais
     def find_trial(self, trial):
         with self.lock:
             row = self.db.execute(
@@ -167,7 +165,7 @@ class Database:
     def update_trial(self, trial_id, **values):
         allowed = {k: str(v) for k, v in values.items() if k in ("label", "notes", "tags")}
         with self.lock:
-            for key, value in allowed.items():  # key vient de la liste ci-dessus, jamais de l'extérieur
+            for key, value in allowed.items():
                 self.db.execute(f"UPDATE trials SET {key} = ? WHERE id = ?", (value, trial_id))
             self.db.commit()
 
@@ -175,7 +173,6 @@ class Database:
         with self.lock, self.db:
             self.db.execute("DELETE FROM trials WHERE id = ?", (trial_id,))
 
-    # ----------------------------------------------------------------- logs
     def add_log(self, origin, level, module, message, uptime_ms=None, session_id=None):
         at = time.time()
         with self.lock:
@@ -206,7 +203,6 @@ class Database:
                 " ORDER BY id", (trial["session_id"], trial["created_at"], t["a"] - 2000, t["b"] + 5000)).fetchall()
         return [dict(r) for r in rows]
 
-    # ----------------------------------------------------------- télémétrie
     def add_telemetry(self, session_id, frame):
         cols = ", ".join(TELEMETRY_FIELDS)
         marks = ", ".join("?" * len(TELEMETRY_FIELDS))
@@ -215,7 +211,6 @@ class Database:
                 f"INSERT INTO telemetry(session_id, at, {cols}) VALUES (?, ?, {marks})",
                 (session_id, time.time(), *(frame.get(f) for f in TELEMETRY_FIELDS)))
 
-    # ----------------------------------------------------------- sauvegarde
     def backup(self, path):
         with self.lock:
             self.db.commit()

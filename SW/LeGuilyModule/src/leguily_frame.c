@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Construction et vérification des trames du protocole LeGuily-Module
+ *
+ * partagé entre la passerelle ESP32 (librairie Arduino) et la base STM32 (Zephyr).
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "leguily_protocol.h"
 #include "leguily_frame.h"
 

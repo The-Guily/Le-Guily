@@ -35,7 +35,7 @@ static void imu_isr(struct k_timer *timer) {
     k_sem_give(&imu_ready);
 }
 
-K_TIMER_DEFINE(control_timer, imu_isr, NULL); // Simulation interuption IMU
+K_TIMER_DEFINE(control_timer, imu_isr, NULL);
 
 static void thread_control(void *p1, void *p2, void *p3) {
 
@@ -146,7 +146,6 @@ static void thread_control(void *p1, void *p2, void *p3) {
             }
         }
 
-        // départ : PID remis à zéro, l'angle filtré est conservé
         if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
             balance_init(&balance, balance.filter.angle);
             cmd = 0.0f;
@@ -162,12 +161,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
             if (err != 0) {
 
-                fault = true; // coupure au tour suivant, 5 ms plus tard
+                fault = true;
                 LOG_ERR("motor_set a echoue (%d)", err);
             }
         }
 
-        // boîte noire : pendant l'équilibre, plus le tour où il s'arrête
         if (mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
 
             struct datalog_entry entry = {
@@ -179,7 +177,6 @@ static void thread_control(void *p1, void *p2, void *p3) {
             };
             recorder_add(&entry);
         }
-        // fin de l'équilibre : on garde l'essai s'il a duré assez longtemps
         if (previous == ROBOT_BALANCE && mode != ROBOT_BALANCE && k_uptime_get_32() - start_ms >= DATALOG_MIN_MS) {
             recorder_save(mode);
         }
@@ -200,7 +197,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
             max_us = dt_us;
         }
 
-        if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) { // une fois par seconde
+        if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) {
 
             LOG_DBG("periode : min %u us, max %u us", min_us, max_us);
             min_us = UINT32_MAX;

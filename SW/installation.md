@@ -230,9 +230,8 @@ Les adresses changent selon la version : vérifier le tableau de compatibilité 
 | `make test_pid`, `make test_safety`… | Lancer un seul test (liste complète : `make help`) |
 | `make menuconfig` | Ouvrir le menu de configuration de Zephyr |
 | `make ram_report` / `make rom_report` | Voir l'occupation de la RAM / de la Flash |
-| `make dashboard` | Ouvrir le tableau de bord : direct, essais, comparaison, logs (**Python 3.10 ou plus récent**, sans Docker). Voir [dashboard/README.md](dashboard/README.md) |
+| `make dashboard` | **Contrôler le robot** depuis un PC, avec l'appli Python : direct, essais, comparaison, logs (**Python 3.10 ou plus récent**, sans Docker). Voir [dashboard/README.md](dashboard/README.md) |
 | `make test_dashboard` | Lancer les tests du tableau de bord |
-| `make control_robot` | Ouvrir l'ancien tableau de bord dans le navigateur (**Chrome ou Edge** obligatoire) |
 | `make doc` | Générer la documentation du code avec Doxygen |
 | `make shell` | Ouvrir un terminal dans le conteneur Zephyr |
 | `make down` | Arrêter et supprimer le conteneur Docker |

@@ -52,7 +52,6 @@ def main():
     try:
         if webview:
             webview.create_window("Le-Guily", url, width=1320, height=900, min_size=(900, 600))
-            # la fenêtre retient ses réglages (thème, batterie…) d'une fois sur l'autre
             webview.start(private_mode=False, storage_path=str(args.donnees / "fenetre"))
         else:
             print(f"Tableau de bord : {url} (Ctrl+C pour arrêter)")
@@ -62,7 +61,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        hub.close()  # arrête les moteurs et ferme la base proprement
+        hub.close()
 
 
 if __name__ == "__main__":
