@@ -10,16 +10,64 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-#include "include.h"
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
+#include "driver_init.h"
+#include <zephyr/logging/log.h>
+#include <zephyr/drivers/hwinfo.h>
+
+LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
+
+/** Affiche pourquoi la carte a démarré. */
+static void log_reset_cause(void) {
+
+    uint32_t cause = 0;
+    int err = hwinfo_get_reset_cause(&cause);
+
+    if (err != 0) {
+        LOG_WRN("cause du redemarrage inconnue (%d)", err);
+        return;
+    }
+    hwinfo_clear_reset_cause(); // sinon les causes s'accumulent
+
+    if (cause & RESET_WATCHDOG) {
+        LOG_ERR("redemarrage par le watchdog : la boucle s'est bloquee");
+    } else if (cause & RESET_SOFTWARE) {
+        LOG_INF("redemarrage demande par le programme");
+    } else if (cause & (RESET_BROWNOUT | RESET_POR)) {
+        LOG_INF("mise sous tension, ou tension trop basse");
+    } else if (cause & RESET_PIN) {
+        LOG_INF("redemarrage par la broche reset");
+    } else {
+        LOG_INF("autre cause : 0x%08x", cause);
+    }
+}
 
 int main(void) {
 
-    battery_init(); // batt
-    encoder_init();
-    ble_init();
-    imu_init();
-    printk("main terminé, les threads continuent\n");
+    log_reset_cause();
+
+    STRUCT_SECTION_FOREACH(leguily_driver, drv) {
+
+        int err = drv->init();
+
+        if (err) {
+            LOG_ERR("%s : erreur %d", drv->name, err);
+            continue; // passe au driver suivant
+        }
+        LOG_INF("%s : OK", drv->name);
+
+        if (drv->self_test != NULL) {
+            err = drv->self_test();
+            if (err) {
+
+                LOG_ERR("%s : autotest en erreur (%d)", drv->name, err);
+
+            } else {
+
+                LOG_INF("%s : autotest OK", drv->name);
+            }
+        }
+    }
+    LOG_INF("main termine, les threads continuent");
     return 0;
 }

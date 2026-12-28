@@ -17,7 +17,7 @@ Tout se compile dans un **conteneur Docker** : une petite machine Linux déjà p
 | **Docker Desktop** | Fait tourner le conteneur qui compile le firmware |
 | **git** | Récupère le projet et gère les versions |
 | **make** | Lance les commandes du projet (`make build`, `make flash`…) |
-| **gh** | Connexion à GitHub (le dépôt est privé) |
+| **gh** | Connexion à GitHub, pour envoyer ses modifications (le dépôt est public) |
 | **stlink** | Programme la carte avec une sonde ST-Link (`make flash`) |
 | **dfu-util** | Programme la carte par USB, sans sonde (`make flash_usb`) |
 | **VS Code** | Éditeur de code (conseillé) |
@@ -158,7 +158,7 @@ make build
 - `make init` : **une seule fois**. Démarre le conteneur Docker, puis télécharge Zephyr et ses modules (environ 5 à 15 minutes).
 - `make build` : compile le firmware.
 
-Si tout va bien, `make build` se termine par un tableau `Memory region … Used Size … %age Used` (l'occupation de la mémoire Flash et de la RAM). Le firmware compilé se trouve dans `SW/build/zephyr/` :
+Si tout va bien, `make build` se termine par un tableau `Memory region … Used Size … %age Used` (l'occupation de la mémoire Flash et de la RAM). Le firmware compilé se trouve dans `SW/build/firmware/zephyr/` :
 
 - `zephyr.hex` : utilisé par `make flash` ;
 - `zephyr.bin` : utilisé par `make flash_usb`.
@@ -192,8 +192,8 @@ make flash_usb
 ### Sous Windows
 
 WSL ne voit pas les ports USB : `make flash` et `make flash_usb` ne trouvent pas la carte.
-Programmer la carte depuis Windows avec **STM32CubeProgrammer** (gratuit, site de ST), en ouvrant le fichier `build/zephyr/zephyr.hex`.
-Dans l'explorateur Windows : **Linux → Ubuntu → home → *votre nom* → le-guily-ws → Le-Guily → SW → build → zephyr**.
+Programmer la carte depuis Windows avec **STM32CubeProgrammer** (gratuit, site de ST), en ouvrant le fichier `build/firmware/zephyr/zephyr.hex`.
+Dans l'explorateur Windows : **Linux → Ubuntu → home → *votre nom* → le-guily-ws → Le-Guily → SW → build → firmware → zephyr**.
 
 ---
 
@@ -223,13 +223,17 @@ Les adresses changent selon la version : vérifier le tableau de compatibilité 
 | `make init` | Première installation : télécharge Zephyr et ses modules |
 | `make build` | Compiler le firmware pour la carte |
 | `make rebuild` | Supprimer la compilation précédente et tout recompiler |
-| `make clean` | Supprimer les dossiers de compilation |
+| `make clean` | Supprimer le dossier `build/` : carte et tests |
 | `make flash` | Programmer la carte avec une sonde ST-Link |
 | `make flash_usb` | Programmer la carte par USB (mode DFU) |
-| `make run_test` | Compiler et lancer le firmware dans le simulateur QEMU, sans carte |
+| `make test` | Lancer tous les tests du firmware dans le simulateur QEMU, sans carte |
+| `make test_pid`, `make test_safety`… | Lancer un seul test (liste complète : `make help`) |
 | `make menuconfig` | Ouvrir le menu de configuration de Zephyr |
 | `make ram_report` / `make rom_report` | Voir l'occupation de la RAM / de la Flash |
-| `make control_robot` | Ouvrir le tableau de bord Bluetooth dans le navigateur (**Chrome ou Edge** obligatoire) |
+| `make dashboard` | Ouvrir le tableau de bord : direct, essais, comparaison, logs (**Python 3.10 ou plus récent**, sans Docker). Voir [dashboard/README.md](dashboard/README.md) |
+| `make test_dashboard` | Lancer les tests du tableau de bord |
+| `make control_robot` | Ouvrir l'ancien tableau de bord dans le navigateur (**Chrome ou Edge** obligatoire) |
+| `make doc` | Générer la documentation du code avec Doxygen |
 | `make shell` | Ouvrir un terminal dans le conteneur Zephyr |
 | `make down` | Arrêter et supprimer le conteneur Docker |
 | `make help` | Afficher la liste des commandes |

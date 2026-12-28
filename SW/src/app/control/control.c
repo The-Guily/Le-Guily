@@ -1,8 +1,8 @@
 /**
  * @file
  * @brief  Thread CONTROL
- * 
- * boucle à 200 Hz cadencée par un timer qui simule l'interruption de l'IMU ; 
+ *
+ * boucle à 200 Hz cadencée par un timer qui simule l'interruption de l'IMU ;
  * met à jour l'état des roues et mesure la période réelle.
  *
  * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
@@ -10,33 +10,69 @@
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
 
-
 #include "control.h"
-#include "include.h"
+#include "drivers/watchdog/watchdog.h"
+#include "encoder.h"
 #include "priorities.h"
+#include "imu.h"
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include <stdint.h>
+#include "motor.h"
+#include "balance.h"
+#include "channels.h"
+#include "safety_check.h"
+#include "robot_config.h"
+#include "robot_mode.h"
+#include <zephyr/logging/log.h>
+#include "recorder.h"
+
+LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
-static void imu_isr(struct k_timer *timer){
+static void imu_isr(struct k_timer *timer) {
 
     k_sem_give(&imu_ready);
-
 }
 
 K_TIMER_DEFINE(control_timer, imu_isr, NULL); // Simulation interuption IMU
 
-static void thread_control(void *p1, void *p2, void *p3)
-{
+static void thread_control(void *p1, void *p2, void *p3) {
 
     uint32_t last = k_cycle_get_32();
     uint32_t min_us = UINT32_MAX, max_us = 0, ticks = 0;
 
-   struct wheel_state ws = {0};
+    struct wheel_state ws = {0};
+    struct imu_data imu = {0};
+    balance_t balance;
+    float cmd = 0.0f;
 
-    k_timer_start(&control_timer, K_MSEC(5), K_MSEC(5));
+    robot_mode_t mode = ROBOT_IDLE;
+    bool fault = false;
+
+    uint32_t hold_ms = 0;
+
+    struct battery_state battery = {0};
+
+    bool first_imu = true;
+
+    uint32_t start_ms = 0;
+
+    balance_init(&balance, 0.0f);
+
+    k_timer_start(&control_timer, K_MSEC(CONTROL_PERIOD_MS), K_MSEC(CONTROL_PERIOD_MS));
+
+    int err = motor_take();
+    if (err != 0) {
+        fault = true;
+        LOG_ERR("motor_take() a echoue (%d)", err);
+    }
+
+    err = watchdog_init();
+    if (err != 0) {
+        fault = true;
+        LOG_ERR("watchdog_init a echoue (%d)", err);
+    }
 
     while (1) {
 
@@ -46,20 +82,132 @@ static void thread_control(void *p1, void *p2, void *p3)
         uint32_t dt_us = k_cyc_to_us_floor32(now - last);
         last = now;
 
-        wheel_update(&ws, dt_us / 1e6f);
+        float dt = dt_us / 1e6f;
 
-        if (dt_us < min_us) min_us = dt_us;
-        if (dt_us > max_us) max_us = dt_us;
+        int wheel_err = wheel_update(&ws, dt);
 
-        if (++ticks % 200 == 0) {          // une fois par seconde
+        if (wheel_err != 0 && mode != ROBOT_FAULT) {
+            LOG_ERR("encodeurs : lecture echouee (%d)", wheel_err);
+        }
 
-            printk("periode : min %u us, max %u us\n", min_us, max_us);
+        zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
+
+        struct robot_events ev = {
+
+            .fault = fault || (wheel_err != 0),
+            .battery_low = battery.low,
+        };
+
+        int imu_err = imu_read(&imu);
+
+        if (imu_err == 0) {
+
+            float accel_forward = IMU_SIGN_FORWARD * imu.accel[IMU_AXIS_FORWARD];
+            float accel_vertical = IMU_SIGN_VERTICAL * imu.accel[IMU_AXIS_VERTICAL];
+            float gyro_pitch = IMU_SIGN_PITCH * imu.gyro[IMU_AXIS_PITCH];
+
+            if (first_imu) {
+                float start_angle = angle_from_accel(accel_forward, accel_vertical);
+                balance_init(&balance, start_angle);
+                first_imu = false;
+            }
+
+            cmd = balance_update(&balance, 0, ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
+
+            if (safety_is_fallen(balance.filter.angle)) {
+                ev.fallen = true;
+            }
+            ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch) && !recorder_is_busy();
+        } else {
+
+            ev.fault = true;
+
+            if (mode != ROBOT_FAULT) {
+                LOG_ERR("IMU : lecture echouee (%d)", imu_err);
+            }
+        }
+
+        robot_mode_t previous = mode;
+        mode = robot_mode_next(mode, &ev);
+
+        if (mode != previous) {
+
+            if (mode == ROBOT_FALLEN || mode == ROBOT_LOW_BATTERY) {
+
+                LOG_WRN("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+            } else if (mode == ROBOT_FAULT) {
+
+                LOG_ERR("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+            } else {
+
+                LOG_INF("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+            }
+        }
+
+        // départ : PID remis à zéro, l'angle filtré est conservé
+        if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
+            balance_init(&balance, balance.filter.angle);
+            cmd = 0.0f;
+            start_ms = k_uptime_get_32();
+        }
+
+        if (mode != ROBOT_BALANCE) {
+            cmd = 0.0f;
+            motor_stop();
+        } else if (MOTORS_ENABLED) {
+
+            err = motor_set(cmd, cmd);
+
+            if (err != 0) {
+
+                fault = true; // coupure au tour suivant, 5 ms plus tard
+                LOG_ERR("motor_set a echoue (%d)", err);
+            }
+        }
+
+        // boîte noire : pendant l'équilibre, plus le tour où il s'arrête
+        if (mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
+
+            struct datalog_entry entry = {
+                .time_ms = k_uptime_get_32(),
+                .angle = balance.filter.angle,
+                .target_angle = balance.pid.target_angle,
+                .speed = ws.speed_wheel,
+                .cmd = cmd,
+            };
+            recorder_add(&entry);
+        }
+        // fin de l'équilibre : on garde l'essai s'il a duré assez longtemps
+        if (previous == ROBOT_BALANCE && mode != ROBOT_BALANCE && k_uptime_get_32() - start_ms >= DATALOG_MIN_MS) {
+            recorder_save(mode);
+        }
+
+        struct robot_state state = {
+            .angle = balance.filter.angle,
+            .speed = ws.speed_wheel,
+            .cmd = cmd,
+            .mode = mode,
+        };
+
+        zbus_chan_pub(&robot_state_chan, &state, K_NO_WAIT);
+
+        if (dt_us < min_us) {
+            min_us = dt_us;
+        }
+        if (dt_us > max_us) {
+            max_us = dt_us;
+        }
+
+        if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) { // une fois par seconde
+
+            LOG_DBG("periode : min %u us, max %u us", min_us, max_us);
             min_us = UINT32_MAX;
             max_us = 0;
         }
+        watchdog_feed();
     }
 }
 
-K_THREAD_DEFINE(thread_control_id, STACK_SIZE, thread_control, NULL, NULL, NULL,
-                PRIORITY_CONTROL, 0, 0);
-
+K_THREAD_DEFINE(thread_control_id, STACK_SIZE, thread_control, NULL, NULL, NULL, PRIORITY_CONTROL, 0, 0);

@@ -10,7 +10,7 @@
     },
     { "label": "make rebuild",  "type": "shell", "command": "make rebuild",  "group": "build", "problemMatcher": ["$gcc"] },
     { "label": "make flash",    "type": "shell", "command": "make flash",    "problemMatcher": [] },
-    { "label": "make run_test", "type": "shell", "command": "make run_test", "problemMatcher": ["$gcc"] },
+    { "label": "make test_pid", "type": "shell", "command": "make test_pid", "problemMatcher": ["$gcc"] },
     { "label": "make menuconfig", "type": "shell", "command": "make menuconfig", "problemMatcher": [] }
   ]
 }

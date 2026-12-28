@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le-Guily</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="16" y="6" width="16" height="12" rx="4" fill="var(--robot-head)"/>
+        <circle cx="21" cy="12" r="2" fill="var(--robot-eye)"/><circle cx="27" cy="12" r="2" fill="var(--robot-eye)"/>
+        <rect x="18" y="17" width="12" height="20" rx="4" fill="var(--accent)"/>
+        <circle cx="24" cy="38" r="8" fill="var(--tire)"/><circle cx="24" cy="38" r="3" fill="var(--rim)"/>
+      </svg>
+      <div>
+        <h1>Le-Guily</h1>
+        <p>Tableau de bord du robot auto-équilibré</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnBle" title="Direct et pilotage"><span class="pill-dot"></span><span>Bluetooth</span></button>
+      <button class="btn" id="btnUsb" title="Logs et récupération des essais"><span class="pill-dot"></span><span>Câble USB</span></button>
+      <button class="btn" id="btnDemo">Mode démo</button>
+      <button class="btn icon ghost" id="btnTheme" title="Changer de thème" aria-label="Changer de thème">◐</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="direct" class="on">Direct</button>
+    <button data-tab="essais">Essais<span class="count" id="nTrials">0</span></button>
+    <button data-tab="comparer">Comparer<span class="count" id="nCompare">0</span></button>
+    <button data-tab="logs">Logs<span class="count bad" id="nErrors" hidden>0</span></button>
+  </nav>
+
+  <!-- ============================ Direct ============================ -->
+  <main id="tab-direct">
+  <div class="grid">
+
+    <!-- ======================= Vue du robot ======================= -->
+    <section class="card span-8 robot-card">
+      <h2>Le robot en direct <span class="sub" id="robotSub"></span>
+        <span class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="side">Côté</button></span></h2>
+      <div class="robot-stage">
+        <div class="robot-readout">
+          <div>
+            <div class="label">Inclinaison</div>
+            <div class="big num" id="angleBig">--<small>°</small></div>
+          </div>
+          <div>
+            <div class="label">Vitesse angulaire</div>
+            <div class="big num" style="font-size:28px" id="gyroBig">--<small>°/s</small></div>
+          </div>
+          <div>
+            <div class="label">Vitesse</div>
+            <div class="big num" style="font-size:28px" id="speedBig">--<small>m/s</small></div>
+          </div>
+        </div>
+        <div class="view3d" id="view3d" hidden>
+          <div class="hint3d">
+            <span>Glisse pour tourner · molette pour zoomer</span>
+            <button class="btn" id="camFollow" style="padding:4px 10px;font-size:12px">Caméra : suit le robot</button>
+            <button class="btn" id="armToggle" style="padding:4px 10px;font-size:12px">Bras : replié</button>
+          </div>
+        </div>
+        <svg id="robotSvg" viewBox="0 0 480 300" role="img" aria-label="Représentation du robot en temps réel">
+          <g id="groundTicks"></g>
+          <line class="ground-line" x1="0" y1="262" x2="480" y2="262"/>
+          <g id="robotGroup">
+          <g id="dust">
+            <line class="dust" x1="196" y1="246" x2="150" y2="246"/>
+            <line class="dust" x1="190" y1="254" x2="132" y2="254"/>
+            <line class="dust" x1="200" y1="238" x2="168" y2="238"/>
+          </g>
+          <text class="turn-icon" id="turnIcon" x="240" y="34" text-anchor="middle"></text>
+          <ellipse class="shadow" cx="240" cy="265" rx="58" ry="6"/>
+          <line class="ref" x1="240" y1="230" x2="240" y2="40"/>
+          <line class="setpoint" id="setpointLine" x1="240" y1="230" x2="240" y2="60"/>
+          <path class="arc" id="angleArc" d=""/>
+          <text class="arc-label" id="arcLabel" x="250" y="100"></text>
+          <g id="robotBody">
+            <rect class="chassis" x="212" y="96" width="56" height="148" rx="14"/>
+            <rect class="board" x="220" y="128" width="40" height="44" rx="6"/>
+            <rect class="chip" x="233" y="141" width="14" height="14" rx="2"/>
+            <circle id="led" cx="226" cy="134" r="3.5" fill="var(--muted)"/>
+            <rect class="pack" x="220" y="182" width="40" height="22" rx="4"/>
+            <rect id="packFill" x="222" y="184" width="0" height="18" rx="2" fill="var(--good)"/>
+            <rect x="260" y="188" width="3" height="10" rx="1" fill="var(--robot-stroke)"/>
+            <rect class="head" x="204" y="54" width="72" height="46" rx="13"/>
+            <g id="eyesOpen">
+              <ellipse class="eye" id="eyeL" cx="228" cy="77" rx="6.5" ry="9"/>
+              <ellipse class="eye" id="eyeR" cx="252" cy="77" rx="6.5" ry="9"/>
+            </g>
+            <g id="eyesClosed" style="display:none">
+              <path class="eye-line" d="M221 79 q7 5 14 0"/>
+              <path class="eye-line" d="M245 79 q7 5 14 0"/>
+            </g>
+            <g id="eyesX" style="display:none">
+              <path class="eye-x" d="M222 71 l12 12 M234 71 l-12 12"/>
+              <path class="eye-x" d="M246 71 l12 12 M258 71 l-12 12"/>
+            </g>
+          </g>
+          <g id="wheel" transform="translate(240 230)">
+            <circle class="tire" r="32"/>
+            <circle class="rim" r="22"/>
+            <g id="spokes">
+              <line class="spoke" x1="0" y1="-19" x2="0" y2="19"/>
+              <line class="spoke" x1="-16.5" y1="-9.5" x2="16.5" y2="9.5"/>
+              <line class="spoke" x1="-16.5" y1="9.5" x2="16.5" y2="-9.5"/>
+            </g>
+            <circle class="hub" r="6"/>
+          </g>
+          </g>
+          <g id="zzz">
+            <text class="zzz" x="290" y="58" font-size="16">z</text>
+            <text class="zzz" x="302" y="42" font-size="20">z</text>
+            <text class="zzz" x="318" y="24" font-size="24">Z</text>
+          </g>
+        </svg>
+        <div class="sleep-msg" id="sleepMsg">Le robot dort… Clique sur <b>Bluetooth</b> ou essaie le <b>mode démo</b>.</div>
+      </div>
+      <div class="robot-foot">
+        <span>Consigne <b class="num" id="spVal">--</b></span>
+        <span>Min <b class="num" id="angMin">--</b></span>
+        <span>Max <b class="num" id="angMax">--</b></span>
+        <span>Moteurs G / D <b class="num" id="motVal">--</b></span>
+      </div>
+    </section>
+
+    <!-- ======================= Pilotage (à côté du robot) ======================= -->
+    <section class="card span-4 pilot">
+      <h2>Pilotage <span class="sub">clavier ou souris</span></h2>
+      <div class="pilot-top">
+        <div class="dpad" id="dpad">
+          <div class="key k-up" data-k="up" title="Avancer (↑ ou Z)">▲</div>
+          <div class="key k-left" data-k="left" title="Tourner à gauche (← ou Q)">◀</div>
+          <div class="key stop k-stop" id="keyStop" title="Arrêt (Espace)">STOP</div>
+          <div class="key k-right" data-k="right" title="Tourner à droite (→ ou D)">▶</div>
+          <div class="key k-down" data-k="down" title="Reculer (↓ ou S)">▼</div>
+        </div>
+        <div class="joy" aria-hidden="true"><span id="joyDot"></span></div>
+      </div>
+      <div class="cmd-line">
+        <div class="num">Avance <b id="cmdFwd">0</b> % · Virage <b id="cmdTurn">0</b> %</div>
+        <div class="mono" id="cmdHex">—</div>
+      </div>
+      <label class="slider">
+        <span class="label">Vitesse max : <span id="maxLbl" class="num">50</span> %</span>
+        <input type="range" id="maxSpeed" min="10" max="100" step="5" value="50">
+      </label>
+      <label class="switch"><input type="checkbox" id="balance" checked> Équilibre actif <span class="hint">(<kbd>B</kbd>)</span></label>
+      <button class="estop" id="btnStop">ARRÊT D'URGENCE <span style="opacity:.8;font-weight:600">(Espace)</span></button>
+      <p class="hint" style="margin:0">Pilote avec <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, sans défiler : le robot reste visible pendant que tu pilotes.</p>
+    </section>
+
+    <!-- ======================= Batterie + état ======================= -->
+    <div class="span-4 stack">
+      <section class="card">
+        <h2>Batterie <span class="sub" id="cellsLabel">3S LiPo</span></h2>
+        <div class="batt-top">
+          <div class="big num" id="battV">--<small>V</small></div>
+          <div class="num" style="font-size:22px;font-weight:700;color:var(--ink-2)" id="battPct">--%</div>
+        </div>
+        <div class="gauge"><div id="battGauge"></div></div>
+        <span class="status" id="battStatus" data-s=""><i>–</i><span>En attente de données</span></span>
+        <div class="kv">
+          <span>Minimum de la session</span><b class="num" id="battMin">--</b>
+          <span>Tension par cellule</span><b class="num" id="battCell">--</b>
+          <span>Tendance</span><b class="num" id="battTrend">--</b>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>État du robot</h2>
+        <div class="state-big">
+          <div class="state-icon" id="stateIcon" data-s="">…</div>
+          <div>
+            <div class="state-name" id="stateName">Inconnu</div>
+            <div class="state-hint" id="stateHint">Aucune donnée reçue</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================= Trajectoire ======================= -->
+    <section class="card span-8">
+      <h2>Trajectoire <span class="sub">vue de dessus, estimée par les roues</span></h2>
+      <div class="map-wrap" id="mapWrap">
+        <canvas id="map"></canvas>
+        <div class="map-tools">
+          <button class="btn" id="zoomOut" aria-label="Dézoomer">−</button>
+          <button class="btn" id="zoomIn" aria-label="Zoomer">+</button>
+          <button class="btn" id="mapReset">Réinitialiser</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Quadrillage : <span id="gridLbl">50 cm</span> · le point bleu clair marque le départ.</p>
+    </section>
+
+    <!-- ======================= Tuiles ======================= -->
+    <section class="span-12 tiles">
+      <div class="tile"><div class="label">Vitesse</div><div class="v num" id="tSpeed">--<small>m/s</small></div><div class="h">moyenne des deux roues</div></div>
+      <div class="tile"><div class="label">Distance</div><div class="v num" id="tDist">0.00<small>m</small></div><div class="h">parcourue (odométrie)</div></div>
+      <div class="tile"><div class="label">Cap</div><div class="v num"><span id="tHead">0</span><small>°</small><svg class="compass" id="compass" viewBox="0 0 20 20"><path d="M10 2 L14 16 L10 13 L6 16 Z" fill="var(--accent)"/></svg></div><div class="h">depuis la connexion</div></div>
+      <div class="tile"><div class="label">Rotation</div><div class="v num" id="tYaw">--<small>°/s</small></div><div class="h">vitesse de virage</div></div>
+      <div class="tile"><div class="label">Télémétrie</div><div class="v num" id="tHz">--<small>Hz</small></div><div class="h">trames reçues / seconde</div></div>
+      <div class="tile"><div class="label">Trames perdues</div><div class="v num" id="tLost">--<small>%</small></div><div class="h" id="tLostH">sur 0 reçues</div></div>
+      <div class="tile"><div class="label">Boucle de contrôle</div><div class="v num" id="tLoop">--<small>µs</small></div><div class="h">durée d'exécution</div></div>
+      <div class="tile"><div class="label">Connecté depuis</div><div class="v num" id="tUp">--</div><div class="h" id="tUpH">—</div></div>
+    </section>
+
+    <!-- ======================= Graphiques ======================= -->
+    <section class="card span-12">
+      <h2>Inclinaison <span class="sub">10 dernières secondes · degrés</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Angle mesuré</span>
+        <span style="color:var(--s2)"><i class="sw dash"></i><span style="color:var(--ink-2)">Consigne</span></span>
+      </div>
+      <div class="chart-wrap tall"><canvas id="chAngle"></canvas><div class="tip"></div></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Commande moteurs <span class="sub">% de la puissance</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Gauche</span>
+        <span><i class="sw" style="background:var(--s2)"></i>Droite</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chMotor"></canvas><div class="tip"></div></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Vitesse des roues <span class="sub">m/s</span></h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s1)"></i>Gauche</span>
+        <span><i class="sw" style="background:var(--s2)"></i>Droite</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chSpeed"></canvas><div class="tip"></div></div>
+    </section>
+
+    <!-- ======================= Trame + journal ======================= -->
+    <section class="card span-6">
+      <h2>Dernière trame reçue <span class="sub" id="frameLen">—</span></h2>
+      <div class="hex" id="hex"><span>aucune</span></div>
+      <div class="tablescroll">
+        <table>
+          <thead><tr><th>Champ</th><th class="r">Brut</th><th class="r">Valeur</th></tr></thead>
+          <tbody id="frameTable"><tr><td colspan="3" style="color:var(--muted)">En attente de données…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Journal <span class="sub"><button class="btn ghost" id="logClear" style="padding:2px 10px;font-size:12px">Effacer</button></span></h2>
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <!-- ======================= Réglages + protocole ======================= -->
+    <details class="card span-12">
+      <summary>Réglages et protocole</summary>
+      <div class="settings">
+        <label>Batterie (éléments LiPo en série)
+          <select id="setCells"><option value="1">1S (3,7 V)</option><option value="2">2S (7,4 V)</option><option value="3">3S (11,1 V)</option><option value="4">4S (14,8 V)</option></select>
+        </label>
+        <label>Diamètre des roues (mm)
+          <input type="number" id="setWheel" min="10" max="300" step="1">
+        </label>
+        <label>Entraxe des roues (mm)
+          <input type="number" id="setBase" min="20" max="600" step="1">
+        </label>
+      </div>
+      <div class="proto">
+        <p class="hint">Service <code>4c470001-0000-1000-8000-00805f9b34fb</code> · nom annoncé commençant par <code>Le_Guily</code>. Toutes les valeurs sont en <b>little-endian</b>.</p>
+
+        <h3>Télémétrie : notification sur <code>…0002</code> (20 octets)</h3>
+        <div class="tablescroll"><table>
+          <thead><tr><th>Octets</th><th>Type</th><th>Champ</th><th>Unité</th></tr></thead>
+          <tbody>
+            <tr><td>0-1</td><td>int16</td><td>Angle d'inclinaison</td><td>0,01 °</td></tr>
+            <tr><td>2-3</td><td>int16</td><td>Vitesse angulaire (gyro)</td><td>0,1 °/s</td></tr>
+            <tr><td>4-5</td><td>int16</td><td>Consigne d'angle</td><td>0,01 °</td></tr>
+            <tr><td>6-7</td><td>int16</td><td>Vitesse roue gauche</td><td>mm/s</td></tr>
+            <tr><td>8-9</td><td>int16</td><td>Vitesse roue droite</td><td>mm/s</td></tr>
+            <tr><td>10-11</td><td>int16</td><td>Commande moteur gauche</td><td>‰ (−1000 à 1000)</td></tr>
+            <tr><td>12-13</td><td>int16</td><td>Commande moteur droit</td><td>‰ (−1000 à 1000)</td></tr>
+            <tr><td>14-15</td><td>uint16</td><td>Tension batterie</td><td>mV</td></tr>
+            <tr><td>16</td><td>uint8</td><td>État : 0 repos, 1 équilibre, 2 chute, 3 défaut, 4 batterie faible</td><td>—</td></tr>
+            <tr><td>17</td><td>uint8</td><td>Compteur de trame (0-255, +1 à chaque envoi)</td><td>—</td></tr>
+            <tr><td>18-19</td><td>uint16</td><td>Durée de la boucle de contrôle</td><td>µs</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">20 octets = taille maximale d'une notification sans négociation de MTU. Une trame de 4 octets (<code>int32</code> mV) est aussi acceptée : seule la batterie est alors affichée.</p>
+
+        <h3>Commandes : écriture sur <code>…0003</code></h3>
+        <div class="tablescroll"><table>
+          <thead><tr><th>Octet 0</th><th>Suite</th><th>Signification</th></tr></thead>
+          <tbody>
+            <tr><td><code>0x01</code></td><td>int8 avance (−100 à 100), int8 virage (−100 à 100)</td><td>Pilotage, renvoyé toutes les 150 ms tant qu'une touche est enfoncée</td></tr>
+            <tr><td><code>0x02</code></td><td>—</td><td>Arrêt d'urgence</td></tr>
+            <tr><td><code>0x03</code></td><td>uint8 : 1 = activé, 0 = désactivé</td><td>Équilibre actif ou non</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Câble USB : logs et datalog</h3>
+        <p class="hint">Le robot envoie ses logs Zephyr en continu. La lettre <code>d</code> lui demande l'essai gardé en flash : il répond par du CSV, entre les repères <code>#DATALOG_BEGIN</code> et <code>#DATALOG_END</code> (<code>#DATALOG_EMPTY</code> s'il n'a rien).</p>
+        <p class="hint">Conseil sécurité : côté robot, si aucune commande <code>0x01</code> n'arrive pendant 500 ms, remettre avance et virage à 0.</p>
+      </div>
+    </details>
+  </div>
+
+  </main>
+
+  <!-- ============================ Essais ============================ -->
+  <main id="tab-essais" hidden>
+    <div class="toolbar">
+      <button class="btn primary" id="btnDump">Récupérer l'essai du robot</button>
+      <button class="btn" id="btnImport">Importer un fichier</button>
+      <button class="btn" id="btnSim">Essai simulé</button>
+      <span class="grow"></span>
+      <button class="btn ghost" id="btnExports">Ouvrir les exports</button>
+      <button class="btn ghost" id="btnBackup">Sauvegarder la base</button>
+      <input type="file" id="fileImport" accept=".csv,.txt,.log,.0" hidden>
+    </div>
+    <div class="progress" id="dump" hidden><span id="dumpText"></span><div class="bar"><div id="dumpBar"></div></div>
+      <button class="btn small" id="dumpRetry" hidden>Recommencer</button><button class="btn small" id="dumpKeep" hidden>Garder quand même</button></div>
+    <div class="trials">
+      <section class="card">
+        <input class="field" id="trialSearch" type="search" placeholder="Chercher un nom, une étiquette, une note" style="width:100%;margin-bottom:10px">
+        <ul class="trial-list" id="trialList"></ul>
+        <p class="hint" style="margin:10px 0 0">Coche jusqu'à 6 essais pour les comparer.</p>
+      </section>
+      <div class="detail" id="detail"></div>
+    </div>
+  </main>
+
+  <!-- ============================ Comparer ============================ -->
+  <main id="tab-comparer" hidden>
+    <div class="detail">
+      <section class="card" id="cmpCard"></section>
+      <section class="card">
+        <h2>Tous les essais <span class="sub">un point par essai, clique pour l'ouvrir</span></h2>
+        <div class="toolbar">
+          <label class="hint">Horizontal <select class="field" id="scX"></select></label>
+          <label class="hint">Vertical <select class="field" id="scY"></select></label>
+          <label class="hint"><input type="checkbox" id="scDemo" checked> Avec les simulations</label>
+          <span class="grow"></span><button class="btn small" id="scPng">Image</button>
+        </div>
+        <div class="plot" style="height:280px"><canvas id="scatter"></canvas><div class="tip"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================ Logs ============================ -->
+  <main id="tab-logs" hidden>
+    <section class="card">
+      <div class="toolbar">
+        <button class="chip on" data-level="err">Erreurs</button>
+        <button class="chip on" data-level="wrn">Avertissements</button>
+        <button class="chip on" data-level="inf">Infos</button>
+        <button class="chip on" data-level="dbg">Débogage</button>
+        <select class="field" id="logModule"><option value="">Tous les modules</option></select>
+        <select class="field" id="logOrigin"><option value="">Robot et appli</option><option value="robot">Robot</option><option value="appli">Appli</option></select>
+        <input class="field grow" id="logSearch" type="search" placeholder="Chercher dans les messages">
+        <button class="btn small" id="logPause">Pause</button>
+        <button class="btn small" id="logWipe" title="Vide l'affichage, la base garde tout">Vider l'écran</button>
+        <button class="btn small" id="logExport">Exporter</button>
+      </div>
+      <div class="console" id="console"></div>
+      <p class="hint" id="logInfo" style="margin:10px 0 0"></p>
+    </section>
+  </main>
+
+  <footer>Le-Guily · CESI A4 · Projet SPI</footer>
+</div>
+<dialog id="dialog"></dialog>
+<div id="toasts" role="status"></div>
+
+<script src="/vendor/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+<script src="/app.js"></script>
+<script src="/live.js"></script>
+<script src="/plots.js"></script>
+<script src="/trials.js"></script>
+<script src="/logs.js"></script>
+<script>start();</script>
+</body>
+</html>

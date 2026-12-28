@@ -8,3 +8,8 @@
  *
  * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
  */
+
+#ifndef CONTROL_H
+#define CONTROL_H
+
+#endif /* CONTROL_H */
