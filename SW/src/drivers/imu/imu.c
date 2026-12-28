@@ -14,16 +14,17 @@
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
-#include <zephyr/sys/printk.h>
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(imu, LOG_LEVEL_INF);
 
 static const struct device *const imu = DEVICE_DT_GET(DT_NODELABEL(imu));
 
 int imu_init(void) {
     if (!device_is_ready(imu)) {
-        printk("IMU: pas prete (cablage SPI / CS ?)\n");
+        LOG_ERR("pas prete : verifier le cablage SPI et CS");
         return -ENODEV;
     }
-    printk("IMU: OK\n");
     return 0;
 }
 

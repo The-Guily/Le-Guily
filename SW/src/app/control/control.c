@@ -16,7 +16,6 @@
 #include "priorities.h"
 #include "imu.h"
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include <stdint.h>
 #include "motor.h"
 #include "balance.h"
@@ -24,6 +23,9 @@
 #include "safety_check.h"
 #include "robot_config.h"
 #include "robot_mode.h"
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
 K_SEM_DEFINE(imu_ready, 0, 1);
 
@@ -57,12 +59,16 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
     k_timer_start(&control_timer, K_MSEC(CONTROL_PERIOD_MS), K_MSEC(CONTROL_PERIOD_MS));
 
-    if (motor_take() != 0) {
+    int err = motor_take();
+    if (err != 0) {
         fault = true;
+        LOG_ERR("motor_take() a echoue (%d)", err);
     }
 
-    if (watchdog_init() != 0) {
+    err = watchdog_init();
+    if (err != 0) {
         fault = true;
+        LOG_ERR("watchdog_init a echoue (%d)", err);
     }
 
     while (1) {
@@ -75,16 +81,23 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         float dt = dt_us / 1e6f;
 
-        wheel_update(&ws, dt);
+        int wheel_err = wheel_update(&ws, dt);
+
+        if (wheel_err != 0 && mode != ROBOT_FAULT) {
+            LOG_ERR("encodeurs : lecture echouee (%d)", wheel_err);
+        }
 
         zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
 
         struct robot_events ev = {
-            .fault = fault,
+
+            .fault = fault || (wheel_err != 0),
             .battery_low = battery.low,
         };
 
-        if (imu_read(&imu) == 0) {
+        int imu_err = imu_read(&imu);
+
+        if (imu_err == 0) {
 
             float accel_forward = IMU_SIGN_FORWARD * imu.accel[IMU_AXIS_FORWARD];
             float accel_vertical = IMU_SIGN_VERTICAL * imu.accel[IMU_AXIS_VERTICAL];
@@ -103,11 +116,32 @@ static void thread_control(void *p1, void *p2, void *p3) {
             }
             ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch);
         } else {
+
             ev.fault = true;
+
+            if (mode != ROBOT_FAULT) {
+                LOG_ERR("IMU : lecture echouee (%d)", imu_err);
+            }
         }
 
         robot_mode_t previous = mode;
         mode = robot_mode_next(mode, &ev);
+
+        if (mode != previous) {
+
+            if (mode == ROBOT_FALLEN || mode == ROBOT_LOW_BATTERY) {
+
+                LOG_WRN("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+            } else if (mode == ROBOT_FAULT) {
+
+                LOG_ERR("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+            } else {
+
+                LOG_INF("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+            }
+        }
 
         // départ : PID remis à zéro, l'angle filtré est conservé
         if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
@@ -120,9 +154,12 @@ static void thread_control(void *p1, void *p2, void *p3) {
             motor_stop();
         } else if (MOTORS_ENABLED) {
 
-            if (motor_set(cmd, cmd) != 0) {
+            err = motor_set(cmd, cmd);
+
+            if (err != 0) {
 
                 fault = true; // coupure au tour suivant, 5 ms plus tard
+                LOG_ERR("motor_set a echoue (%d)", err);
             }
         }
 
@@ -144,7 +181,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) { // une fois par seconde
 
-            printk("periode : min %u us, max %u us\n", min_us, max_us);
+            LOG_DBG("periode : min %u us, max %u us", min_us, max_us);
             min_us = UINT32_MAX;
             max_us = 0;
         }

@@ -13,7 +13,6 @@
 #include "motor.h"
 #include <zephyr/device.h>
 #include <zephyr/drivers/pwm.h>
-#include <zephyr/sys/printk.h>
 #include <zephyr/dt-bindings/pwm/stm32_pwm.h>
 #include "motor_pulse.h"
 #include <zephyr/kernel.h>

@@ -3,6 +3,10 @@
 #include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
+#include <stdbool.h>
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(ext_uart, LOG_LEVEL_INF);
 
 /* Le port série relié à l'ESP32 */
 static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(lpuart1));
@@ -24,9 +28,14 @@ static void uart_isr(const struct device *dev, void *user_data) {
         return;
     }
 
+    static bool overflow; // perte déjà signalée
+
     while (uart_fifo_read(dev, &byte, 1) == 1) {
 
-        k_msgq_put(&rx_queue, &byte, K_NO_WAIT);
+        if (k_msgq_put(&rx_queue, &byte, K_NO_WAIT) != 0 && !overflow) {
+            overflow = true;
+            LOG_WRN("file pleine : octets de l'ESP32 perdus");
+        }
     }
 }
 
