@@ -17,6 +17,7 @@ struct robot_state {
 /** Batterie. Publié par safety uniquement. */
 struct battery_state {
     int32_t voltage_mv; // tension moyenne, 0 = pas encore mesurée
+    bool low;
 };
 
 ZBUS_CHAN_DECLARE(battery_chan);

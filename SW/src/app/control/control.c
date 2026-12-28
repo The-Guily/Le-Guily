@@ -47,6 +47,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
     robot_mode_t mode = ROBOT_IDLE;
     bool fault = false;
 
+    uint32_t hold_ms = 0;
+
+    struct battery_state battery = {0};
+
     bool first_imu = true;
 
     balance_init(&balance, 0.0f);
@@ -73,9 +77,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         wheel_update(&ws, dt);
 
+        zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
+
         struct robot_events ev = {
             .fault = fault,
-            .can_start = (mode == ROBOT_IDLE), // provisoire : maintien d'une seconde à venir
+            .battery_low = battery.low,
         };
 
         if (imu_read(&imu) == 0) {
@@ -95,11 +101,19 @@ static void thread_control(void *p1, void *p2, void *p3) {
             if (safety_is_fallen(balance.filter.angle)) {
                 ev.fallen = true;
             }
+            ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch);
         } else {
             ev.fault = true;
         }
 
+        robot_mode_t previous = mode;
         mode = robot_mode_next(mode, &ev);
+
+        // départ : PID remis à zéro, l'angle filtré est conservé
+        if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
+            balance_init(&balance, balance.filter.angle);
+            cmd = 0.0f;
+        }
 
         if (mode != ROBOT_BALANCE) {
             cmd = 0.0f;
