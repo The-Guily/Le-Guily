@@ -15,7 +15,8 @@
 #include <zephyr/drivers/adc.h>
 #include <errno.h>
 
-#define VOLTAGE_DIVIDER 1U
+#define VBAT_DIV_NUM 127
+#define VBAT_DIV_DEN 27
 
 static const struct adc_dt_spec vbat_adc = ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0);
 
@@ -54,9 +55,16 @@ int battery_read_mv(int32_t *mv) {
         return ret;
     }
 
-    *mv = raw * VOLTAGE_DIVIDER;
+    *mv = raw;
 
-    return adc_raw_to_millivolts_dt(&vbat_adc, mv);
+    ret = adc_raw_to_millivolts_dt(&vbat_adc, mv);
+    if (ret < 0) {
+        return ret;
+    }
+
+    *mv = *mv * VBAT_DIV_NUM / VBAT_DIV_DEN;
+
+    return 0;
 }
 
 LEGUILY_DRIVER_DEFINE(battery, battery_init, NULL);
