@@ -49,6 +49,8 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
     uint32_t hold_ms = 0;
 
+    struct battery_state battery = {0};
+
     bool first_imu = true;
 
     balance_init(&balance, 0.0f);
@@ -75,8 +77,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         wheel_update(&ws, dt);
 
+        zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
+
         struct robot_events ev = {
             .fault = fault,
+            .battery_low = battery.low,
         };
 
         if (imu_read(&imu) == 0) {

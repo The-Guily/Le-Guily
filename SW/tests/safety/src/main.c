@@ -44,3 +44,22 @@ ZTEST(safety_tests, test_maintien_refuse) {
     hold_ms = 1000;
     zassert_false(safety_can_start(&hold_ms, NAN, 0.0f));
 }
+
+// 4 mesures basses : pas encore, la 5e : oui
+ZTEST(safety_tests, test_batterie_vide) {
+    uint32_t low_count = 0;
+
+    for (int i = 0; i < 4; i++) {
+        zassert_false(safety_battery_low(&low_count, 9800));
+    }
+    zassert_true(safety_battery_low(&low_count, 9800));
+}
+
+// une bonne mesure au milieu : on recommence à zéro
+ZTEST(safety_tests, test_batterie_creux) {
+    uint32_t low_count = 4;
+
+    zassert_false(safety_battery_low(&low_count, 11000));
+    zassert_equal(low_count, 0);
+    zassert_false(safety_battery_low(&low_count, 9800));
+}

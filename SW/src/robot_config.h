@@ -16,7 +16,7 @@
 
 /* Sécurité */
 #define MAX_FALL_ANGLE  0.5f /* rad (environ 28,6°), à régler sur le robot */
-#define START_HOLD_MS   1000 /* ms, durée debout et immobile avant de démarrer. PAS ENCORE UTILISÉ */
+#define START_HOLD_MS   1000 /* ms, durée debout et immobile avant de démarrer */
 #define START_MAX_ANGLE 0.1f /* rad (environ 5,7°), angle maximal pour démarrer. PROVISOIRE */
 #define START_MAX_GYRO  0.2f /* rad/s (environ 11°/s), rotation maximale pour démarrer. PROVISOIRE */
 #define CMD_TIMEOUT_MS  500  /* ms sans commande du téléphone avant de l'annuler. PAS ENCORE UTILISÉ */
@@ -51,9 +51,10 @@
 #define VEL_ALPHA      0.2f    /* sans unité : part de la nouvelle mesure dans la vitesse filtrée */
 
 /* Batterie : pont diviseur R24 = 100 kOhm (haut), R25 = 27 kOhm (bas) */
-#define VBAT_DIV_NUM 127   /* R24 + R25 */
-#define VBAT_DIV_DEN 27    /* R25 */
-#define VBAT_WARN_MV 10500 /* mV, batterie faible : prévenir (3,5 V par élément). PAS ENCORE UTILISÉ */
-#define VBAT_STOP_MV 9900  /* mV, batterie vide : arrêter (3,3 V par élément). PAS ENCORE UTILISÉ */
+#define VBAT_DIV_NUM   127   /* R24 + R25 */
+#define VBAT_DIV_DEN   27    /* R25 */
+#define VBAT_WARN_MV   10500 /* mV, batterie faible : prévenir (3,5 V par élément) */
+#define VBAT_STOP_MV   9900  /* mV, batterie vide : arrêter (3,3 V par élément) */
+#define VBAT_LOW_COUNT 5U    /* mesures basses d'affilée avant d'arrêter, soit environ 2,5 s */
 
 #endif /*ROBOT_CONFIG_H*/

@@ -27,3 +27,23 @@ bool safety_can_start(uint32_t *hold_ms, float angle, float gyro) {
 
     return *hold_ms >= START_HOLD_MS;
 }
+
+bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv) {
+
+    if (voltage_mv > VBAT_STOP_MV) {
+
+        *low_count = 0;
+        return false;
+    }
+
+    (*low_count)++;
+
+    if (*low_count < VBAT_LOW_COUNT) {
+
+        return false;
+
+    } else {
+
+        return true;
+    }
+}
