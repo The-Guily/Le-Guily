@@ -354,6 +354,22 @@
 			(embedded_fonts no)
 		)
 	)
+	(no_connect
+		(at 144.78 64.77)
+		(uuid "3b8e1d89-9dcb-429a-846a-179a93b39cfe")
+	)
+	(no_connect
+		(at 144.78 57.15)
+		(uuid "5c673667-6174-4d7c-afe2-06879845c698")
+	)
+	(no_connect
+		(at 144.78 62.23)
+		(uuid "b7126caa-3634-44f2-8e2e-9a640b728458")
+	)
+	(no_connect
+		(at 144.78 59.69)
+		(uuid "d82fff13-0fb5-494d-9707-caf5f0699a0d")
+	)
 	(wire
 		(pts
 			(xy 97.79 83.82) (xy 102.87 83.82)

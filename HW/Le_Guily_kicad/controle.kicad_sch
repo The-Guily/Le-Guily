@@ -685,7 +685,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "389d53e3-4c07-4a7f-9457-77c6d4c2abc1")
-		(property "Reference" "R14"
+		(property "Reference" "R16"
 			(at 144.78 101.6 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -747,7 +747,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef"
-					(reference "R14")
+					(reference "R16")
 					(unit 1)
 				)
 			)

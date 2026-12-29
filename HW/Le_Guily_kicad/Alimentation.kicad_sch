@@ -5,6 +5,129 @@
 	(uuid "34b322bc-04e9-454c-b924-be946a15db8a")
 	(paper "A4")
 	(lib_symbols
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C"
 			(pin_numbers
 				(hide yes)
@@ -1014,6 +1137,121 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(text "12V -> 5V\n"
 		(exclude_from_sim no)
@@ -1066,6 +1304,18 @@
 		(uuid "998d8925-58bb-479d-a915-c0b92ef120c9")
 	)
 	(junction
+		(at 158.75 82.55)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a69d97c9-874a-4436-ac87-04b1f3fc5aa7")
+	)
+	(junction
+		(at 124.46 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bb2a0c15-bfe6-493f-8c97-1a6eb7a23ad2")
+	)
+	(junction
 		(at 91.44 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1076,6 +1326,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "da835d65-6211-40ff-927c-f37df65570f6")
+	)
+	(junction
+		(at 91.44 82.55)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "df171e72-5d29-4003-a910-8e816c6ac065")
 	)
 	(junction
 		(at 158.75 97.79)
@@ -1247,6 +1503,26 @@
 	)
 	(wire
 		(pts
+			(xy 124.46 121.92) (xy 124.46 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4bf5947d-6708-41b7-8e9c-a0f887225844")
+	)
+	(wire
+		(pts
+			(xy 184.15 124.46) (xy 186.69 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4c693632-435c-444e-bce0-e56a710f5c77")
+	)
+	(wire
+		(pts
 			(xy 91.44 97.79) (xy 91.44 114.3)
 		)
 		(stroke
@@ -1267,7 +1543,7 @@
 	)
 	(wire
 		(pts
-			(xy 124.46 114.3) (xy 124.46 119.38)
+			(xy 124.46 114.3) (xy 124.46 121.92)
 		)
 		(stroke
 			(width 0)
@@ -1334,6 +1610,16 @@
 			(type default)
 		)
 		(uuid "9a8c79c7-ae3b-40b3-b191-cffb1a3d118e")
+	)
+	(wire
+		(pts
+			(xy 91.44 81.28) (xy 91.44 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a69cace1-652c-4dda-aed8-36c31cb484cb")
 	)
 	(wire
 		(pts
@@ -1407,6 +1693,16 @@
 	)
 	(wire
 		(pts
+			(xy 158.75 81.28) (xy 158.75 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bc5c9d20-08b5-4772-93d0-09e45a38031c")
+	)
+	(wire
+		(pts
 			(xy 91.44 87.63) (xy 104.14 87.63)
 		)
 		(stroke
@@ -1424,6 +1720,16 @@
 			(type default)
 		)
 		(uuid "c6c2bc9b-931e-4ebb-b683-f9a5198db862")
+	)
+	(wire
+		(pts
+			(xy 121.92 121.92) (xy 124.46 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c7b558f7-e983-4077-997c-c861c39aff6d")
 	)
 	(wire
 		(pts
@@ -1447,6 +1753,16 @@
 	)
 	(wire
 		(pts
+			(xy 184.15 119.38) (xy 186.69 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e51136fe-5392-4a60-a247-8691b345477c")
+	)
+	(wire
+		(pts
 			(xy 175.26 97.79) (xy 181.61 97.79)
 		)
 		(stroke
@@ -1467,6 +1783,16 @@
 	)
 	(wire
 		(pts
+			(xy 184.15 134.62) (xy 186.69 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eef00f9c-e7fb-46b4-93d8-d6fa180d4dc0")
+	)
+	(wire
+		(pts
 			(xy 139.7 85.09) (xy 134.62 85.09)
 		)
 		(stroke
@@ -1474,6 +1800,16 @@
 			(type default)
 		)
 		(uuid "f79016e5-5777-47bc-9c10-8f31c41ba370")
+	)
+	(wire
+		(pts
+			(xy 184.15 129.54) (xy 186.69 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd6beab7-2523-43b0-a464-dc72db8deb76")
 	)
 	(wire
 		(pts
@@ -1507,6 +1843,17 @@
 		)
 		(uuid "0af156a1-7939-4878-aa4a-4436a970e0be")
 	)
+	(hierarchical_label "VCC_12V"
+		(shape input)
+		(at 184.15 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "412f95d5-f655-4c7a-b5d0-6c8515eb8dc3")
+	)
 	(hierarchical_label "GND"
 		(shape input)
 		(at 181.61 100.33 270)
@@ -1518,9 +1865,20 @@
 		)
 		(uuid "5156ca23-64ed-4258-9bf7-7e71b4cbfb70")
 	)
+	(hierarchical_label "VCC_5V"
+		(shape input)
+		(at 184.15 129.54 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "516f10d8-3cac-4329-9a54-ae82072a2032")
+	)
 	(hierarchical_label "GND"
 		(shape input)
-		(at 124.46 119.38 270)
+		(at 124.46 125.73 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1528,6 +1886,28 @@
 			(justify right)
 		)
 		(uuid "61ce96f5-aecf-460e-aac2-6ac410fdb8eb")
+	)
+	(hierarchical_label "VCC_3V3"
+		(shape input)
+		(at 184.15 124.46 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b824621f-3f6a-4216-b6ca-8c989589ae23")
+	)
+	(hierarchical_label "GND"
+		(shape input)
+		(at 184.15 119.38 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c86c2cbb-4448-4794-9936-2c47b08a9225")
 	)
 	(hierarchical_label "VCC_5V"
 		(shape input)
@@ -1621,6 +2001,164 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 186.69 124.46 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3a4a3338-d4bb-4cf8-8904-c37c9e0441c6")
+		(property "Reference" "TP4"
+			(at 191.77 123.1899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "VCC_3V3"
+			(at 191.77 125.7299 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded"
+			(at 186.69 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 186.69 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 186.69 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4194f5fd-49fe-4e97-b7fe-b391be37de87")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "TP4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 121.92 121.92 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3e360be9-b71a-47d9-b1ac-7cd089fc679d")
+		(property "Reference" "#FLG03"
+			(at 120.015 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 118.11 121.9199 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 121.92 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 121.92 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b2487ff8-2704-4126-ac97-7fb7c51cb38b")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "#FLG03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Polarized")
 		(at 107.95 114.3 90)
 		(unit 1)
@@ -1632,7 +2170,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "40670932-8393-4fc3-8c1e-6745b23dc213")
-		(property "Reference" "C47"
+		(property "Reference" "C41"
 			(at 107.061 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1694,7 +2232,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "C47")
+					(reference "C41")
 					(unit 1)
 				)
 			)
@@ -2024,6 +2562,242 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 186.69 129.54 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "9a5dae7b-2249-45a6-b43e-1535d4b49bf5")
+		(property "Reference" "TP5"
+			(at 191.77 128.2699 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "VCC_5V"
+			(at 191.77 130.8099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded"
+			(at 186.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 186.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 186.69 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3ef242a0-6458-435a-956c-bb587b14e77a")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "TP5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 158.75 81.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "aa72e099-f2e1-49b8-8302-e750da30a1dd")
+		(property "Reference" "#FLG02"
+			(at 158.75 79.375 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 158.75 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 158.75 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 158.75 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 158.75 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c02812e1-8f5d-4751-aef4-44db634a0104")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 186.69 134.62 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b53ddd4f-1cd4-4106-a0e9-9a8375c623f1")
+		(property "Reference" "TP6"
+			(at 191.77 133.3499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "VCC_12V"
+			(at 191.77 135.8899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded"
+			(at 186.69 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 186.69 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 186.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3be479a8-be8b-4bd5-aa89-d75c5b572a00")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "TP6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 107.95 97.79 270)
 		(unit 1)
@@ -2115,7 +2889,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bb4ed430-469e-48cc-9124-37d3cd523b9d")
-		(property "Reference" "R36"
+		(property "Reference" "R38"
 			(at 105.41 91.4399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2179,7 +2953,85 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "R36")
+					(reference "R38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 91.44 81.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c0bb1d71-bb03-4aea-9e04-d5b97d4df355")
+		(property "Reference" "#FLG01"
+			(at 91.44 79.375 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 91.44 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 91.44 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 91.44 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "72847453-fef2-4191-80b4-fb9c67e2aa9f")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -2197,7 +3049,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c7993f0e-8af8-4b08-afdc-b1a393820628")
-		(property "Reference" "U12"
+		(property "Reference" "U11"
 			(at 181.61 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2262,7 +3114,86 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "U12")
+					(reference "U11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 186.69 119.38 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "dd1eb862-d222-4db5-a129-344a4af8cbe6")
+		(property "Reference" "TP3"
+			(at 191.77 118.1099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "GND"
+			(at 191.77 120.6499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded"
+			(at 186.69 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 186.69 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 186.69 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9734fd3-73d0-4519-949c-352130140286")
+		)
+		(instances
+			(project "Le_Guily"
+				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
+					(reference "TP3")
 					(unit 1)
 				)
 			)

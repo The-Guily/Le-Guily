@@ -1724,49 +1724,45 @@
 		)
 		(uuid "f94256e7-0c2a-4447-b44d-a6aa55f4b3ba")
 	)
-	(hierarchical_label "GND"
-		(shape input)
-		(at 127 140.97 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "45388d93-f121-486b-8db0-e508cbaf88ea")
-	)
-	(hierarchical_label "GND"
-		(shape input)
+	(label "GND"
 		(at 127 81.28 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "a42ad00d-99ff-4444-9255-1a17b007bbe9")
+		(uuid "50500098-81b8-47cc-9d01-2830445b6341")
 	)
-	(hierarchical_label "GND"
-		(shape input)
+	(label "GND"
 		(at 101.6 96.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "c777c61e-2ed2-4e33-bb5f-12ec77d2b90d")
+		(uuid "8752cc12-8d53-41cd-a505-9f328129b20b")
 	)
-	(hierarchical_label "GND"
-		(shape input)
+	(label "GND"
+		(at 127 140.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "91b2b401-357c-4b2b-809e-b2fb4c31a8ac")
+	)
+	(label "GND"
 		(at 198.12 96.52 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
-		(uuid "ebce714a-0351-4232-aaa4-93e104f1ef95")
+		(uuid "e748e452-4e1b-42a7-9492-0052e69abfa0")
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
@@ -1856,7 +1852,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "39c87c65-4408-4aed-9df7-95f19c03aff7")
-		(property "Reference" "Q8"
+		(property "Reference" "Q1"
 			(at 127 71.1199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1926,7 +1922,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "Q8")
+					(reference "Q1")
 					(unit 1)
 				)
 			)
@@ -1967,7 +1963,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Libraryperso:connecteur batterie"
+		(property "Footprint" "Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm"
 			(at 105.41 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -2179,7 +2175,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6e2abf97-07ab-4ddc-ae84-bb22cb9cc3ac")
-		(property "Reference" "R38"
+		(property "Reference" "R1"
 			(at 102.87 65.8433 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2241,7 +2237,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "R38")
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -2259,7 +2255,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "77a31fbc-bb13-471f-adaf-a9be799cef9a")
-		(property "Reference" "Q2"
+		(property "Reference" "Q3"
 			(at 175.26 73.6599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2270,7 +2266,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DMG2305UX-7"
+		(property "Value" "DMG3415U-7"
 			(at 175.26 76.1999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2329,7 +2325,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "Q2")
+					(reference "Q3")
 					(unit 1)
 				)
 			)
@@ -2428,7 +2424,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "abdab302-878c-4978-81f9-b76defb6affa")
-		(property "Reference" "R37"
+		(property "Reference" "R2"
 			(at 115.57 74.93 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2490,7 +2486,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "R37")
+					(reference "R2")
 					(unit 1)
 				)
 			)
@@ -2508,7 +2504,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b19c7fbb-deeb-4e92-bf97-6ed95c5e6f5a")
-		(property "Reference" "Q1"
+		(property "Reference" "Q2"
 			(at 152.4 64.7699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2519,7 +2515,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DMG2305UX-7"
+		(property "Value" "DMG3415U-7"
 			(at 152.4 67.3099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2578,7 +2574,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "Q1")
+					(reference "Q2")
 					(unit 1)
 				)
 			)
@@ -2672,7 +2668,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c8c70d98-8b6b-4ee5-b91c-f1e78314308e")
-		(property "Reference" "R3"
+		(property "Reference" "R4"
 			(at 148.59 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2734,7 +2730,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "R3")
+					(reference "R4")
 					(unit 1)
 				)
 			)
@@ -2752,7 +2748,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e44fad14-1a58-4124-a3ed-97bb2cdb6569")
-		(property "Reference" "R2"
+		(property "Reference" "R3"
 			(at 148.59 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2814,7 +2810,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "R2")
+					(reference "R3")
 					(unit 1)
 				)
 			)
@@ -2832,7 +2828,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "fc7a0712-9921-4dda-93c5-41a303a43f95")
-		(property "Reference" "R1"
+		(property "Reference" "R5"
 			(at 158.75 76.2 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2894,7 +2890,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891"
-					(reference "R1")
+					(reference "R5")
 					(unit 1)
 				)
 			)
