@@ -495,3 +495,10 @@ Git ne sait pas fusionner deux modifications d'un même fichier binaire ou KiCad
 Le fichier `.gitignore` exclut automatiquement :
 `.DS_Store`, fichiers verrou Office (`~$…`), préférences et sauvegardes KiCad (`*.kicad_prl`, `*-backups/`, `.history/`), dossiers de compilation (`SW/build/`, `SW/.cache/`).
 Ne pas forcer leur ajout.
+---
+
+## Licence
+
+Le travail de l'équipe est publié sous licence [MIT](LICENSE) : il peut être utilisé, modifié et partagé, à condition de conserver le nom des auteurs et le texte de la licence.
+
+Les documents et modèles 3D de tiers (datasheets, fabricants, CESI) restent la propriété de leurs auteurs.
