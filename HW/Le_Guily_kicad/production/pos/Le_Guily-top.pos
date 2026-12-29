@@ -1,0 +1,49 @@
+### Footprint positions - created on 2026-12-29T12:48:33 ###
+### Printed by KiCad version 10.0.1
+## Unit = mm, Angle = deg.
+## Side : top
+# Ref     Val              Package                                                 PosX       PosY       Rot  Side
+3V3       3V3              TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded             68.5038   -95.7072   90.0000  top
+5V        5V               TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded             72.8980   -95.7072   90.0000  top
+12V       12V              TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded             77.3938   -95.7072   90.0000  top
+C30       100n             C_Disc_D5.0mm_W2.5mm_P5.00mm                        141.2500   -70.7500  -90.0000  top
+C40       10u_-_25V        C_0805_2012Metric_Pad1.18x1.45mm_HandSolder          82.6008   -78.0288    0.0000  top
+C41       220u_-_25_V      CP_Radial_D8.0mm_P3.50mm                             89.4317   -61.4680    0.0000  top
+C42       100n             C_0603_1608Metric_Pad1.08x0.95mm_HandSolder          73.4822   -83.0834    0.0000  top
+C43       22u              C_0805_2012Metric_Pad1.18x1.45mm_HandSolder          71.3740   -85.8520   90.0000  top
+C44       22u              C_0805_2012Metric_Pad1.18x1.45mm_HandSolder          73.5584   -85.8520   90.0000  top
+C45       10u              C_0805_2012Metric_Pad1.18x1.45mm_HandSolder          72.4408   -79.9592    0.0000  top
+C46       10u              C_0805_2012Metric_Pad1.18x1.45mm_HandSolder          80.5180   -74.1172  -90.0000  top
+F1        6,3_A_temporisé  Fuseholder_TR5_Littelfuse_No560_No460                89.7382   -51.4504    0.0000  top
+GND       GND              TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded             64.1996   -95.6818   90.0000  top
+H1        MountingHole     hole_1.6                                             64.2140  -100.5050    0.0000  top
+H2        MountingHole     hole_1.6                                             64.2140   -46.9928    0.0000  top
+H3        MountingHole     hole_1.6                                            154.2514   -46.9928    0.0000  top
+H4        MountingHole     hole_1.6                                            154.2514  -100.5050    0.0000  top
+J1        Conn_01x08_Pin   PinHeader_1x08_P2.54mm_Vertical                     136.3980   -94.3356   90.0000  top
+J2        Conn_01x02_Pin   SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm         106.2558   -51.4350  180.0000  top
+J3        Conn_01x14_Pin   Adafruit_4438                                       109.6573   -92.9158   90.0000  top
+J6        Conn_01x06_Pin   PinHeader_1x06_P2.54mm_Vertical                      95.4600   -67.7500   90.0000  top
+J7        Conn_01x08_Pin   pin_alim_motor_adafruit                             144.2514   -61.3393  -90.0000  top
+J8        Conn_01x06_Pin   PinHeader_1x06_P2.54mm_Vertical                     155.2514   -72.2884    0.0000  top
+J9        Conn_01x08_Pin   pin_alim_motor_adafruit                              74.2140   -57.6563   90.0000  top
+J10       Conn_01x06_Pin   PinHeader_1x06_P2.54mm_Vertical                      63.2140   -72.2888    0.0000  top
+J11       Conn_01x35_Pin   weact_stm32                                         141.9772   -93.4336    0.0000  top
+L5        4u7              L_Wuerth_MAPI-4030                                   77.5208   -82.2198  -90.0000  top
+Q1        2N7002           SOT-23                                               88.0008   -71.8081   90.0000  top
+Q2        DMG3415U-7       SOT-23                                               95.5000   -71.8125   90.0000  top
+Q3        DMG3415U-7       SOT-23                                               91.7500   -71.8125   90.0000  top
+R1        4k7              R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   140.5382   -89.0778    0.0000  top
+R2        4k7              R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   140.5128   -85.5980    0.0000  top
+R3        1k               R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   108.8300   -71.5000  180.0000  top
+R4        100k             R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   108.9100   -74.7500  180.0000  top
+R5        1k               R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   109.2500   -60.2500  180.0000  top
+R6        1k               R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   109.2500   -63.5000  180.0000  top
+R7        100k             R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal    98.7500   -78.0000    0.0000  top
+R18       10k              R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal    86.1568   -77.9780    0.0000  top
+R28       100k             R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   138.0000   -80.9100   90.0000  top
+R29       27k              R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal   134.7500   -70.7500  -90.0000  top
+R40       100k             R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal    86.1568   -81.1276    0.0000  top
+U10       AP63205WU        TSOT-23-6                                            82.0420   -81.0260  180.0000  top
+U11       AP7361C-33ER-13  SOT-223-3_TabPin2                                    74.7268   -75.2348    0.0000  top
+## End
