@@ -17,7 +17,18 @@ Le dimensionnement des moteurs est détaillé dans le [README hardware](../HW/RE
 
 ---
 
-## Contenu actuel
+## Le robot
+
+![Le robot](Robot_v1/production/images/01_avant_gauche.png)
+
+| Quoi | Où |
+|------|-----|
+| Modèle complet, à ouvrir dans Fusion 360 | [`Le-Guily_robot.f3d`](Robot_v1/Le-Guily_robot.f3d) |
+| Plans, fichiers d'impression, nomenclature et notice de montage | [`production/`](Robot_v1/production/) |
+
+---
+
+## Modèles des composants
 
 Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 
@@ -43,13 +54,16 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 ```text
 Meca/
 ├── README.md
-├── 3D/
-│   ├── (modèles des composants achetés : cartes, moteur, roue…)
-│   └── Robot/            pièces conçues pour le robot (châssis, caisse)
-│                         et assemblage complet                    (à créer)
-├── Impression_3D/        fichiers prêts à imprimer (.stl, .3mf)   (à créer)
-├── Simulations/          simulations d'efforts, de roulement…     (à créer)
-└── Plans/                mises en plan, cotes                     (à créer)
+├── 3D/                       modèles des composants achetés
+└── Robot_v1/                 premier jet du robot complet
+    ├── Le-Guily_robot.f3d    modèle Fusion 360
+    └── production/
+        ├── plans/            plans cotés (PDF)
+        ├── 3MF/  STL/        pièces à imprimer
+        ├── STEP/  DXF/       formats d'échange, découpe de la vitre
+        ├── images/           vues du robot
+        ├── script/           script Fusion qui construit le robot
+        └── *.md              nomenclature, impression, montage, câblage, masse
 ```
 
 ---
