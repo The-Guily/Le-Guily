@@ -2023,7 +2023,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "VCC_3V3"
+		(property "Value" "3V3"
 			(at 191.77 125.7299 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2091,7 +2091,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3e360be9-b71a-47d9-b1ac-7cd089fc679d")
-		(property "Reference" "#FLG03"
+		(property "Reference" "#FLG02"
 			(at 120.015 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -2152,7 +2152,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "#FLG03")
+					(reference "#FLG02")
 					(unit 1)
 				)
 			)
@@ -2584,7 +2584,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "VCC_5V"
+		(property "Value" "5V"
 			(at 191.77 130.8099 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2652,7 +2652,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "aa72e099-f2e1-49b8-8302-e750da30a1dd")
-		(property "Reference" "#FLG02"
+		(property "Reference" "#FLG03"
 			(at 158.75 79.375 0)
 			(hide yes)
 			(show_name no)
@@ -2712,7 +2712,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "#FLG02")
+					(reference "#FLG03")
 					(unit 1)
 				)
 			)
@@ -2741,7 +2741,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "VCC_12V"
+		(property "Value" "12V"
 			(at 191.77 135.8899 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2889,7 +2889,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bb4ed430-469e-48cc-9124-37d3cd523b9d")
-		(property "Reference" "R38"
+		(property "Reference" "R40"
 			(at 105.41 91.4399 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2953,7 +2953,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884"
-					(reference "R38")
+					(reference "R40")
 					(unit 1)
 				)
 			)

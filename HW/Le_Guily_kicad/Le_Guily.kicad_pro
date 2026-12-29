@@ -267,7 +267,7 @@
     "erc_exclusions": [
       [
         "pin_to_pin|2590800|228600|847931a3-e336-4ef0-a628-7211d77314eb|a073c4e7-4bf4-4090-b738-2b07a91e3c5d|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef/b1c680af-9ed5-43cb-b5a9-4d3bd1b46ca5|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef/b1c680af-9ed5-43cb-b5a9-4d3bd1b46ca5|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884",
-        ""
+        "Jamais USB + batterie en même temps"
       ],
       [
         "pin_to_pin|609600|279400|2af2bbcc-c62b-48b2-975d-2db21ab82903|a073c4e7-4bf4-4090-b738-2b07a91e3c5d|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef/fcb04ddb-4389-427b-ace0-bf24475d107d|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef/fcb04ddb-4389-427b-ace0-bf24475d107d|/22e98dce-5915-4dea-aae9-6a5ff1d0d891/ea3ab71f-c5e1-4ac0-8418-2c1679880884",
@@ -557,7 +557,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "Le_Guily/Gerber/",
+      "plot": "production/gerber/",
       "specctra_dsn": "",
       "vrml": ""
     },
@@ -681,7 +681,7 @@
         "uuid": "22e98dce-5915-4dea-aae9-6a5ff1d0d891"
       }
     ],
-    "used_designators": "#FLG1-3,L1-6,AE1,TP1-6,F1-2,AC1,C1-53,SW1-5,U1-14,D1-12,Y1-2,J1-19,R1-38,H1-4,Q1-8,JP1-5,IC1",
+    "used_designators": "VCC_3V1,VCC_12V1,#FLG1-3,VCC_5V1,L1-6,AE1,TP1-6,F1-2,AC1,C1-53,SW1-5,U1-14,GND1,D1-12,Y1-2,J1-19,R1-40,H1-4,Q1-8,JP1-5,IC1",
     "variants": []
   },
   "sheets": [

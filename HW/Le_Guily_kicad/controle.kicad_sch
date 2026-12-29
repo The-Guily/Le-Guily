@@ -176,7 +176,7 @@
 		(uuid "7bd66618-a4db-4b7c-b9db-f033acb9a303")
 	)
 	(no_connect
-		(at 72.39 87.63)
+		(at 72.39 60.96)
 		(uuid "b31a0d41-98a0-4e6a-8671-d1ad1258e9f7")
 	)
 	(no_connect
@@ -201,7 +201,17 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 111.76) (xy 72.39 111.76)
+			(xy 64.77 100.33) (xy 72.39 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "05039e15-f7d8-4206-9f66-d1008720cb8e")
+	)
+	(wire
+		(pts
+			(xy 64.77 67.31) (xy 72.39 67.31)
 		)
 		(stroke
 			(width 0)
@@ -301,13 +311,23 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 115.57) (xy 72.39 115.57)
+			(xy 64.77 71.12) (xy 72.39 71.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "49446ba8-9b32-4245-a5a2-887e73c98297")
+	)
+	(wire
+		(pts
+			(xy 64.77 104.14) (xy 72.39 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52cfe322-a583-4a4a-b289-c76935ed67d4")
 	)
 	(wire
 		(pts
@@ -441,6 +461,26 @@
 	)
 	(wire
 		(pts
+			(xy 64.77 96.52) (xy 72.39 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f37be57-ed02-41e6-a29e-e42233b106f2")
+	)
+	(wire
+		(pts
+			(xy 64.77 92.71) (xy 72.39 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bba0cdb3-240c-4c1a-9c87-6b43a8df355c")
+	)
+	(wire
+		(pts
 			(xy 213.36 133.35) (xy 218.44 133.35)
 		)
 		(stroke
@@ -491,7 +531,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 71.12) (xy 72.39 71.12)
+			(xy 63.5 55.88) (xy 72.39 55.88)
 		)
 		(stroke
 			(width 0)
@@ -541,9 +581,20 @@
 		)
 		(uuid "0ad497ca-cdaf-42e6-88e8-add1d885776d")
 	)
+	(hierarchical_label "I2C1_SCL"
+		(shape output)
+		(at 64.77 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1f07e965-ec4d-4c9c-a0ee-517a1cf98453")
+	)
 	(hierarchical_label "UART_TX"
 		(shape output)
-		(at 63.5 115.57 180)
+		(at 64.77 71.12 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -552,9 +603,20 @@
 		)
 		(uuid "21c76cd7-0cff-48cc-8b62-ff3e3b7b7cdd")
 	)
+	(hierarchical_label "PB2"
+		(shape output)
+		(at 64.77 104.14 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2750b7ff-e699-4183-b1ac-fc55b60f9ad7")
+	)
 	(hierarchical_label "UART_RX"
 		(shape input)
-		(at 63.5 111.76 180)
+		(at 64.77 67.31 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -607,9 +669,20 @@
 		)
 		(uuid "58d1b6b0-e723-4f24-b99f-937f5ab3cc75")
 	)
+	(hierarchical_label "PA10"
+		(shape output)
+		(at 64.77 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6204c6c8-1bac-45ef-b296-299c59fd0b44")
+	)
 	(hierarchical_label "mosfet_extension"
 		(shape output)
-		(at 63.5 71.12 180)
+		(at 63.5 55.88 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -628,6 +701,17 @@
 			(justify left)
 		)
 		(uuid "87a3b33f-9464-4e96-b11b-abf472f308ff")
+	)
+	(hierarchical_label "I2C1_SDA"
+		(shape bidirectional)
+		(at 64.77 96.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "91967f11-7df4-43d1-8e13-4f051c1f7f1b")
 	)
 	(hierarchical_label "VM"
 		(shape input)
@@ -685,7 +769,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "389d53e3-4c07-4a7f-9457-77c6d4c2abc1")
-		(property "Reference" "R16"
+		(property "Reference" "R18"
 			(at 144.78 101.6 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -747,7 +831,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/b7b6e019-5a8d-48da-997e-d2ffafc053ef"
-					(reference "R16")
+					(reference "R18")
 					(unit 1)
 				)
 			)
@@ -1074,7 +1158,7 @@
 			)
 		)
 		(pin "mosfet_extension" output
-			(at 72.39 71.12 180)
+			(at 72.39 55.88 180)
 			(uuid "2f1d995d-befc-4b34-ae20-c691cfa6f209")
 			(effects
 				(font
@@ -1084,7 +1168,7 @@
 			)
 		)
 		(pin "SWO" bidirectional
-			(at 72.39 87.63 180)
+			(at 72.39 60.96 180)
 			(uuid "fa07fe80-3307-404a-b1c9-90c67e9665db")
 			(effects
 				(font
@@ -1174,7 +1258,7 @@
 			)
 		)
 		(pin "UART_RX" input
-			(at 72.39 111.76 180)
+			(at 72.39 67.31 180)
 			(uuid "813b7214-68b5-4564-976c-296d40f53bb6")
 			(effects
 				(font
@@ -1184,7 +1268,7 @@
 			)
 		)
 		(pin "UART_TX" output
-			(at 72.39 115.57 180)
+			(at 72.39 71.12 180)
 			(uuid "df101e0f-8439-44de-a0cc-be15539c6677")
 			(effects
 				(font
@@ -1241,6 +1325,46 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(pin "I2C1_SCL" output
+			(at 72.39 92.71 180)
+			(uuid "55d174b8-7577-437a-9e42-06732efe4c13")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C1_SDA" bidirectional
+			(at 72.39 96.52 180)
+			(uuid "97b17654-0b4e-40a1-bb2f-6e811bae715f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PA10" output
+			(at 72.39 100.33 180)
+			(uuid "67353b6b-6f6c-4916-a0b8-ab51cbcebedd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PB2" output
+			(at 72.39 104.14 180)
+			(uuid "b6e3cb24-236d-4ffd-a0ac-a9d0002bfeae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(instances

@@ -508,7 +508,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "1a0086de-c979-4a89-8084-299b30231353")
-		(property "Reference" "J5"
+		(property "Reference" "J6"
 			(at 109.22 76.1999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -584,7 +584,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28"
-					(reference "J5")
+					(reference "J6")
 					(unit 1)
 				)
 			)

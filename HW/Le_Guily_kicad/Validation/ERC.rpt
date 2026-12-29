@@ -1,0 +1,210 @@
+ERC report (2026-12-29T12:33:31, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(1100 mils, 1100 mils): Symbol R30 [R]
+[lib_symbol_mismatch]: Symbol 'LED' doesn't match copy in library 'Device'
+    ; warning
+    @(1100 mils, 1900 mils): Symbol D7 [LED]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(2000 mils, 1300 mils): Symbol C34 [C]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(1150 mils, 3200 mils): Symbol C31 [C]
+[lib_symbol_mismatch]: Symbol 'AMS1117-3.3' doesn't match copy in library 'Regulator_Linear'
+    ; warning
+    @(3300 mils, 1200 mils): Symbol U8 [AMS1117-3.3]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(1750 mils, 3200 mils): Symbol C33 [C]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(4500 mils, 1300 mils): Symbol C35 [C]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(1150 mils, 5000 mils): Symbol R31 [R]
+[lib_symbol_mismatch]: Symbol 'SW_Push' doesn't match copy in library 'Switch'
+    ; warning
+    @(5700 mils, 1200 mils): Symbol SW3 [SW_Push]
+[lib_symbol_mismatch]: Symbol 'ESP32-WROOM-32E' doesn't match copy in library 'RF_Module'
+    ; warning
+    @(3250 mils, 4950 mils): Symbol U7 [ESP32-WROOM-32E]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(1150 mils, 5900 mils): Symbol C32 [C]
+[lib_symbol_mismatch]: Symbol 'USB_B_Micro' doesn't match copy in library 'Connector'
+    ; warning
+    @(5500 mils, 2900 mils): Symbol J14 [USB_B_Micro]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(6500 mils, 1200 mils): Symbol C36 [C]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(5350 mils, 4200 mils): Symbol R32 [R]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(6000 mils, 4200 mils): Symbol R36 [R]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(5350 mils, 5450 mils): Symbol R33 [R]
+[lib_symbol_mismatch]: Symbol 'D_Schottky' doesn't match copy in library 'Device'
+    ; warning
+    @(7300 mils, 2550 mils): Symbol D8 [D_Schottky]
+[lib_symbol_mismatch]: Symbol 'SW_Push' doesn't match copy in library 'Switch'
+    ; warning
+    @(7750 mils, 1200 mils): Symbol SW4 [SW_Push]
+[lib_symbol_mismatch]: Symbol 'D_TVS' doesn't match copy in library 'Device'
+    ; warning
+    @(7300 mils, 2950 mils): Symbol D9 [D_TVS]
+[lib_symbol_mismatch]: Symbol 'D_TVS' doesn't match copy in library 'Device'
+    ; warning
+    @(7300 mils, 3350 mils): Symbol D10 [D_TVS]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(6000 mils, 5450 mils): Symbol R37 [R]
+[lib_symbol_mismatch]: Symbol 'D_TVS' doesn't match copy in library 'Device'
+    ; warning
+    @(7300 mils, 3750 mils): Symbol D11 [D_TVS]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(5350 mils, 6450 mils): Symbol R34 [R]
+[lib_symbol_mismatch]: Symbol 'SS8050' doesn't match copy in library 'Transistor_BJT'
+    ; warning
+    @(6300 mils, 6300 mils): Symbol Q7 [SS8050]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(8850 mils, 1200 mils): Symbol C37 [C]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(8550 mils, 2900 mils): Symbol R38 [R]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(5350 mils, 7300 mils): Symbol R35 [R]
+[lib_symbol_mismatch]: Symbol 'R' doesn't match copy in library 'Device'
+    ; warning
+    @(9150 mils, 2900 mils): Symbol R39 [R]
+[lib_symbol_mismatch]: Symbol 'SS8050' doesn't match copy in library 'Transistor_BJT'
+    ; warning
+    @(6300 mils, 7250 mils): Symbol Q8 [SS8050]
+[lib_symbol_issues]: Symbol 'CP2102N-A02-GQFN28' not found in symbol library 'Interface_USB'
+    ; warning
+    @(8350 mils, 5150 mils): Symbol U9 [CP2102N-A02-GQFN28]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(10400 mils, 5950 mils): Symbol C38 [C]
+[lib_symbol_mismatch]: Symbol 'C' doesn't match copy in library 'Device'
+    ; warning
+    @(10400 mils, 6400 mils): Symbol C39 [C]
+
+***** Sheet /controle/Adafruit 4438/
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error (excluded)
+    @(2400 mils, 1100 mils): Symbol U1 Pin 5 [VOUT, Power output, Line]
+    @(7450 mils, 3350 mils): Symbol U11 Pin 2 [VO, Power output, Line]
+
+***** Sheet /extension/
+
+***** Sheet /controle/drv8871/
+
+***** Sheet /controle/
+
+***** Sheet /controle/weact stm32wb55gcu6/
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error (excluded)
+    @(3700 mils, 3200 mils): Symbol U4 Pin 8 [VDDA, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error (excluded)
+    @(4100 mils, 3200 mils): Symbol U4 Pin 1 [VBAT, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error (excluded)
+    @(4700 mils, 3700 mils): Symbol U4 Pin 33 [VLXSMPS, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error (excluded)
+    @(9600 mils, 900 mils): Symbol U6 Pin 3 [VI, Power input, Line]
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error (excluded)
+    @(10200 mils, 900 mils): Symbol U6 Pin 2 [VO, Power output, Line]
+    @(7450 mils, 3350 mils): Symbol U11 Pin 2 [VO, Power output, Line]
+    Jamais USB + batterie en même temps
+
+***** Sheet /controle/adc/
+
+***** Sheet /extension/ESP32-DevKitC-32E/
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(3000 mils, -4950 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(3000 mils, -5150 mils): No Connect
+[multiple_net_names]: Both IO16 and UART_RX1 are attached to the same items; IO16 will be used in the netlist
+    ; warning
+    @(4350 mils, 4250 mils): Label 'IO16'
+    @(4350 mils, 4100 mils): Hierarchical Label 'UART_RX1'
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(3000 mils, -5250 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(3000 mils, -5350 mils): No Connect
+[multiple_net_names]: Both IO17 and UART_TX1 are attached to the same items; IO17 will be used in the netlist
+    ; warning
+    @(10350 mils, 3750 mils): Label 'IO17'
+    @(4350 mils, 4450 mils): Hierarchical Label 'UART_TX1'
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(3000 mils, -5550 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -4850 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -4950 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5050 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5150 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5250 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5350 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5450 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5650 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5750 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -5850 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(4400 mils, -6050 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(-700 mils, -7450 mils): No Connect
+[no_connect_dangling]: Unconnected "no connection" flag
+    ; warning
+    @(11800 mils, -8850 mils): No Connect
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error (excluded)
+    @(3000 mils, 1200 mils): Symbol U8 Pin 3 [VI, Power input, Line]
+
+***** Sheet /Alimentation/
+
+ ** ERC messages: 59  Errors 7  Warnings 52
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
