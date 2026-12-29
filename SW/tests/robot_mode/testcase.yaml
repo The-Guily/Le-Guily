@@ -1,0 +1,4 @@
+tests:
+  leguily.robot_mode:
+    platform_allow:
+      - qemu_cortex_m3
