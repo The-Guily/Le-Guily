@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion360",
+	"type":	"script",
+	"author":	"Equipe Le-Guily",
+	"description":	{
+		"":	"Construit le robot Le-Guily complet"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
