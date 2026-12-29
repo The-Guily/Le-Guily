@@ -39,6 +39,7 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 | `IMU_LSM6DSOX_4438.step` | Module IMU Adafruit LSM6DSOX (réf. 4438). Modèle officiel, rangé sous la réf. 4502 chez Adafruit |
 | [`PCB_le_guily.step`](../HW/Le_Guily_kicad/production/PCB_le_guily.step) | PCB complet avec ses modules, rangé dans `HW/` |
 | `roue_65mm.step` | Roue de 65 mm |
+| `roue_65mm_detaillee.step` | Roue détaillée, 68 mm mesurés sur le modèle. Contient aussi un moyeu pour axe de 3 mm, à ne pas utiliser. Modèle de CAI HANCHENG, [GrabCAD](https://grabcad.com/library/65mm-wheel-rc-wheel-1-10-1) |
 | `moteur_JGB37-520_encodeur.step` | Motoréducteur JGB37-520 avec encodeur, réducteur de 22 mm (1:19). Modèle de PENNEL Patrice, [GrabCAD](https://grabcad.com/library/motor-jgb37-520-with-quadrature-encoder-1) |
 | `support_moteur_37mm.step` | Support en L du moteur. Modèle de Hasanain Shuja, [GrabCAD](https://grabcad.com/library/37-mm-dc-geared-motor-mounting-bracket-1) |
 | `moyeu_hex_6mm.step` | Moyeu hexagonal 12 mm pour axe de 6 mm. Modèle de Guilherme Canteiro, [GrabCAD](https://grabcad.com/library/brass-rc-wheel-hex-shaft-coupler-3-8mm-1) |
