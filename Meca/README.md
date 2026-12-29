@@ -28,9 +28,13 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 | `IMU_LSM6DSOX_4438.step` | Module IMU Adafruit LSM6DSOX (réf. 4438). Modèle officiel, rangé sous la réf. 4502 chez Adafruit |
 | [`PCB_le_guily.step`](../HW/Le_Guily_kicad/production/PCB_le_guily.step) | PCB complet avec ses modules, rangé dans `HW/` |
 | `roue_65mm.step` | Roue de 65 mm |
-| `accouplement_hex_6mm.step` | Accouplement hexagonal 6 mm (liaison roue / arbre moteur) |
-| `support_L_JGB37.step` | Support en L du moteur JGB37 |
-| `moteur/` | Motoréducteur JGB37-520 : pièces et assemblage SolidWorks (`.SLDPRT`, `.SLDASM`), STEP et Parasolid (`.x_b`). Source du modèle : voir `moteur/Description.txt` |
+| `moteur_JGB37-520_encodeur.step` | Motoréducteur JGB37-520 avec encodeur, réducteur de 22 mm (1:19). Modèle de PENNEL Patrice, [GrabCAD](https://grabcad.com/library/motor-jgb37-520-with-quadrature-encoder-1) |
+| `support_moteur_37mm.step` | Support en L du moteur. Modèle de Hasanain Shuja, [GrabCAD](https://grabcad.com/library/37-mm-dc-geared-motor-mounting-bracket-1) |
+| `moyeu_hex_6mm.step` | Moyeu hexagonal 12 mm pour axe de 6 mm. Modèle de Guilherme Canteiro, [GrabCAD](https://grabcad.com/library/brass-rc-wheel-hex-shaft-coupler-3-8mm-1) |
+| `batterie_LiPo_3S_1000mAh.step` | Batterie Reely RE-7845957 : bloc de 75 × 31 × 22 mm, sans les câbles |
+| `ESP32-S3_Freenove_camera.step` | ESP32-S3 Freenove avec caméra OV2640 et broches. Modèle de SKR Electronics Lab, [GrabCAD](https://grabcad.com/library/freenove-esp32-s3-wroom-cam-ov2640-camera-assembled-headers-no-headers-step-1) |
+| `breadboard_400.step` | Breadboard 400 points. Modèle de STEAM BINH LONG, [GrabCAD](https://grabcad.com/library/breadboard-400-pin-1) |
+| `ultrason_HC-SR04.step` | Capteur à ultrasons HC-SR04. Modèle de Nicola Stelian Stefan, [GrabCAD](https://grabcad.com/library/hc-sr04-ultrasonic-sensor-15) |
 
 ---
 
