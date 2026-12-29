@@ -4914,7 +4914,7 @@
 			(members "1e47eecd-0e61-4162-9ad6-a723f82917b6" "df9a4c4a-edb2-4a3e-82d4-1bddddd6db0d")
 		)
 		(embedded_fonts no)
-		(model "/Users/lucasolivet/Documents/CESI/A4/SPI/Le-Guily/Meca/3D/3190 DRV8871 Breakout.step"
+		(model "${KIPRJMOD}/../../Meca/3D/3190 DRV8871 Breakout.step"
 			(offset
 				(xyz -11.5 -11.5 3.5)
 			)
@@ -5641,7 +5641,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "/Users/lucasolivet/Downloads/4502 6DoF IMU.step"
+		(model "${KIPRJMOD}/../../Meca/3D/IMU_LSM6DSOX_4438.step"
 			(offset
 				(xyz 9.5 4.5 3.5)
 			)
@@ -6405,7 +6405,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "/Users/lucasolivet/Documents/CESI/A4/SPI/Le-Guily/Meca/3D/WeAct-STM32WB55CoreBoard_V10 3D.step"
+		(model "${KIPRJMOD}/../../Meca/3D/WeAct-STM32WB55CoreBoard_V10 3D.step"
 			(offset
 				(xyz -93.1 -64.9 4)
 			)
@@ -8449,7 +8449,7 @@
 			(uuid "ed42f3ae-fc95-4f90-b9de-58243121fadc")
 		)
 		(embedded_fonts no)
-		(model "/Users/lucasolivet/Documents/CESI/A4/SPI/Le-Guily/Meca/3D/3190 DRV8871 Breakout.step"
+		(model "${KIPRJMOD}/../../Meca/3D/3190 DRV8871 Breakout.step"
 			(offset
 				(xyz -11.5 -11.5 3.5)
 			)

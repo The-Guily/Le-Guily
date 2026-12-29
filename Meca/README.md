@@ -25,7 +25,8 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 |---------|-----------|
 | `WeAct-STM32WB55CoreBoard_V10 3D.step` | Carte microcontrôleur WeAct STM32WB55 |
 | `3190 DRV8871 Breakout.step` | Module driver moteur Adafruit DRV8871 (réf. 3190) |
-| `6DOF_IMU_14_click_v100.step` | Module IMU MikroE 6DOF IMU 14 Click |
+| `IMU_LSM6DSOX_4438.step` | Module IMU Adafruit LSM6DSOX (réf. 4438). Modèle officiel, rangé sous la réf. 4502 chez Adafruit |
+| [`PCB_le_guily.step`](../HW/Le_Guily_kicad/production/PCB_le_guily.step) | PCB complet avec ses modules, rangé dans `HW/` |
 | `roue_65mm.step` | Roue de 65 mm |
 | `accouplement_hex_6mm.step` | Accouplement hexagonal 6 mm (liaison roue / arbre moteur) |
 | `support_L_JGB37.step` | Support en L du moteur JGB37 |
