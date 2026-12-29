@@ -4517,16 +4517,6 @@
 		)
 		(uuid "9c377612-f32a-4689-8a6b-c8e68959749a")
 	)
-	(text "LDO à dessouder pour éviter une remonté de \ncourant lorsque la batterie est branché"
-		(exclude_from_sim no)
-		(at 85.852 55.118 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "dca38ab7-6465-4dfd-ad48-48ae95f4165e")
-	)
 	(junction
 		(at 107.95 110.49)
 		(diameter 0)
@@ -4540,12 +4530,28 @@
 		(uuid "6bc5572c-bdfe-4dff-b500-aad693e9a190")
 	)
 	(no_connect
+		(at 229.87 135.89)
+		(uuid "02e478a8-6b3a-4d5c-9a0f-12dc9782eb91")
+	)
+	(no_connect
 		(at 111.76 -148.59)
 		(uuid "067007f6-f64d-4502-97e3-e38cb8b765ae")
 	)
 	(no_connect
 		(at 147.32 78.74)
 		(uuid "0747646e-0079-4c68-9e7e-570bc7fe5b17")
+	)
+	(no_connect
+		(at 229.87 146.05)
+		(uuid "08bb00ae-b978-4855-b59e-125d2790e227")
+	)
+	(no_connect
+		(at 229.87 138.43)
+		(uuid "0be92dd2-2869-49e0-b363-8cfe6a5fa454")
+	)
+	(no_connect
+		(at 229.87 133.35)
+		(uuid "0db3b92f-94d9-4760-be0c-e144f0f78b4d")
 	)
 	(no_connect
 		(at 76.2 -125.73)
@@ -4556,8 +4562,24 @@
 		(uuid "19fe6cd7-9c0d-4583-8592-5b4d214be35f")
 	)
 	(no_connect
+		(at 229.87 123.19)
+		(uuid "29512fc5-b806-412b-940d-90a4615950b4")
+	)
+	(no_connect
 		(at 299.72 -224.79)
 		(uuid "2be414ef-4795-48ae-b491-c06ebc86683f")
+	)
+	(no_connect
+		(at 194.31 135.89)
+		(uuid "2e115469-5f51-4c74-a74a-02df5c4daafa")
+	)
+	(no_connect
+		(at 194.31 138.43)
+		(uuid "2f6d660d-5662-44a6-a263-e6746d58651d")
+	)
+	(no_connect
+		(at 229.87 143.51)
+		(uuid "34da85e8-f422-41ee-9ba5-e392d9a18554")
 	)
 	(no_connect
 		(at 111.76 -138.43)
@@ -4572,8 +4594,16 @@
 		(uuid "468c82fb-bbea-4e70-8537-6313a8ee5876")
 	)
 	(no_connect
+		(at 194.31 140.97)
+		(uuid "478aa9b7-84cd-4115-b69b-0d602a5bf91f")
+	)
+	(no_connect
 		(at 111.76 -128.27)
 		(uuid "490bd0c1-2b6b-4699-a631-7b060536610b")
+	)
+	(no_connect
+		(at 229.87 128.27)
+		(uuid "4a0aff9c-471c-4528-9061-bf74518df437")
 	)
 	(no_connect
 		(at 111.76 -146.05)
@@ -4588,6 +4618,14 @@
 		(uuid "75d463be-28d6-466f-8058-5760be4c631c")
 	)
 	(no_connect
+		(at 229.87 148.59)
+		(uuid "76838d0e-2436-4b3c-9da6-b7aeecbe4223")
+	)
+	(no_connect
+		(at 229.87 140.97)
+		(uuid "80f13048-2139-4a57-8dd2-fabfc580f6fc")
+	)
+	(no_connect
 		(at 76.2 -140.97)
 		(uuid "82307334-b3e9-44f6-90ec-6bb17aceafbd")
 	)
@@ -4596,12 +4634,20 @@
 		(uuid "93ffcbfb-d92c-41c9-a2c4-a4807baf0bcc")
 	)
 	(no_connect
+		(at 194.31 130.81)
+		(uuid "94150cfa-a3d3-43c5-b217-a70313e5e572")
+	)
+	(no_connect
 		(at 76.2 -133.35)
 		(uuid "a50d994e-52bc-4e06-beb2-4b20a40fa5f6")
 	)
 	(no_connect
 		(at 111.76 -125.73)
 		(uuid "ae74ffc9-ba18-46b9-8ef0-6c6924aa2d12")
+	)
+	(no_connect
+		(at 229.87 125.73)
+		(uuid "b574f1c8-3793-4fba-bb6b-abc16a43651a")
 	)
 	(no_connect
 		(at 76.2 -135.89)
@@ -4614,6 +4660,10 @@
 	(no_connect
 		(at -17.78 -189.23)
 		(uuid "f14fcb13-54bc-4531-88ee-69a9441ad84e")
+	)
+	(no_connect
+		(at 229.87 118.11)
+		(uuid "fb5a4660-8308-4140-8a3a-ff202133aeb1")
 	)
 	(wire
 		(pts
@@ -7806,7 +7856,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "034cdd5c-54d7-45a5-b427-a16b54da4f7b")
-		(property "Reference" "R27"
+		(property "Reference" "R31"
 			(at 31.75 125.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7870,7 +7920,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R27")
+					(reference "R31")
 					(unit 1)
 				)
 			)
@@ -8047,7 +8097,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f5ebd8c-b36e-4a00-90b9-11277b60cd87")
-		(property "Reference" "Q6"
+		(property "Reference" "Q7"
 			(at 165.1 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8114,7 +8164,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "Q6")
+					(reference "Q7")
 					(unit 1)
 				)
 			)
@@ -8131,7 +8181,7 @@
 		(in_pos_files yes)
 		(dnp yes)
 		(uuid "1095a547-f1a5-407e-82e9-d36db4ad18b6")
-		(property "Reference" "R33"
+		(property "Reference" "R37"
 			(at 154.94 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8206,7 +8256,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R33")
+					(reference "R37")
 					(unit 1)
 				)
 			)
@@ -8223,7 +8273,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1137816b-2217-4001-ba74-6d7c959d2aca")
-		(property "Reference" "R35"
+		(property "Reference" "R39"
 			(at 234.95 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8287,7 +8337,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R35")
+					(reference "R39")
 					(unit 1)
 				)
 			)
@@ -8464,7 +8514,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1c5639ee-3357-44da-ac39-cbff01eefdfb")
-		(property "Reference" "J13"
+		(property "Reference" "J14"
 			(at 134.62 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8540,7 +8590,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "J13")
+					(reference "J14")
 					(unit 1)
 				)
 			)
@@ -8558,7 +8608,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "259efb73-06ca-4a3e-9c55-f689ddd69864")
-		(property "Reference" "J14"
+		(property "Reference" "J15"
 			(at 269.875 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8728,7 +8778,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "J14")
+					(reference "J15")
 					(unit 1)
 				)
 			)
@@ -8826,7 +8876,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "40f157e6-6451-4ebc-b49e-73f1395e1151")
-		(property "Reference" "R26"
+		(property "Reference" "R30"
 			(at 30.48 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8890,7 +8940,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R26")
+					(reference "R30")
 					(unit 1)
 				)
 			)
@@ -8907,7 +8957,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "487dece0-a6a3-4340-bbef-cc4e3fe0c528")
-		(property "Reference" "R29"
+		(property "Reference" "R33"
 			(at 138.43 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8971,7 +9021,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R29")
+					(reference "R33")
 					(unit 1)
 				)
 			)
@@ -8986,7 +9036,7 @@
 		(in_bom no)
 		(on_board no)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "4b7bf214-b226-4815-bc1d-326f47910466")
 		(property "Reference" "U8"
 			(at 80.01 27.305 0)
@@ -9072,7 +9122,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4dfb3ffb-438e-4063-9f9a-fa098884c1a6")
-		(property "Reference" "R30"
+		(property "Reference" "R34"
 			(at 138.43 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9136,7 +9186,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R30")
+					(reference "R34")
 					(unit 1)
 				)
 			)
@@ -9646,7 +9696,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "68889adb-b059-47ce-91cf-49c4e9c12033")
-		(property "Reference" "R31"
+		(property "Reference" "R35"
 			(at 138.43 184.15 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9710,7 +9760,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R31")
+					(reference "R35")
 					(unit 1)
 				)
 			)
@@ -9727,7 +9777,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7c80dce9-f815-4c13-b965-7275672b292d")
-		(property "Reference" "R34"
+		(property "Reference" "R38"
 			(at 219.71 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9791,7 +9841,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R34")
+					(reference "R38")
 					(unit 1)
 				)
 			)
@@ -9887,7 +9937,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a24ca9e6-83bb-43c9-b786-cc0c5ee36c02")
-		(property "Reference" "Q7"
+		(property "Reference" "Q8"
 			(at 165.1 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9954,7 +10004,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "Q7")
+					(reference "Q8")
 					(unit 1)
 				)
 			)
@@ -10404,7 +10454,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c3e0900e-257e-48a2-824a-4145b17f5bc8")
-		(property "Reference" "R32"
+		(property "Reference" "R36"
 			(at 154.94 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10468,7 +10518,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R32")
+					(reference "R36")
 					(unit 1)
 				)
 			)
@@ -10566,7 +10616,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dc89d30e-03fd-4eea-83a0-e84c380abb6c")
-		(property "Reference" "R28"
+		(property "Reference" "R32"
 			(at 138.43 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10630,7 +10680,7 @@
 		(instances
 			(project "Le_Guily"
 				(path "/22e98dce-5915-4dea-aae9-6a5ff1d0d891/c63c5912-0f9a-435d-b8c5-3832c8fecf28/46cb25da-ab0f-4954-a5ca-f37ff22cc13a"
-					(reference "R28")
+					(reference "R32")
 					(unit 1)
 				)
 			)
