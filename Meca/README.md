@@ -19,12 +19,16 @@ Le dimensionnement des moteurs est détaillé dans le [README hardware](../HW/RE
 
 ## Le robot
 
-![Le robot](Robot_v1/production/images/01_avant_gauche.png)
+La version actuelle est la **V2** (30/12/2026). La V1 est gardée comme historique.
+
+![Le robot V2](Robot_v2/production/images/01_avant_gauche.png)
 
 | Quoi | Où |
 |------|-----|
-| Modèle complet, à ouvrir dans Fusion 360 | [`Le-Guily_robot.f3d`](Robot_v1/Le-Guily_robot.f3d) |
-| Plans, fichiers d'impression, nomenclature et notice de montage | [`production/`](Robot_v1/production/) |
+| Modèle complet, à ouvrir dans Fusion 360 | [`Le-Guily_robot_V2.f3d`](Robot_v2/Le-Guily_robot_V2.f3d) |
+| Plans, fichiers d'impression, nomenclature et notice de montage | [`production/`](Robot_v2/production/) |
+| Changements entre la V1 et la V2 | [`production/README.md`](Robot_v2/production/README.md#ce-qui-change-par-rapport-à-la-v1) |
+| Premier jet du robot | [`Robot_v1/`](Robot_v1/) |
 
 ---
 
@@ -47,6 +51,7 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 | `ESP32-S3_Freenove_camera.step` | ESP32-S3 Freenove avec caméra OV2640 et broches. Modèle de SKR Electronics Lab, [GrabCAD](https://grabcad.com/library/freenove-esp32-s3-wroom-cam-ov2640-camera-assembled-headers-no-headers-step-1) |
 | `breadboard_400.step` | Breadboard 400 points. Modèle de STEAM BINH LONG, [GrabCAD](https://grabcad.com/library/breadboard-400-pin-1) |
 | `ultrason_HC-SR04.step` | Capteur à ultrasons HC-SR04. Modèle de Nicola Stelian Stefan, [GrabCAD](https://grabcad.com/library/hc-sr04-ultrasonic-sensor-15) |
+| `servo_SG90.step` | Micro-servo SG90 avec ses palonniers et ses vis. Modèle « SG90 - Micro Servo 9g - Tower Pro », [GrabCAD](https://grabcad.com/library/sg90-micro-servo-9g-tower-pro-1) |
 
 ---
 
@@ -56,14 +61,15 @@ Modèles 3D des composants achetés, dans [`3D/`](3D/) :
 Meca/
 ├── README.md
 ├── 3D/                       modèles des composants achetés
-└── Robot_v1/                 premier jet du robot complet
-    ├── Le-Guily_robot.f3d    modèle Fusion 360
+├── Robot_v1/                 premier jet du robot, gardé comme historique
+└── Robot_v2/                 robot actuel
+    ├── Le-Guily_robot_V2.f3d modèle Fusion 360
     └── production/
         ├── plans/            plans cotés (PDF)
         ├── 3MF/  STL/        pièces à imprimer
-        ├── STEP/  DXF/       formats d'échange, découpe de la vitre
+        ├── STEP/             format d'échange
         ├── images/           vues du robot
-        ├── script/           script Fusion qui construit le robot
+        ├── script/           script Fusion qui refait les exports
         └── *.md              nomenclature, impression, montage, câblage, masse
 ```
 
