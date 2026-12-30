@@ -31,6 +31,7 @@ Une extension **demande**, la base **décide** : une erreur dans le programme d'
 |---|---|
 | **Contrôler le robot** : depuis un **PC uniquement**, avec l'appli Python (pilotage, analyse des essais, logs) : `make dashboard` depuis `SW/` | [SW/dashboard/README.md](SW/dashboard/README.md) |
 | **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
+| **Le robot en vidéo** | [Voir le film](https://the-guily.github.io/Le-Guily/film/Le-Guily_pub.mp4) |
 
 Les pages en ligne sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
 
