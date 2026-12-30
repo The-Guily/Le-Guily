@@ -38,6 +38,8 @@ jobs:
           cp Website/index.html _site/index.html
           cp "Meca/Le-Guily en 3D.html" _site/maquette/index.html
           cp -r SW/doc/html _site/doc
+          mkdir -p _site/film
+          cp Meca/Robot_v2/film/Le-Guily_pub.mp4 _site/film/
 
       - uses: actions/upload-pages-artifact@v5
         with:
