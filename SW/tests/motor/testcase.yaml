@@ -1,0 +1,4 @@
+tests:
+  leguily.motor:
+    platform_allow:
+      - qemu_cortex_m3

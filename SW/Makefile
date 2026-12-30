@@ -23,7 +23,7 @@ EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
 .PHONY: help init up down shell check \
         build rebuild clean menuconfig ram_report rom_report \
         flash flash_usb \
-        test $(TEST_TARGETS) test_dashboard \
+        test $(TEST_TARGETS) test_ci test_dashboard \
         dashboard doc
 
 help:
@@ -112,6 +112,9 @@ $(TEST_TARGETS): test_%: check up
 	$(EXEC) bash -c "west build -p always -b $(QEMU_BOARD) -d $(BUILD_ROOT)/test_$* tests/$* && west build -d $(BUILD_ROOT)/test_$* -t run"
 
 test: $(TEST_TARGETS)
+
+test_ci: check up
+	$(EXEC) west twister -T tests -p $(QEMU_BOARD) -O $(BUILD_ROOT)/twister --clobber-output --inline-logs
 
 test_dashboard: $(VENV)/.installe
 	cd dashboard && .venv/bin/python -m unittest discover tests

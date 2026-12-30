@@ -31,6 +31,7 @@ Une extension **demande**, la base **décide** : une erreur dans le programme d'
 |---|---|
 | **Contrôler le robot** : depuis un **PC uniquement**, avec l'appli Python (pilotage, analyse des essais, logs) : `make dashboard` depuis `SW/` | [SW/dashboard/README.md](SW/dashboard/README.md) |
 | **Documentation du firmware** (Doxygen) | [the-guily.github.io/Le-Guily/doc](https://the-guily.github.io/Le-Guily/doc/) |
+| **Le robot en vidéo** | [Voir le film](https://the-guily.github.io/Le-Guily/film/Le-Guily_pub.mp4) |
 
 Les pages en ligne sont régénérées automatiquement à chaque fusion dans `main` (workflow [`site.yml`](.github/workflows/site.yml)).
 
@@ -495,3 +496,10 @@ Git ne sait pas fusionner deux modifications d'un même fichier binaire ou KiCad
 Le fichier `.gitignore` exclut automatiquement :
 `.DS_Store`, fichiers verrou Office (`~$…`), préférences et sauvegardes KiCad (`*.kicad_prl`, `*-backups/`, `.history/`), dossiers de compilation (`SW/build/`, `SW/.cache/`).
 Ne pas forcer leur ajout.
+---
+
+## Licence
+
+Le travail de l'équipe est publié sous licence [MIT](LICENSE) : il peut être utilisé, modifié et partagé, à condition de conserver le nom des auteurs et le texte de la licence.
+
+Les documents et modèles 3D de tiers (datasheets, fabricants, CESI) restent la propriété de leurs auteurs.
