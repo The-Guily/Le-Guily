@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion360",
+	"type":	"script",
+	"author":	"Equipe Le-Guily",
+	"description":	{
+		"":	"Exporte le robot V2 : STEP, STL, images, f3d"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
