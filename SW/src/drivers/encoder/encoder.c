@@ -74,4 +74,4 @@ int encoder_init(void) {
     return 0;
 }
 
-LEGUILY_DRIVER_DEFINE(encoder, encoder_init, NULL);
+LEGUILY_DRIVER_DEFINE_CRITICAL(encoder, encoder_init, NULL);

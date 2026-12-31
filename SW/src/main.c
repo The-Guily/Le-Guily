@@ -15,6 +15,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/hwinfo.h>
 #include <zephyr/app_version.h>
+#include "boot.h"
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -43,17 +44,22 @@ static void log_reset_cause(void) {
     }
 }
 
-int main(void) {
+/** Initialise les drivers indispensables, ou les autres. Renvoie faux si l'un d'eux échoue. */
+static bool init_drivers(bool critical) {
 
-    LOG_INF("Le-Guily v%s", APP_VERSION_STRING);
-    log_reset_cause();
+    bool ok = true;
 
     STRUCT_SECTION_FOREACH(leguily_driver, drv) {
+
+        if (drv->critical != critical) {
+            continue;
+        }
 
         int err = drv->init();
 
         if (err) {
             LOG_ERR("%s : erreur %d", drv->name, err);
+            ok = false;
             continue;
         }
         LOG_INF("%s : OK", drv->name);
@@ -63,6 +69,7 @@ int main(void) {
             if (err) {
 
                 LOG_ERR("%s : autotest en erreur (%d)", drv->name, err);
+                ok = false;
 
             } else {
 
@@ -70,6 +77,17 @@ int main(void) {
             }
         }
     }
+    return ok;
+}
+
+int main(void) {
+
+    LOG_INF("Le-Guily v%s", APP_VERSION_STRING);
+
+    log_reset_cause();
+    boot_done(init_drivers(true));
+    init_drivers(false);
+
     LOG_INF("main termine, les threads continuent");
     return 0;
 }

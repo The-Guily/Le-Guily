@@ -17,6 +17,7 @@
 #include "safety_check.h"
 #include "robot_config.h"
 #include <zephyr/logging/log.h>
+#include "boot.h"
 
 LOG_MODULE_REGISTER(safety, LOG_LEVEL_INF);
 
@@ -50,6 +51,8 @@ static float moving_average(float new_value) {
 }
 
 static void thread_safety(void *p1, void *p2, void *p3) {
+
+    (void)boot_wait();
 
     static uint32_t compteur;
 

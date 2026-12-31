@@ -26,6 +26,7 @@
 #include <zephyr/logging/log.h>
 #include "recorder.h"
 #include "wheels.h"
+#include "boot.h"
 
 LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
@@ -40,6 +41,8 @@ K_TIMER_DEFINE(control_timer, imu_isr, NULL);
 
 static void thread_control(void *p1, void *p2, void *p3) {
 
+    bool fault = !boot_wait();
+
     uint32_t last = k_cycle_get_32();
     uint32_t min_us = UINT32_MAX, max_us = 0, ticks = 0;
 
@@ -49,7 +52,6 @@ static void thread_control(void *p1, void *p2, void *p3) {
     float cmd = 0.0f;
 
     robot_mode_t mode = ROBOT_IDLE;
-    bool fault = false;
 
     uint32_t hold_ms = 0;
 

@@ -5,6 +5,7 @@ target_sources(app PRIVATE
     telemetry/telemetry.c
     channels/channels.c
     recorder/recorder.c
+    boot/boot.c
 )
 
 target_include_directories(app PRIVATE
@@ -15,4 +16,5 @@ target_include_directories(app PRIVATE
     telemetry
     channels
     recorder
+    boot
 )
