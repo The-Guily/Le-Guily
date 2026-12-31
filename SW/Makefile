@@ -8,7 +8,7 @@ QEMU_BOARD = qemu_cortex_m3
 BUILD_ROOT = build
 BUILD_DIR  = $(BUILD_ROOT)/firmware
 
-TESTS        = pid angle motor balance safety robot_mode datalog
+TESTS        = pid angle motor balance safety robot_mode datalog wheels
 TEST_TARGETS = $(addprefix test_,$(TESTS))
 
 VENV     = dashboard/.venv

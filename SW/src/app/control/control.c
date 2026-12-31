@@ -25,6 +25,7 @@
 #include "robot_mode.h"
 #include <zephyr/logging/log.h>
 #include "recorder.h"
+#include "wheels.h"
 
 LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
@@ -85,9 +86,16 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         float dt = dt_us / 1e6f;
 
-        int wheel_err = wheel_update(&ws, dt);
+        float left_deg = 0.0f;
+        float right_deg = 0.0f;
+        int wheel_err = encoder_read(&left_deg, &right_deg);
 
-        if (wheel_err != 0 && mode != ROBOT_FAULT) {
+        if (wheel_err == 0) {
+
+            wheel_update(&ws, left_deg, right_deg, dt);
+
+        } else if (mode != ROBOT_FAULT) {
+
             LOG_ERR("encodeurs : lecture echouee (%d)", wheel_err);
         }
 
