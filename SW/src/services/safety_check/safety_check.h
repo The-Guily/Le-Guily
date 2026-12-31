@@ -29,6 +29,10 @@ bool safety_can_start(uint32_t *hold_ms, float angle, float gyro);
  */
 bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv);
 
+/**
+ * Vrai après IMU_LOST_COUNT mesures d'affilée sous IMU_MIN_ACCEL.
+ * bad_count : nombre de mauvaises mesures, conservé par l'appelant (0 au départ).
+ */
 bool safety_imu_lost(uint32_t *bad_count, const float accel[3]);
 
 #endif
