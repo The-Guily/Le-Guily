@@ -30,6 +30,11 @@ jobs:
         if: steps.sw.outputs.change == 'true'
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
 
+      - name: Respect des couches
+        if: steps.sw.outputs.change == 'true'
+        working-directory: SW
+        run: make check_layers
+
       - name: Tests de l'appli
         if: steps.sw.outputs.change == 'true'
         working-directory: SW
