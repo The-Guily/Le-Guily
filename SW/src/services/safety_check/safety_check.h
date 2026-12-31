@@ -29,4 +29,6 @@ bool safety_can_start(uint32_t *hold_ms, float angle, float gyro);
  */
 bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv);
 
+bool safety_imu_lost(uint32_t *bad_count, const float accel[3]);
+
 #endif

@@ -39,6 +39,24 @@ bool safety_can_start(uint32_t *hold_ms, float angle, float gyro) {
     return *hold_ms >= START_HOLD_MS;
 }
 
+bool safety_imu_lost(uint32_t *bad_count, const float accel[3]) {
+
+    float sum = 0.0f;
+
+    for (int i = 0; i < 3; i++) {
+        sum += (accel[i] * accel[i]);
+    }
+
+    if (sum > (IMU_MIN_ACCEL * IMU_MIN_ACCEL)) {
+        *bad_count = 0;
+        return false;
+    }
+
+    (*bad_count)++;
+
+    return *bad_count >= IMU_LOST_COUNT;
+}
+
 bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv) {
 
     if (voltage_mv > VBAT_STOP_MV) {

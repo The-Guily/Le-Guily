@@ -26,6 +26,8 @@
 #define IMU_SIGN_FORWARD  1.0f /**< sens de l'axe : 1.0f, ou -1.0f s'il est à l'envers */
 #define IMU_SIGN_VERTICAL 1.0f /**< sens de l'axe : 1.0f, ou -1.0f s'il est à l'envers */
 #define IMU_SIGN_PITCH    1.0f /**< sens de l'axe : 1.0f, ou -1.0f s'il est à l'envers */
+#define IMU_MIN_ACCEL     2.0f /**< m/s², en dessous l'IMU ne répond plus (au repos : 9,81) */
+#define IMU_LOST_COUNT    10U  /**< mesures vides d'affilée avant le défaut, soit 50 ms */
 
 #define FILTER_ALPHA 0.98f /**< sans unité : 98 % gyroscope, 2 % accéléromètre. PROVISOIRE */
 
