@@ -37,6 +37,62 @@ static void imu_isr(struct k_timer *timer) {
     k_sem_give(&imu_ready);
 }
 
+/** Écrit dans les logs quand le robot change d'état. */
+static void log_mode_change(robot_mode_t previous, robot_mode_t mode) {
+
+    if (mode == previous) {
+        return;
+    }
+
+    if (mode == ROBOT_FALLEN || mode == ROBOT_LOW_BATTERY) {
+
+        LOG_WRN("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+    } else if (mode == ROBOT_FAULT) {
+
+        LOG_ERR("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+
+    } else {
+
+        LOG_INF("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
+    }
+}
+
+/** Affiche chaque seconde la période la plus courte et la plus longue de la boucle. */
+static void log_period(uint32_t dt_us) {
+
+    static uint32_t min_us = UINT32_MAX;
+    static uint32_t max_us;
+    static uint32_t ticks;
+
+    if (dt_us < min_us) {
+        min_us = dt_us;
+    }
+    if (dt_us > max_us) {
+        max_us = dt_us;
+    }
+
+    if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) {
+
+        LOG_DBG("periode : min %u us, max %u us", min_us, max_us);
+        min_us = UINT32_MAX;
+        max_us = 0;
+    }
+}
+
+/** Publie l'état du robot pour les autres threads. */
+static void publish_state(float angle, float speed, float cmd, robot_mode_t mode) {
+
+    struct robot_state state = {
+        .angle = angle,
+        .speed = speed,
+        .cmd = cmd,
+        .mode = mode,
+    };
+
+    zbus_chan_pub(&robot_state_chan, &state, K_NO_WAIT);
+}
+
 K_TIMER_DEFINE(control_timer, imu_isr, NULL);
 
 static void thread_control(void *p1, void *p2, void *p3) {
@@ -44,7 +100,6 @@ static void thread_control(void *p1, void *p2, void *p3) {
     bool fault = !boot_wait();
 
     uint32_t last = k_cycle_get_32();
-    uint32_t min_us = UINT32_MAX, max_us = 0, ticks = 0;
 
     struct wheel_state ws = {0};
     struct imu_data imu = {0};
@@ -151,21 +206,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
         robot_mode_t previous = mode;
         mode = robot_mode_next(mode, &ev);
 
-        if (mode != previous) {
-
-            if (mode == ROBOT_FALLEN || mode == ROBOT_LOW_BATTERY) {
-
-                LOG_WRN("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
-
-            } else if (mode == ROBOT_FAULT) {
-
-                LOG_ERR("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
-
-            } else {
-
-                LOG_INF("Le robot est passe de l'etat %d a l'etat %d", previous, mode);
-            }
-        }
+        log_mode_change(previous, mode);
 
         if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
             balance_init(&balance, balance.filter.angle);
@@ -202,28 +243,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
             recorder_save(mode);
         }
 
-        struct robot_state state = {
-            .angle = balance.filter.angle,
-            .speed = ws.speed_wheel,
-            .cmd = cmd,
-            .mode = mode,
-        };
+        publish_state(balance.filter.angle, ws.speed_wheel, cmd, mode);
 
-        zbus_chan_pub(&robot_state_chan, &state, K_NO_WAIT);
+        log_period(dt_us);
 
-        if (dt_us < min_us) {
-            min_us = dt_us;
-        }
-        if (dt_us > max_us) {
-            max_us = dt_us;
-        }
-
-        if (++ticks % (1000 / CONTROL_PERIOD_MS) == 0) {
-
-            LOG_DBG("periode : min %u us, max %u us", min_us, max_us);
-            min_us = UINT32_MAX;
-            max_us = 0;
-        }
         watchdog_feed();
     }
 }
