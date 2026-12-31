@@ -110,6 +110,77 @@ static void publish_state(float angle, float speed, float cmd, robot_mode_t mode
 
 K_TIMER_DEFINE(control_timer, imu_isr, NULL);
 
+/** Lit les encodeurs. Renvoie faux si la lecture échoue. */
+static bool read_wheels(float dt) {
+
+    float left_deg = 0.0f;
+    float right_deg = 0.0f;
+    int err = encoder_read(&left_deg, &right_deg);
+
+    if (err != 0) {
+        if (ctl.mode != ROBOT_FAULT) {
+            LOG_ERR("encodeurs : lecture echouee (%d)", err);
+        }
+        return false;
+    }
+
+    wheel_update(&ctl.ws, left_deg, right_deg, dt);
+    return true;
+}
+
+/** Lit la dernière mesure de batterie. Renvoie faux si elle est périmée. */
+static bool read_battery(void) {
+
+    zbus_chan_read(&battery_chan, &ctl.battery, K_NO_WAIT);
+
+    if (safety_battery_stale(k_uptime_get_32(), ctl.battery.time_ms)) {
+        if (ctl.mode != ROBOT_FAULT) {
+            LOG_ERR("batterie : plus de mesure recente");
+        }
+        return false;
+    }
+    return true;
+}
+
+/** Lit l'IMU. Renvoie faux si elle est absente ou débranchée. */
+static bool read_imu(void) {
+
+    int err = imu_read(&ctl.imu);
+
+    if (err == 0 && safety_imu_lost(&ctl.imu_bad_count, ctl.imu.accel)) {
+        err = -EIO;
+    }
+
+    if (err != 0) {
+        if (ctl.mode != ROBOT_FAULT) {
+            LOG_ERR("IMU : lecture echouee (%d)", err);
+        }
+        return false;
+    }
+    return true;
+}
+
+/** Calcule la commande des moteurs, et regarde si le robot est tombé ou peut démarrer. */
+static void update_balance(float dt, struct robot_events *ev) {
+
+    float accel_forward = IMU_SIGN_FORWARD * ctl.imu.accel[IMU_AXIS_FORWARD];
+    float accel_vertical = IMU_SIGN_VERTICAL * ctl.imu.accel[IMU_AXIS_VERTICAL];
+    float gyro_pitch = IMU_SIGN_PITCH * ctl.imu.gyro[IMU_AXIS_PITCH];
+
+    if (!ctl.imu_started) {
+        float start_angle = angle_from_accel(accel_forward, accel_vertical);
+        balance_init(&ctl.balance, start_angle);
+        ctl.imu_started = true;
+    }
+
+    ctl.cmd = balance_update(&ctl.balance, 0, ctl.ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
+
+    if (safety_is_fallen(ctl.balance.filter.angle)) {
+        ev->fallen = true;
+    }
+    ev->can_start = safety_can_start(&ctl.hold_ms, ctl.balance.filter.angle, gyro_pitch) && !recorder_is_busy();
+}
+
 static void thread_control(void *p1, void *p2, void *p3) {
 
     ctl.fault = !boot_wait();
@@ -142,64 +213,17 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         float dt = dt_us / 1e6f;
 
-        float left_deg = 0.0f;
-        float right_deg = 0.0f;
-        int wheel_err = encoder_read(&left_deg, &right_deg);
-
-        if (wheel_err == 0) {
-
-            wheel_update(&ctl.ws, left_deg, right_deg, dt);
-
-        } else if (ctl.mode != ROBOT_FAULT) {
-
-            LOG_ERR("encodeurs : lecture echouee (%d)", wheel_err);
-        }
-
-        zbus_chan_read(&battery_chan, &ctl.battery, K_NO_WAIT);
-
-        bool battery_stale = safety_battery_stale(k_uptime_get_32(), ctl.battery.time_ms);
-
-        if (battery_stale && ctl.mode != ROBOT_FAULT) {
-            LOG_ERR("batterie : plus de mesure recente");
-        }
+        bool wheels_ok = read_wheels(dt);
+        bool battery_ok = read_battery();
+        bool imu_ok = read_imu();
 
         struct robot_events ev = {
-
-            .fault = ctl.fault || (wheel_err != 0) || battery_stale,
+            .fault = ctl.fault || !wheels_ok || !battery_ok || !imu_ok,
             .battery_low = ctl.battery.low,
         };
 
-        int imu_err = imu_read(&ctl.imu);
-
-        if (imu_err == 0 && safety_imu_lost(&ctl.imu_bad_count, ctl.imu.accel)) {
-            imu_err = -EIO;
-        }
-
-        if (imu_err == 0) {
-
-            float accel_forward = IMU_SIGN_FORWARD * ctl.imu.accel[IMU_AXIS_FORWARD];
-            float accel_vertical = IMU_SIGN_VERTICAL * ctl.imu.accel[IMU_AXIS_VERTICAL];
-            float gyro_pitch = IMU_SIGN_PITCH * ctl.imu.gyro[IMU_AXIS_PITCH];
-
-            if (!ctl.imu_started) {
-                float start_angle = angle_from_accel(accel_forward, accel_vertical);
-                balance_init(&ctl.balance, start_angle);
-                ctl.imu_started = true;
-            }
-
-            ctl.cmd = balance_update(&ctl.balance, 0, ctl.ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
-
-            if (safety_is_fallen(ctl.balance.filter.angle)) {
-                ev.fallen = true;
-            }
-            ev.can_start = safety_can_start(&ctl.hold_ms, ctl.balance.filter.angle, gyro_pitch) && !recorder_is_busy();
-        } else {
-
-            ev.fault = true;
-
-            if (ctl.mode != ROBOT_FAULT) {
-                LOG_ERR("IMU : lecture echouee (%d)", imu_err);
-            }
+        if (imu_ok) {
+            update_balance(dt, &ev);
         }
 
         robot_mode_t previous = ctl.mode;
