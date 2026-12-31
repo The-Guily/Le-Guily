@@ -14,6 +14,7 @@
 #include "driver_init.h"
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/hwinfo.h>
+#include <zephyr/app_version.h>
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -44,6 +45,7 @@ static void log_reset_cause(void) {
 
 int main(void) {
 
+    LOG_INF("Le-Guily v%s", APP_VERSION_STRING);
     log_reset_cause();
 
     STRUCT_SECTION_FOREACH(leguily_driver, drv) {
