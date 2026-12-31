@@ -93,3 +93,10 @@ ZTEST(safety_tests, test_imu_debranchee) {
     }
     zassert_true(safety_imu_lost(&bad_count, accel));
 }
+
+ZTEST(safety_tests, test_batterie_perimee) {
+
+    zassert_false(safety_battery_stale(10000, 9500));
+    zassert_false(safety_battery_stale(10000, 8000));
+    zassert_true(safety_battery_stale(10000, 7000));
+}

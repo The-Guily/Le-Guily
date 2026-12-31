@@ -44,11 +44,12 @@
 #define WHEEL_RADIUS_M 0.0325f /**< m, roue de 65 mm de diamètre */
 #define VEL_ALPHA      0.2f    /**< sans unité : part de la nouvelle mesure dans la vitesse filtrée */
 
-#define VBAT_DIV_NUM   127   /**< pont diviseur : R24 + R25 (100 + 27 kOhm) */
-#define VBAT_DIV_DEN   27    /**< pont diviseur : R25 (27 kOhm) */
-#define VBAT_WARN_MV   10500 /**< mV, batterie faible : prévenir (3,5 V par élément) */
-#define VBAT_STOP_MV   9900  /**< mV, batterie vide : arrêter (3,3 V par élément) */
-#define VBAT_LOW_COUNT 5U    /**< mesures basses d'affilée avant d'arrêter, soit environ 2,5 s */
+#define VBAT_DIV_NUM       127   /**< pont diviseur : R24 + R25 (100 + 27 kOhm) */
+#define VBAT_DIV_DEN       27    /**< pont diviseur : R25 (27 kOhm) */
+#define VBAT_WARN_MV       10500 /**< mV, batterie faible : prévenir (3,5 V par élément) */
+#define VBAT_STOP_MV       9900  /**< mV, batterie vide : arrêter (3,3 V par élément) */
+#define VBAT_LOW_COUNT     5U    /**< mesures basses d'affilée avant d'arrêter, soit environ 2,5 s */
+#define BATTERY_TIMEOUT_MS 2000U /**< ms, âge maximal d'une mesure de batterie */
 
 #define DATALOG_SECONDS 20   /**< s, durée gardée en mémoire (4 000 octets par seconde) */
 #define DATALOG_MIN_MS  1000 /**< ms, un essai plus court n'est pas copié en flash */
