@@ -1,3 +1,14 @@
+/**
+ * @file
+ * @brief  Démarrage
+ *
+ * feu vert donné par main aux threads une fois les drivers indispensables prêts.
+ *
+ * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
+ *
+ * Le-Guily - Robot auto-équilibré à deux roues - CESI A4, projet SPI
+ */
+
 #include "boot.h"
 #include <zephyr/kernel.h>
 

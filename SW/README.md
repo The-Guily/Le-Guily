@@ -92,13 +92,15 @@ La console de débogage passe par l'**USB** de la carte (USART1 n'est pas dispon
 SW/
 ├── Makefile                  commandes make (compilation dans Docker, flash, tests…)
 ├── CMakeLists.txt            point de départ de la compilation : appelle celui de chaque couche
+├── VERSION                   version du firmware, à changer avant chaque release
 ├── prj.conf                  options Zephyr communes à toutes les cartes
-├── sections-rom.ld           table des drivers (remplie par LEGUILY_DRIVER_DEFINE)
+├── sections-rom.ld           table des drivers (remplie par LEGUILY_DRIVER_DEFINE et LEGUILY_DRIVER_DEFINE_CRITICAL)
 ├── boards/
 │   ├── weact_stm32wb55_core.conf       options Zephyr de la vraie carte
 │   └── weact_stm32wb55_core.overlay    description du matériel (SPI, ADC, encodeurs, console)
 │
 ├── scripts/
+│   ├── check_layers.py       vérifie le respect des couches (make check_layers)
 │   └── zephyr_init.sh        téléchargement de Zephyr et de ses modules (make init)
 ├── tests/                    tests Ztest, un dossier par test (make test)
 ├── LeGuilyModule/            librairie Arduino pour la passerelle ESP32
@@ -106,10 +108,11 @@ SW/
 └── src/
     ├── main.c                point d'entrée : initialise les drivers
     ├── robot_config.h        TOUS LES RÉGLAGES DU ROBOT
-    ├── driver_init.h         macro LEGUILY_DRIVER_DEFINE
+    ├── driver_init.h         macros LEGUILY_DRIVER_DEFINE et LEGUILY_DRIVER_DEFINE_CRITICAL (driver indispensable)
     ├── user/                 VOS MODULES (avec un exemple à copier)
     ├── app/                  couche APPLICATION
     │   ├── priorities.h      priorités des threads et taille de leur pile
+    │   ├── boot/             feu vert de main quand les drivers sont prêts
     │   ├── channels/         données partagées entre les threads (zbus)
     │   ├── control/          boucle d'équilibre
     │   ├── safety/           surveillance de la batterie
@@ -118,7 +121,8 @@ SW/
     │   └── recorder/         enregistrement des essais (datalog)
     ├── services/             couche SERVICES
     │   ├── balance/          filtre d'angle + double PID
-    │   ├── safety_check/     règles de sécurité : chute, départ, batterie
+    │   ├── wheels/           position et vitesse des roues
+    │   ├── safety_check/     règles de sécurité : chute, départ, batterie, IMU
     │   ├── robot_mode/       états du robot
     │   ├── datalog/          tampon circulaire des mesures
     │   └── motion/
@@ -132,12 +136,13 @@ SW/
 
 Chaque module a un fichier `.c` (le code) et un fichier `.h` (les fonctions qu'il propose aux autres modules).
 
-Les threads ne sont pas lancés par `main.c` : chacun est déclaré dans son propre fichier avec `K_THREAD_DEFINE`, et Zephyr le démarre automatiquement. `main.c` se contente d'initialiser les drivers, puis se termine.
+Les threads ne sont pas lancés par `main.c` : chacun est déclaré dans son propre fichier avec `K_THREAD_DEFINE`, et Zephyr le démarre automatiquement. `main.c` se contente d'initialiser les drivers, puis se termine. `control` et `safety` attendent son feu vert (`app/boot`), donné une fois les drivers indispensables prêts : IMU, encodeurs, moteurs et batterie.
 
 ### État d'avancement
 
 | Module | Couche | État actuel |
 |--------|--------|-------------|
+| `app/boot` | Application | Fait attendre CONTROL et SAFETY jusqu'à ce que les drivers indispensables soient prêts. Si l'un d'eux échoue, le robot passe en défaut |
 | `app/control` | Application | Boucle à 200 Hz (toutes les 5 ms), cadencée par un timer qui **remplace provisoirement** l'interruption de l'IMU. Lit les capteurs, calcule la commande, applique la sécurité et commande les moteurs |
 | `app/safety` | Application | Mesure la batterie environ deux fois par seconde (moyenne sur 10 mesures), avertit sous 10,5 V et demande l'arrêt sous 9,9 V |
 | `app/module_manager` | Application | Envoie le heartbeat à la passerelle et décode les trames reçues. La liste des modules et les autorisations restent à écrire |
@@ -145,12 +150,13 @@ Les threads ne sont pas lancés par `main.c` : chacun est déclaré dans son pro
 | `app/recorder` | Application | Garde les 20 dernières secondes d'équilibre, les copie en flash à l'arrêt et les envoie en CSV par USB |
 | `app/channels` | Application | Deux canaux zbus : état du robot (publié par CONTROL) et batterie (publié par SAFETY) |
 | `services/balance` | Services | Filtre complémentaire et double PID : la vitesse choisit l'angle, l'angle choisit la commande |
-| `services/safety_check` | Services | Détection de chute, départ après une seconde droit et immobile, batterie trop faible |
+| `services/wheels` | Services | Position et vitesse des roues et du robot, à partir de l'angle des encodeurs |
+| `services/safety_check` | Services | Détection de chute, départ après une seconde droit et immobile, batterie trop faible, IMU débranchée, mesure de batterie périmée |
 | `services/robot_mode` | Services | Cinq états : repos, équilibre, chute, défaut, batterie faible |
 | `services/datalog` | Services | Tampon circulaire utilisé par `recorder` |
 | `drivers/imu` | Drivers | Initialisation et lecture de l'accéléromètre et du gyroscope en SPI |
 | `drivers/motor` | Drivers | Commande des deux DRV8871 en PWM à 20 kHz (TIM16 et TIM17). Seul CONTROL a le droit de s'en servir |
-| `drivers/encoder` | Drivers | Lecture des deux encodeurs (TIM1 et TIM2 en mode encodeur, 836 impulsions par tour de roue), calcul de la position et de la vitesse des roues et du robot |
+| `drivers/encoder` | Drivers | Lecture de l'angle des deux roues (TIM1 et TIM2 en mode encodeur, 836 impulsions par tour de roue) |
 | `drivers/battery` | Drivers | Lecture de la tension sur l'ADC (PA4), corrigée du pont diviseur |
 | `drivers/ble` | Drivers | Annonce BLE sous le nom `Le_Guily`, service avec une caractéristique de télémétrie (envoi) et une de commande. Les commandes reçues **ne sont pas encore traitées** |
 | `drivers/ext_uart` | Drivers | Liaison série avec la passerelle ESP32 (LPUART1) |
