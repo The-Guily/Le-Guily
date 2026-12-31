@@ -2,8 +2,7 @@
  * @file
  * @brief  Driver encodeurs
  *
- * lit les deux décodeurs en quadrature (qdec0, qdec1) et
- * calcule la position et la vitesse filtrée des roues et du robot.
+ * lit l'angle des deux roues avec les décodeurs en quadrature (qdec0, qdec1).
  *
  * @author Axel Guilly, Lucas Olivet, Julien Ung, Joseph Griois
  *
@@ -16,12 +15,9 @@
 #include <zephyr/drivers/sensor.h>
 #include "encoder.h"
 #include <stdbool.h>
-#include "robot_config.h"
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_REGISTER(encoder, LOG_LEVEL_INF);
-
-#define DEG_TO_RAD (3.14159265f / 180.0f)
 
 static const struct device *const encodeur_0 = DEVICE_DT_GET(DT_ALIAS(qdec0));
 
@@ -59,62 +55,6 @@ int encoder_read(float *left_deg, float *right_deg) {
 
     *left_deg = sensor_value_to_float(&val_encodeur_0);
     *right_deg = sensor_value_to_float(&val_encodeur_1);
-
-    return 0;
-}
-
-static float wrap_deg(float value) {
-
-    if (value > 180.0f) {
-
-        value = value - 360.0f;
-    } else if (value < -180.0f) {
-
-        value = value + 360.0f;
-    }
-
-    return value;
-}
-
-int wheel_update(struct wheel_state *s, float dt) {
-
-    static float last_left;
-    static float last_right;
-
-    static bool first_measure = true;
-
-    float left;
-    float right;
-
-    int rc = encoder_read(&left, &right);
-
-    if (rc != 0) {
-
-        return rc;
-    }
-
-    if (first_measure) {
-
-        last_left = left;
-        last_right = right;
-        first_measure = false;
-        return 0;
-    }
-
-    float delta_left = wrap_deg(last_left - left) * DEG_TO_RAD;
-    float delta_right = wrap_deg(last_right - right) * DEG_TO_RAD;
-
-    last_right = right;
-    last_left = left;
-
-    s->wheel_pos_left = s->wheel_pos_left + delta_left;
-    s->wheel_pos_right = s->wheel_pos_right + delta_right;
-
-    s->speed_left = s->speed_left + (VEL_ALPHA * (delta_left / dt - s->speed_left));
-    s->speed_right = s->speed_right + (VEL_ALPHA * (delta_right / dt - s->speed_right));
-
-    s->position = WHEEL_RADIUS_M * (s->wheel_pos_left + s->wheel_pos_right) / 2.0f;
-    s->speed_wheel = WHEEL_RADIUS_M * (s->speed_left + s->speed_right) / 2.0f;
 
     return 0;
 }
