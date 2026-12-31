@@ -71,6 +71,7 @@ static void thread_safety(void *p1, void *p2, void *p3) {
                 struct battery_state battery = {
                     .voltage_mv = (int32_t)moyenne,
                     .low = safety_battery_low(&low_count, (int32_t)moyenne),
+                    .time_ms = k_uptime_get_32(),
                 };
 
                 if (battery.voltage_mv < VBAT_WARN_MV && !warned) {
