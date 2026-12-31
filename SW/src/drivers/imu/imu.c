@@ -29,6 +29,11 @@ int imu_init(void) {
 }
 
 int imu_read(struct imu_data *d) {
+
+    if (!device_is_ready(imu)) {
+        return -ENODEV;
+    }
+
     struct sensor_value acc[3], gyr[3];
     int err = sensor_sample_fetch(imu);
 
