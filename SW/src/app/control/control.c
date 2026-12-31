@@ -181,6 +181,55 @@ static void update_balance(float dt, struct robot_events *ev) {
     ev->can_start = safety_can_start(&ctl.hold_ms, ctl.balance.filter.angle, gyro_pitch) && !recorder_is_busy();
 }
 
+/** Prépare le passage en équilibre : le calcul repart de l'angle actuel. */
+static void start_balance(void) {
+
+    balance_init(&ctl.balance, ctl.balance.filter.angle);
+    ctl.cmd = 0.0f;
+    ctl.start_ms = k_uptime_get_32();
+}
+
+/** Envoie la commande aux moteurs en équilibre, les coupe dans tous les autres cas. */
+static void drive_motors(void) {
+
+    if (ctl.mode != ROBOT_BALANCE) {
+        ctl.cmd = 0.0f;
+        motor_stop();
+        return;
+    }
+
+    if (MOTORS_ENABLED) {
+
+        int err = motor_set(ctl.cmd, ctl.cmd);
+
+        if (err != 0) {
+            ctl.fault = true;
+            LOG_ERR("motor_set a echoue (%d)", err);
+        }
+    }
+}
+
+/** Enregistre l'essai en cours, et demande sa copie en flash quand il se termine. */
+static void record_trial(robot_mode_t previous) {
+
+    if (ctl.mode != ROBOT_BALANCE && previous != ROBOT_BALANCE) {
+        return;
+    }
+
+    struct datalog_entry entry = {
+        .time_ms = k_uptime_get_32(),
+        .angle = ctl.balance.filter.angle,
+        .target_angle = ctl.balance.pid.target_angle,
+        .speed = ctl.ws.speed_wheel,
+        .cmd = ctl.cmd,
+    };
+    recorder_add(&entry);
+
+    if (ctl.mode != ROBOT_BALANCE && k_uptime_get_32() - ctl.start_ms >= DATALOG_MIN_MS) {
+        recorder_save(ctl.mode);
+    }
+}
+
 static void thread_control(void *p1, void *p2, void *p3) {
 
     ctl.fault = !boot_wait();
@@ -232,40 +281,11 @@ static void thread_control(void *p1, void *p2, void *p3) {
         log_mode_change(previous, ctl.mode);
 
         if (ctl.mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
-            balance_init(&ctl.balance, ctl.balance.filter.angle);
-            ctl.cmd = 0.0f;
-            ctl.start_ms = k_uptime_get_32();
+            start_balance();
         }
 
-        if (ctl.mode != ROBOT_BALANCE) {
-            ctl.cmd = 0.0f;
-            motor_stop();
-        } else if (MOTORS_ENABLED) {
-
-            err = motor_set(ctl.cmd, ctl.cmd);
-
-            if (err != 0) {
-
-                ctl.fault = true;
-                LOG_ERR("motor_set a echoue (%d)", err);
-            }
-        }
-
-        if (ctl.mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
-
-            struct datalog_entry entry = {
-                .time_ms = k_uptime_get_32(),
-                .angle = ctl.balance.filter.angle,
-                .target_angle = ctl.balance.pid.target_angle,
-                .speed = ctl.ws.speed_wheel,
-                .cmd = ctl.cmd,
-            };
-            recorder_add(&entry);
-        }
-        if (previous == ROBOT_BALANCE && ctl.mode != ROBOT_BALANCE && k_uptime_get_32() - ctl.start_ms >= DATALOG_MIN_MS) {
-            recorder_save(ctl.mode);
-        }
-
+        drive_motors();
+        record_trial(previous);
         publish_state(ctl.balance.filter.angle, ctl.ws.speed_wheel, ctl.cmd, ctl.mode);
 
         log_period(dt_us);
