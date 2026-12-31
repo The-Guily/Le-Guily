@@ -93,9 +93,15 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
 
+        bool battery_stale = safety_battery_stale(k_uptime_get_32(), battery.time_ms);
+
+        if (battery_stale && mode != ROBOT_FAULT) {
+            LOG_ERR("batterie : plus de mesure recente");
+        }
+
         struct robot_events ev = {
 
-            .fault = fault || (wheel_err != 0),
+            .fault = fault || (wheel_err != 0) || battery_stale,
             .battery_low = battery.low,
         };
 

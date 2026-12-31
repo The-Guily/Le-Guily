@@ -76,3 +76,15 @@ bool safety_battery_low(uint32_t *low_count, int32_t voltage_mv) {
         return true;
     }
 }
+
+bool safety_battery_stale(uint32_t now_ms, uint32_t last_ms) {
+
+    if ((now_ms - last_ms) > BATTERY_TIMEOUT_MS) {
+
+        return true;
+
+    } else {
+
+        return false;
+    }
+}

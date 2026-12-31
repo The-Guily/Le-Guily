@@ -29,6 +29,7 @@ struct robot_state {
 struct battery_state {
     int32_t voltage_mv;
     bool low;
+    uint32_t time_ms;
 };
 
 ZBUS_CHAN_DECLARE(battery_chan);
