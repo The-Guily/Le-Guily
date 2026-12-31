@@ -16,6 +16,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+import re
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -68,6 +69,13 @@ class Protocol(unittest.TestCase):
         lines = demo.simulate(seed=1).splitlines()
         del lines[100]
         self.assertFalse(protocol.parse_datalog_text("\n".join(lines)).complete)
+
+    def test_states(self):
+        names = {"IDLE": "repos", "BALANCE": "équilibre", "FALLEN": "chute",
+                 "FAULT": "défaut", "LOW_BATTERY": "batterie faible"}
+        header = Path(__file__).resolve().parents[2] / "src/services/robot_mode/robot_mode.h"
+        found = re.findall(r"ROBOT_(\w+) = (\d+)", header.read_text(encoding="utf-8"))
+        self.assertEqual({int(n): names[k] for k, n in found}, protocol.STATES)
 
 
 class Analysis(unittest.TestCase):
@@ -172,6 +180,8 @@ class App(unittest.TestCase):
                     key = os.read(robot, 1)
                 except OSError:
                     return
+                if not key:
+                    return
                 if key == b"d":
                     asked.append(key)
                     lines = answers.pop(0) or ["#DATALOG_EMPTY"]
@@ -179,7 +189,8 @@ class App(unittest.TestCase):
                     for line in lines:
                         os.write(robot, (line + "\r\n").encode())
 
-        threading.Thread(target=fake_robot, daemon=True).start()
+        robot_thread = threading.Thread(target=fake_robot, daemon=True)
+        robot_thread.start()
         events = self.hub.subscribe()
         seen = []
 
@@ -202,8 +213,10 @@ class App(unittest.TestCase):
         self.assertEqual({(e["level"], e["module"]) for e in logs}, {("wrn", "safety")})
         self.call("/api/usb/disconnect", {})
         self.assertEqual(self.hub.states["usb"]["state"], "off")
-        os.close(robot)
         os.close(port)
+        robot_thread.join(timeout=2)
+        self.assertFalse(robot_thread.is_alive())
+        os.close(robot)
 
     def test_silent_robot(self):
         self.hub.usb._serial = types.SimpleNamespace(write=lambda data: None)
