@@ -97,4 +97,4 @@ int motor_stop(void) {
     return err_left ? err_left : err_right;
 }
 
-LEGUILY_DRIVER_DEFINE(motor, motor_init, NULL);
+LEGUILY_DRIVER_DEFINE_CRITICAL(motor, motor_init, NULL);

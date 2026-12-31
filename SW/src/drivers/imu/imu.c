@@ -51,4 +51,4 @@ int imu_read(struct imu_data *d) {
     return 0;
 }
 
-LEGUILY_DRIVER_DEFINE(imu, imu_init, NULL);
+LEGUILY_DRIVER_DEFINE_CRITICAL(imu, imu_init, NULL);

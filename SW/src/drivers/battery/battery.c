@@ -65,4 +65,4 @@ int battery_read_mv(int32_t *mv) {
     return 0;
 }
 
-LEGUILY_DRIVER_DEFINE(battery, battery_init, NULL);
+LEGUILY_DRIVER_DEFINE_CRITICAL(battery, battery_init, NULL);
