@@ -37,6 +37,21 @@ static void imu_isr(struct k_timer *timer) {
     k_sem_give(&imu_ready);
 }
 
+/** Tout ce que la boucle garde d'un tour à l'autre. Utilisé par le thread control uniquement. */
+static struct {
+    struct wheel_state ws;
+    struct imu_data imu;
+    struct battery_state battery;
+    balance_t balance;
+    robot_mode_t mode;
+    float cmd;
+    bool fault;
+    bool imu_started; /**< faux tant que l'angle de départ n'est pas connu */
+    uint32_t hold_ms;
+    uint32_t start_ms;
+    uint32_t imu_bad_count;
+} ctl;
+
 /** Écrit dans les logs quand le robot change d'état. */
 static void log_mode_change(robot_mode_t previous, robot_mode_t mode) {
 
@@ -97,39 +112,23 @@ K_TIMER_DEFINE(control_timer, imu_isr, NULL);
 
 static void thread_control(void *p1, void *p2, void *p3) {
 
-    bool fault = !boot_wait();
+    ctl.fault = !boot_wait();
 
     uint32_t last = k_cycle_get_32();
 
-    struct wheel_state ws = {0};
-    struct imu_data imu = {0};
-    balance_t balance;
-    float cmd = 0.0f;
-
-    robot_mode_t mode = ROBOT_IDLE;
-
-    uint32_t hold_ms = 0;
-
-    struct battery_state battery = {0};
-
-    bool first_imu = true;
-
-    uint32_t start_ms = 0;
-    uint32_t imu_bad_count = 0;
-
-    balance_init(&balance, 0.0f);
+    balance_init(&ctl.balance, 0.0f);
 
     k_timer_start(&control_timer, K_MSEC(CONTROL_PERIOD_MS), K_MSEC(CONTROL_PERIOD_MS));
 
     int err = motor_take();
     if (err != 0) {
-        fault = true;
+        ctl.fault = true;
         LOG_ERR("motor_take() a echoue (%d)", err);
     }
 
     err = watchdog_init();
     if (err != 0) {
-        fault = true;
+        ctl.fault = true;
         LOG_ERR("watchdog_init a echoue (%d)", err);
     }
 
@@ -149,101 +148,101 @@ static void thread_control(void *p1, void *p2, void *p3) {
 
         if (wheel_err == 0) {
 
-            wheel_update(&ws, left_deg, right_deg, dt);
+            wheel_update(&ctl.ws, left_deg, right_deg, dt);
 
-        } else if (mode != ROBOT_FAULT) {
+        } else if (ctl.mode != ROBOT_FAULT) {
 
             LOG_ERR("encodeurs : lecture echouee (%d)", wheel_err);
         }
 
-        zbus_chan_read(&battery_chan, &battery, K_NO_WAIT);
+        zbus_chan_read(&battery_chan, &ctl.battery, K_NO_WAIT);
 
-        bool battery_stale = safety_battery_stale(k_uptime_get_32(), battery.time_ms);
+        bool battery_stale = safety_battery_stale(k_uptime_get_32(), ctl.battery.time_ms);
 
-        if (battery_stale && mode != ROBOT_FAULT) {
+        if (battery_stale && ctl.mode != ROBOT_FAULT) {
             LOG_ERR("batterie : plus de mesure recente");
         }
 
         struct robot_events ev = {
 
-            .fault = fault || (wheel_err != 0) || battery_stale,
-            .battery_low = battery.low,
+            .fault = ctl.fault || (wheel_err != 0) || battery_stale,
+            .battery_low = ctl.battery.low,
         };
 
-        int imu_err = imu_read(&imu);
+        int imu_err = imu_read(&ctl.imu);
 
-        if (imu_err == 0 && safety_imu_lost(&imu_bad_count, imu.accel)) {
+        if (imu_err == 0 && safety_imu_lost(&ctl.imu_bad_count, ctl.imu.accel)) {
             imu_err = -EIO;
         }
 
         if (imu_err == 0) {
 
-            float accel_forward = IMU_SIGN_FORWARD * imu.accel[IMU_AXIS_FORWARD];
-            float accel_vertical = IMU_SIGN_VERTICAL * imu.accel[IMU_AXIS_VERTICAL];
-            float gyro_pitch = IMU_SIGN_PITCH * imu.gyro[IMU_AXIS_PITCH];
+            float accel_forward = IMU_SIGN_FORWARD * ctl.imu.accel[IMU_AXIS_FORWARD];
+            float accel_vertical = IMU_SIGN_VERTICAL * ctl.imu.accel[IMU_AXIS_VERTICAL];
+            float gyro_pitch = IMU_SIGN_PITCH * ctl.imu.gyro[IMU_AXIS_PITCH];
 
-            if (first_imu) {
+            if (!ctl.imu_started) {
                 float start_angle = angle_from_accel(accel_forward, accel_vertical);
-                balance_init(&balance, start_angle);
-                first_imu = false;
+                balance_init(&ctl.balance, start_angle);
+                ctl.imu_started = true;
             }
 
-            cmd = balance_update(&balance, 0, ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
+            ctl.cmd = balance_update(&ctl.balance, 0, ctl.ws.speed_wheel, accel_forward, accel_vertical, gyro_pitch, dt);
 
-            if (safety_is_fallen(balance.filter.angle)) {
+            if (safety_is_fallen(ctl.balance.filter.angle)) {
                 ev.fallen = true;
             }
-            ev.can_start = safety_can_start(&hold_ms, balance.filter.angle, gyro_pitch) && !recorder_is_busy();
+            ev.can_start = safety_can_start(&ctl.hold_ms, ctl.balance.filter.angle, gyro_pitch) && !recorder_is_busy();
         } else {
 
             ev.fault = true;
 
-            if (mode != ROBOT_FAULT) {
+            if (ctl.mode != ROBOT_FAULT) {
                 LOG_ERR("IMU : lecture echouee (%d)", imu_err);
             }
         }
 
-        robot_mode_t previous = mode;
-        mode = robot_mode_next(mode, &ev);
+        robot_mode_t previous = ctl.mode;
+        ctl.mode = robot_mode_next(ctl.mode, &ev);
 
-        log_mode_change(previous, mode);
+        log_mode_change(previous, ctl.mode);
 
-        if (mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
-            balance_init(&balance, balance.filter.angle);
-            cmd = 0.0f;
-            start_ms = k_uptime_get_32();
+        if (ctl.mode == ROBOT_BALANCE && previous != ROBOT_BALANCE) {
+            balance_init(&ctl.balance, ctl.balance.filter.angle);
+            ctl.cmd = 0.0f;
+            ctl.start_ms = k_uptime_get_32();
         }
 
-        if (mode != ROBOT_BALANCE) {
-            cmd = 0.0f;
+        if (ctl.mode != ROBOT_BALANCE) {
+            ctl.cmd = 0.0f;
             motor_stop();
         } else if (MOTORS_ENABLED) {
 
-            err = motor_set(cmd, cmd);
+            err = motor_set(ctl.cmd, ctl.cmd);
 
             if (err != 0) {
 
-                fault = true;
+                ctl.fault = true;
                 LOG_ERR("motor_set a echoue (%d)", err);
             }
         }
 
-        if (mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
+        if (ctl.mode == ROBOT_BALANCE || previous == ROBOT_BALANCE) {
 
             struct datalog_entry entry = {
                 .time_ms = k_uptime_get_32(),
-                .angle = balance.filter.angle,
-                .target_angle = balance.pid.target_angle,
-                .speed = ws.speed_wheel,
-                .cmd = cmd,
+                .angle = ctl.balance.filter.angle,
+                .target_angle = ctl.balance.pid.target_angle,
+                .speed = ctl.ws.speed_wheel,
+                .cmd = ctl.cmd,
             };
             recorder_add(&entry);
         }
-        if (previous == ROBOT_BALANCE && mode != ROBOT_BALANCE && k_uptime_get_32() - start_ms >= DATALOG_MIN_MS) {
-            recorder_save(mode);
+        if (previous == ROBOT_BALANCE && ctl.mode != ROBOT_BALANCE && k_uptime_get_32() - ctl.start_ms >= DATALOG_MIN_MS) {
+            recorder_save(ctl.mode);
         }
 
-        publish_state(balance.filter.angle, ws.speed_wheel, cmd, mode);
+        publish_state(ctl.balance.filter.angle, ctl.ws.speed_wheel, ctl.cmd, ctl.mode);
 
         log_period(dt_us);
 
