@@ -24,7 +24,7 @@ EXEC = docker exec $(TTY) -w "$(APP_DIR)" $(CONTAINER)
         build rebuild clean menuconfig ram_report rom_report \
         flash flash_usb \
         test $(TEST_TARGETS) test_ci test_dashboard \
-        dashboard doc test_frame
+        dashboard doc test_frame check_layers
 
 help:
 	@echo "Le-Guily - commandes disponibles"
@@ -116,7 +116,10 @@ test_frame:
 	cc -Wall -Wextra -ILeGuilyModule/src LeGuilyModule/test/test_frame.c LeGuilyModule/src/leguily_frame.c -o $(BUILD_ROOT)/test_frame
 	$(BUILD_ROOT)/test_frame
 
-test: test_frame $(TEST_TARGETS)
+check_layers:
+	python3 scripts/check_layers.py
+
+test: check_layers test_frame $(TEST_TARGETS)
 
 test_ci: check up
 	$(EXEC) west twister -T tests -p $(QEMU_BOARD) -O $(BUILD_ROOT)/twister --clobber-output --inline-logs
