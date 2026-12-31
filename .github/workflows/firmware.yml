@@ -35,6 +35,11 @@ jobs:
         working-directory: SW
         run: make test_dashboard
 
+      - name: Tests de la librairie Arduino
+        if: steps.sw.outputs.change == 'true'
+        working-directory: SW
+        run: make test_frame
+
       - name: Télécharger Zephyr
         if: steps.sw.outputs.change == 'true'
         working-directory: SW
