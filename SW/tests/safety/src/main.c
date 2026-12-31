@@ -67,3 +67,29 @@ ZTEST(safety_tests, test_batterie_creux) {
     zassert_equal(low_count, 0);
     zassert_false(safety_battery_low(&low_count, 9800));
 }
+
+ZTEST(safety_tests, test_imu_penchee) {
+    uint32_t bad_count = 9;
+    const float accel[3] = {4.9f, 0.0f, 8.5f};
+
+    zassert_false(safety_imu_lost(&bad_count, accel));
+    zassert_equal(bad_count, 0);
+}
+
+ZTEST(safety_tests, test_imu_seuil) {
+    uint32_t bad_count = 0;
+    const float accel[3] = {0.0f, 0.0f, 1.6f};
+
+    zassert_false(safety_imu_lost(&bad_count, accel));
+    zassert_equal(bad_count, 1);
+}
+
+ZTEST(safety_tests, test_imu_debranchee) {
+    uint32_t bad_count = 0;
+    const float accel[3] = {0.0f, 0.0f, 0.0f};
+
+    for (int i = 0; i < 9; i++) {
+        zassert_false(safety_imu_lost(&bad_count, accel));
+    }
+    zassert_true(safety_imu_lost(&bad_count, accel));
+}

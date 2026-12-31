@@ -57,6 +57,7 @@ static void thread_control(void *p1, void *p2, void *p3) {
     bool first_imu = true;
 
     uint32_t start_ms = 0;
+    uint32_t imu_bad_count = 0;
 
     balance_init(&balance, 0.0f);
 
@@ -99,6 +100,10 @@ static void thread_control(void *p1, void *p2, void *p3) {
         };
 
         int imu_err = imu_read(&imu);
+
+        if (imu_err == 0 && safety_imu_lost(&imu_bad_count, imu.accel)) {
+            imu_err = -EIO;
+        }
 
         if (imu_err == 0) {
 
